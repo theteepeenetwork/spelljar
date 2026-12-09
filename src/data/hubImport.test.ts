@@ -3,7 +3,7 @@ import { HUB_WORDS, firstNames, importHubClass, parseHubBackup } from "./hubImpo
 import { classProgress } from "./selectors";
 import { SpelljarStore } from "./store";
 import { MemoryStore } from "./storage";
-import { ALL_SETS, LISTS, isKnownWord } from "./wordLists";
+import { ALL_SETS, LISTS, isKnownWord, setsContaining } from "./wordLists";
 
 const idx = (w: string) => HUB_WORDS.indexOf(w);
 const marks = (words: string[], s: string) => Object.fromEntries(words.map((w) => [idx(w), { s, src: "manual" }]));
@@ -33,18 +33,21 @@ const backup = {
 };
 
 describe("Hub word order", () => {
-  it("holds the same words as Spelljar apart from one known difference", () => {
-    const sj = new Set(ALL_SETS.flatMap((s) => s.words));
-    expect(HUB_WORDS.length).toBe(409);
-    expect(HUB_WORDS.filter((w) => !sj.has(w))).toEqual([]);          // every Hub word exists in Spelljar
-    expect([...sj].filter((w) => !HUB_WORDS.includes(w))).toEqual(["once"]); // the Hub's Next 200 repeats "one" where Spelljar has "once"
-    expect(HUB_WORDS.slice(0, 100).slice().sort()).toEqual(LISTS[0].sets.flatMap((s) => s.words).sort());
-  });
-  it("is NOT in Spelljar's order, so marks must be filed by word, never by position", () => {
+  // Owner decision, 9 December 2026: Spelljar's lists follow the Hub's order, so
+  // a Hub set of ten is the same ten words as the Spelljar set with that number.
+  it("is Spelljar's order, word for word, with straight apostrophes", () => {
     const sj = ALL_SETS.flatMap((s) => s.words);
-    expect(HUB_WORDS[23]).toBe("an"); expect(sj[23]).toBe("we");
-    expect(HUB_WORDS[100]).toBe("across"); expect(sj[100]).toBe("water");
-    expect(HUB_WORDS.every(isKnownWord)).toBe(true);
+    expect(HUB_WORDS.length).toBe(409);
+    expect(sj).toEqual(HUB_WORDS.map((w) => w.replace(/[‘’]/g, "'")));
+    expect(sj.some((w) => /[‘’]/.test(w))).toBe(false);
+    expect(HUB_WORDS.every(isKnownWord)).toBe(true); // it’s, don’t and I’m still match
+    expect(LISTS.map((l) => l.sets.length)).toEqual([10, 20, 11]);
+  });
+  it("keeps the Hub's words too: \"one\" is in the First 100 and the Next 200, and \"once\" is in neither", () => {
+    expect(setsContaining("one")).toEqual([6, 23]);
+    expect(isKnownWord("once")).toBe(false);
+    expect(HUB_WORDS[23]).toBe("an");
+    expect(HUB_WORDS[100]).toBe("across");
   });
 });
 

@@ -5,14 +5,21 @@ import sample from "../../data/sample-class.json";
 import { addDays, nextTestDate } from "../lib/dates";
 import type { SpelljarBackup } from "./store";
 import type { Child, ClassInfo, MarkSheet, Result, Test } from "./types";
-import { wordsOfSet } from "./wordLists";
+import { setsContaining, wordsOfSet } from "./wordLists";
 
 const MOVED_T3 = ["Maya", "Mohammed", "Freya", "Zainab", "Evie", "Sophie"]; // 6 moved up a set last week
 const MOVED_T2 = ["Grace", "Ruby", "Lily"];
 const MOVED_T1 = ["Isla", "Aisha"];
 
 function firstRight(set: number, right: number): Record<string, Result> {
-  return Object.fromEntries(wordsOfSet(set).map((w, i) => [w, i < right ? "right" : "wrong"] as [string, Result]));
+  // A few words sit in two sets ("one" is in sets 6 and 23) and share one history.
+  // The sample marks those right first, so a child is not shown slipping on a
+  // word from a set they finished long ago just by meeting it again.
+  const words = wordsOfSet(set);
+  const seenBefore = (w: string) => setsContaining(w).some((n) => n < set);
+  const order = [...words.filter(seenBefore), ...words.filter((w) => !seenBefore(w))];
+  const rightOnes = new Set(order.slice(0, right));
+  return Object.fromEntries(words.map((w) => [w, rightOnes.has(w) ? "right" : "wrong"] as [string, Result]));
 }
 
 export function buildSampleBackup(today: string): SpelljarBackup {

@@ -2,21 +2,23 @@
 
 The import reads a Classroom Hub backup file (`classroom-hub-backup-….json`), takes one class's `tp_roster` and `tp_hundred_words`, and turns them into a Spelljar class. Code: `src/data/hubImport.ts`; tests: `src/data/hubImport.test.ts`.
 
-## Word order: the Hub and `data/word-lists.json` do NOT match
+## Word order: Spelljar now follows the Hub
 
-Compared the Hub's `WORDS` array (`hundred-words.html` on `origin/main` of the `reports` repo; the file is not on the branch currently checked out there) with `data/word-lists.json`, December 2026.
+**Decided 9 December 2026 (owner): "Hub's word order".** `data/word-lists.json` holds all three lists in the Hub's order, so a Hub set of ten is the same ten words as the Spelljar set with the same number, and a child who had finished Hub sets 11–14 arrives with Spelljar sets 11–14 finished. A unit test holds the two orders equal, word for word.
 
-| List | Same words? | Same order? |
+What that changed (the lists were previously in frequency order, compared against the Hub's `WORDS` array in `hundred-words.html` on `origin/main` of the `reports` repo):
+
+| List | Before | Now |
 |---|---|---|
-| First 100 (Hub 0–99) | Yes, all 100 (the Hub uses curly apostrophes: it’s, don’t, I’m) | **No.** Identical for the first 23 words, then 77 positions differ (Hub: "…all, an, so, we…"; Spelljar: "…all, we, can, are…") |
-| Next 200 (Hub 100–299) | 199 of 200. The Hub has **"one"** (also in its First 100); Spelljar has **"once"** instead | **No.** The Hub's list is alphabetical ("across, after, again…"); Spelljar's is in frequency order ("water, away, good…") |
-| Year 3/4 (Hub 300–408) | Yes, all 109 | **No.** 96 positions differ (the Hub files "although" under A; Spelljar keeps it beside "though") |
+| First 100 (Hub 0–99, sets 1–10) | Same words; 77 positions differed after the first 23 | Hub order |
+| Next 200 (Hub 100–299, sets 11–30) | Frequency order ("water, away, good…"), with "once" | Hub order, which is alphabetical ("across, after, again…"), with "one" |
+| Year 3/4 (Hub 300–408, sets 31–41) | 96 positions differed | Hub order |
 
-So a Hub word index can never be read as a position in Spelljar's lists. The import does not do that: it looks each index up in a frozen copy of the Hub's own list (`data/hub-word-index.json`) and files the mark under that **word**. Spelljar keeps marks by word, so every mark lands on the right word.
+**To confirm: "one" and "once".** The Hub's Next 200 has "one" (set 23), which is also in its First 100 (set 6). To make every set line up exactly, Spelljar keeps the Hub's words as well as its order, so **"one" is in both lists and "once" is in neither**. That was the build's reading, not the owner's words. A word in two sets has one mark history: a child who is secure on "one" from set 6 meets it already secure in set 23, and getting it wrong in set 23 counts as a slip on set 6. "different", "thought" and "through" are in both the Next 200 and Year 3/4 in the same way, as they were before. If "once" should be taught, the choice is to swap it back in at set 23 (one word then differs from the Hub) or add it elsewhere.
 
-What the mismatch still means, and needs a decision:
-1. **Sets of ten differ.** Hub set 11 is "across…around"; Spelljar set 11 is "water…where". A child's set number after import will not match the Hub, and a child who had finished Hub sets 11–14 will have right marks scattered across Spelljar sets 11–30 rather than four finished sets. If the classes coming across are mid-way through the Next 200 this matters. Options: (a) accept it; (b) change `data/word-lists.json` to the Hub's order for the Next 200 and Year 3/4 (SPEC §10 open item 2 asks for the lists to be verified anyway); (c) keep both orders and let a class choose.
-2. **"one" / "once".** Hub marks for index for "one" in the Next 200 land on "one" (First 100). "once" has no Hub history. Which word belongs in the Next 200 is part of verifying the lists.
+**Apostrophes.** The Hub stores it’s, don’t and I’m with curly apostrophes; Spelljar stores straight ones and treats the two as the same word everywhere, so imported marks for those words match.
+
+The import still files each Hub mark by **word**, looked up in a frozen copy of the Hub's list (`data/hub-word-index.json`), not by position, so it stays correct even if the lists are edited later.
 
 ## How sessions are mapped
 

@@ -204,5 +204,5 @@ Decided (9 December 2026):
 
 Still open:
 1. Moving-up threshold (all ten vs 9/10 vs 18/20 on a 20-word test). Keep configurable.
-2. Verify word lists and order against official sources (see `data/word-lists.json` note), and against the Hub's own lists so imported marks land on the right words.
+2. Verify word lists against official sources (see `data/word-lists.json` note). **Order decided 9 December 2026:** all three lists follow Classroom Hub's order, so set numbers match the Hub and imported children keep their finished sets. Still to confirm: the Next 200 keeps the Hub's "one" (also in the First 100) where an earlier draft had "once"; see `docs/HUB-IMPORT.md`.
 3. Whether TAs get their own sign-in or share the class login.
