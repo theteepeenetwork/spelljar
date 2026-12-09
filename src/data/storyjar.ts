@@ -11,6 +11,10 @@ import { firstNames } from "./hubImport";
 
 export const STORYJAR_API = "/api/spelljar/v1";
 export const STORYJAR_SIGN_IN = "/login/teacher?next=/spelljar/";
+// Spelljar has no accounts of its own: registering and resetting a password
+// happen on StoryJar's pages, so no password is ever typed into Spelljar.
+export const STORYJAR_REGISTER = "/signup/teacher";
+export const STORYJAR_FORGOTTEN = "/login/teacher/forgotten";
 
 export interface StoryJarClass { id: string; name: string; yearGroup: string; pupils: string[]; }
 

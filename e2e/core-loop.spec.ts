@@ -1,10 +1,13 @@
 // The core loop from reference/P-Prototype: plan a test, mark three children,
 // Progress updates. Runs against the production build served under /spelljar.
 import { expect, test, type Page } from "@playwright/test";
+import { fakeStoryJar, seedSampleClass } from "./helpers";
 
 const WEDNESDAY = new Date("2026-12-09T10:00:00"); // the next test day is Thursday 10 Dec
 
+// A signed-in teacher with nothing in their account yet: first run opens at step 2.
 async function freshStart(page: Page) {
+  await fakeStoryJar(page, { signedIn: true });
   await page.clock.setFixedTime(WEDNESDAY);
   await page.goto("./");
   await page.evaluate(() => localStorage.clear());
@@ -25,11 +28,15 @@ test("plan a test, mark three children, Progress updates", async ({ page }) => {
   await freshStart(page);
 
   // First run: add the class. Everyone starts on set 1.
-  await expect(page.getByRole("heading", { name: "Add your class to begin" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Add your class" })).toBeVisible();
+  await expect(page.getByText("Step 2 of 2 · Your class")).toBeVisible();
+  await expect(page.getByText(/sample class/i)).toHaveCount(0);
+  await expect(page.getByText(/Classroom Hub/)).toHaveCount(0);
   await addClass(page, ["Maya", "Oliver", "Noah"]);
 
-  // Home is empty until a test is planned.
-  await expect(page.getByText("No tests planned yet")).toBeVisible();
+  // "{Class} is in", then straight to planning.
+  await expect(page.getByRole("heading", { name: "Year 3 Rowan is in" })).toBeVisible();
+  await expect(page.getByText("3 children added.")).toBeVisible();
   await page.getByRole("link", { name: "Plan your first test" }).click();
 
   // Plan: one suggested whole-class test on sets 1–2, 20 words each. One Create action.
@@ -120,7 +127,7 @@ test("deep links work under /spelljar and the sample class fills every screen", 
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await freshStart(page);
-  await page.getByRole("button", { name: "Try it with a sample class" }).click();
+  await seedSampleClass(page);
   await expect(page.getByRole("heading", { name: /Thursday\s+10 Dec/ })).toBeVisible();
 
   for (const [path, heading] of [["progress", "Class progress"], ["plan", /Thursday/], ["print", /What do you need\?|Print/], ["settings", "Settings"]] as const) {
@@ -135,7 +142,7 @@ test("deep links work under /spelljar and the sample class fills every screen", 
 test("marking on a phone: 20 tiles fit, taps do not move the layout", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await freshStart(page);
-  await page.getByRole("button", { name: "Try it with a sample class" }).click();
+  await seedSampleClass(page);
   await page.getByRole("link", { name: "Mark Whole class" }).click();
   await expect(page.getByRole("button", { name: /Tap to change\.$/ })).toHaveCount(20);
   const before = await tile(page, 20).boundingBox();

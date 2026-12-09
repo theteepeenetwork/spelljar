@@ -6,7 +6,8 @@ import { useChildPanel } from "./lib/childPanel";
 import { useTheme } from "./lib/theme";
 import { Check11 } from "./screens/check/Check11";
 import { ChildPanel } from "./screens/child/ChildPanel";
-import { FirstRun } from "./screens/firstrun/FirstRun";
+import { FirstRun, Welcome } from "./screens/firstrun/FirstRun";
+import { useWelcome } from "./screens/firstrun/welcome";
 import { Home } from "./screens/home/Home";
 import { Mark } from "./screens/mark/Mark";
 import { Plan } from "./screens/plan/Plan";
@@ -20,6 +21,7 @@ import { System } from "./screens/system/System";
 export function App() {
   const state = useAppState();
   const panel = useChildPanel();
+  const added = useWelcome();
   useTheme(state.klass?.theme ?? "light", state.klass?.reduceMotion ?? false);
 
   const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
@@ -35,6 +37,8 @@ export function App() {
       </Routes>
     );
   }
+  // Straight after adding a class: "{Class} is in".
+  if (added) return <Welcome added={added} />;
   return (
     <>
       <Routes>
