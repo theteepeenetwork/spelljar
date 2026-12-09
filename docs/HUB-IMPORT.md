@@ -14,7 +14,12 @@ What that changed (the lists were previously in frequency order, compared agains
 | Next 200 (Hub 100–299, sets 11–30) | Frequency order ("water, away, good…"), with "once" | Hub order, which is alphabetical ("across, after, again…"), with "one" |
 | Year 3/4 (Hub 300–408, sets 31–41) | 96 positions differed | Hub order |
 
-**To confirm: "one" and "once".** The Hub's Next 200 has "one" (set 23), which is also in its First 100 (set 6). To make every set line up exactly, Spelljar keeps the Hub's words as well as its order, so **"one" is in both lists and "once" is in neither**. That was the build's reading, not the owner's words. A word in two sets has one mark history: a child who is secure on "one" from set 6 meets it already secure in set 23, and getting it wrong in set 23 counts as a slip on set 6. "different", "thought" and "through" are in both the Next 200 and Year 3/4 in the same way, as they were before. If "once" should be taught, the choice is to swap it back in at set 23 (one word then differs from the Hub) or add it elsewhere.
+**"one" and "once": settled.** The Hub's Next 200 has "one" (set 23), which is also in its First 100 (set 6). The owner's source mat ("200 High Frequency Words") has "one" too, so **"one" stays in both lists and "once" is in neither**. A word in two sets has one mark history: a child who is secure on "one" from set 6 meets it already secure in set 23, and getting it wrong in set 23 counts as a slip on set 6. "different", "thought" and "through" are in both the Next 200 and Year 3/4 in the same way.
+
+**Checked against the owner's word mats (9 December 2026):**
+- **Next 200:** matches the "200 High Frequency Words" mat word for word and in order. Verified.
+- **First 100:** the same hundred words as the "100 High Frequency Words" mat, but the Hub's order differs from the mat from word 24 (an, so, saw, make, off and asked sit in different places), so sets 3–10 are not the mat's rows. Owner: "Keep Hub's order". This is deliberate.
+- **Year 3/4:** not yet verified against the statutory list.
 
 **Apostrophes.** The Hub stores it’s, don’t and I’m with curly apostrophes; Spelljar stores straight ones and treats the two as the same word everywhere, so imported marks for those words match.
 
