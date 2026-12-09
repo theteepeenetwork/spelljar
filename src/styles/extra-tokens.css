@@ -1,0 +1,33 @@
+/* App-level tokens the reference artboards use that design/tokens.css does not
+   name. Raw hex lives only here and in design/tokens.css, never in components. */
+:root {
+  --notyet-text: #8A5A00;        /* "n not yet" counts and the cross on a not-yet tile */
+  --line-strong: #DDD5C7;        /* dashed disabled buttons, not-started stones */
+  --logo-green: #3FA35B;         /* jar fill, done steps on the test-week tracker */
+  --logo-green-press: #2E8046;
+  --good-ink-soft: #2D4A36;      /* small print on a green summary tile */
+  --on-action: #FFFFFF;
+  --scrim: rgba(38, 48, 67, 0.45);
+  --paper: #FFFFFF;              /* printed pages are always white with dark ink */
+  --paper-ink: #263043;
+  --paper-line: #C8BFB0;
+  --focus: 3px solid var(--action);
+  --text-word-fluid: clamp(20px, 1.2vw + 14px, 23px);
+}
+[data-theme="dark"] {
+  --notyet-text: #F5DDA0;
+  --line-strong: #4A5468;
+  --logo-green: #4CB86A;
+  --logo-green-press: #2F7D45;
+  --good-ink-soft: #A8E2B8;
+  --on-action: #12233A;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+/* The in-app "Reduce motion" setting mirrors prefers-reduced-motion. */
+[data-reduce-motion="true"] { --dur-quick: 0ms; --dur-celebrate: 0ms; }
+[data-reduce-motion="true"] *, [data-reduce-motion="true"] *::before, [data-reduce-motion="true"] *::after {
+  animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
+}

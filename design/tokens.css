@@ -2,7 +2,10 @@
    Light is the default; dark applies with [data-theme="dark"] or, when the
    setting is "Match my device", via prefers-color-scheme. */
 
-@import url("https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap");
+/* Fonts are self-hosted by the app (src/styles/fonts.css, @fontsource packages):
+   Andika 400/700, Figtree 400/600/700, Nunito 800/900. StoryJar's
+   Content-Security-Policy (font-src 'self') rules out Google Fonts, and
+   self-hosting keeps the app working offline. */
 
 :root {
   /* Type families */
