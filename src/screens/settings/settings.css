@@ -1,0 +1,126 @@
+/* Settings and the phone More page. Every class is prefixed st-. Tokens only. */
+
+/* ---- page: a section list on the left, cards on the right (S-Settings-L) ---- */
+.st-page { flex-direction: row; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 28px; }
+.st-nav { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.st-h1 { margin: 0 0 12px; font-size: 36px; line-height: 1.1; }
+.st-nav-links { display: flex; flex-direction: column; gap: 4px; }
+.st-nav .navl[aria-current="location"] { background: var(--action-tint); color: var(--action-ink); }
+.st-main { flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+
+.st-card { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; min-width: 0; }
+.st-h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.st-h2:focus { outline: none; }
+.st-h3 { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.st-strong { font-weight: 700; }
+.st-small { font-size: 14px; margin: 0; }
+.st-hint { font-size: 14px; color: var(--ink-muted); margin: 0; }
+.st-lede { font-size: 15px; }
+
+/* ---- fields ---- */
+.st-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.st-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.st-grow { flex: 1 1 200px; }
+.st-label { font-weight: 700; font-size: 15px; }
+.st-input { height: 48px; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font-ui); font-size: 16px; width: 100%; min-width: 0; }
+.st-area { height: auto; min-height: 140px; padding: 10px 14px; line-height: 1.5; resize: vertical; }
+
+.st-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.st-btns { display: flex; flex-wrap: wrap; gap: 12px 8px; }
+.st-panel { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 8px; padding: 16px; border-radius: var(--radius-tile); background: var(--surface-sunk); border: 2px solid var(--line-soft); }
+.st-panel-col { flex-direction: column; align-items: stretch; }
+
+.st-status { margin: 0; font-size: 15px; font-weight: 700; color: var(--correct-ink); }
+.st-status:empty { display: none; }
+.st-problem { margin: 0; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--slipped-tint); color: var(--slipped-ink); font-size: 15px; font-weight: 700; }
+
+/* ---- pupils ---- */
+.st-pupils { list-style: none; margin: 0; padding: 0; }
+.st-pupil { border-bottom: 1px solid var(--line-soft); }
+.st-row { display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.st-name { flex: 1 1 auto; min-width: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-set { font-size: 14px; white-space: nowrap; }
+.st-rename { flex: 1 1 auto; height: 40px; }
+.st-x { width: 48px; height: 48px; flex: 0 0 auto; border: none; background: transparent; color: var(--ink-muted); display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); }
+.st-x:hover, .st-x[aria-expanded="true"] { color: var(--slipped-ink); background: var(--slipped-tint); }
+.st-link { min-height: 48px; padding: 0 8px; border: none; background: transparent; color: var(--action-press); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; border-radius: var(--radius-sm); flex: 0 0 auto; }
+.st-link:hover { color: var(--ink); }
+[data-theme="dark"] .st-link { color: var(--action-ink); }
+.st-link-quiet, [data-theme="dark"] .st-link-quiet { color: var(--ink-muted); }
+.st-showall { align-self: flex-start; padding: 0; font-size: 17px; margin: -8px 0; }
+
+/* ---- inline confirmations ---- */
+.st-confirm { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-tile); background: var(--surface-sunk); border: 2px solid var(--line); }
+.st-confirm[data-danger="true"] { border-color: var(--slipped); }
+.st-confirm:focus { outline: none; }
+.st-confirm:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.st-pupil .st-confirm { margin: 4px 0 12px; }
+.st-confirm-title { margin: 0; font-size: 18px; line-height: 1.25; }
+.st-confirm-text { margin: 0; font-size: 16px; }
+.btn.st-danger:not(:disabled) { color: var(--slipped-ink); }
+
+/* ---- choices (Test day, Words per child, Secure after, Moving up, Theme) ---- */
+.st-group { display: flex; flex-direction: column; gap: 6px; }
+.st-choice { display: flex; gap: 6px; flex-wrap: wrap; }
+.st-opt { min-height: 48px; padding: 0 16px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; }
+.st-opt[aria-checked="true"] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); box-shadow: inset 0 0 0 1px var(--action); }
+
+.st-toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; font-size: 16px; cursor: pointer; }
+.st-check { width: 22px; height: 22px; margin: 0 13px; flex: 0 0 auto; accent-color: var(--action); }
+
+/* ---- word lists ---- */
+.st-lists { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.st-list { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.st-list-sets { font-weight: 700; font-size: 16px; }
+
+/* ---- your data ---- */
+.st-data-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.st-data-head { display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; min-width: 0; }
+.st-sub { display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
+.st-sub-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
+.st-sub-head { display: flex; flex-direction: column; gap: 2px; flex: 1 1 320px; min-width: 0; }
+.st-sub-text { margin: 0; font-size: 15px; }
+.st-report { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.st-report > div { flex: 1 1 110px; display: flex; flex-direction: column-reverse; gap: 2px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); border: 2px solid var(--line); }
+.st-report dt { font-size: 14px; font-weight: 700; color: var(--ink-muted); }
+.st-report dd { margin: 0; font-size: 26px; line-height: 1; }
+.st-notes { margin: 0; padding-left: 20px; font-size: 15px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---- More (the phone tab) ---- */
+.st-more { gap: 16px; max-width: 640px; }
+.st-more-class { padding: 18px 18px 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--press-card); }
+.st-more-id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-more-kicker { font-size: 14px; font-weight: 800; }
+.st-more-name { margin: 0; font-size: 26px; line-height: 1.15; overflow-wrap: anywhere; }
+.st-more-count { font-size: 15px; }
+.st-more-list { list-style: none; margin: 0; padding: 0 18px; }
+.st-more-list > li + li { border-top: 1px solid var(--line-soft); }
+.st-more-link { display: flex; align-items: center; gap: 14px; min-height: 64px; color: var(--ink); text-decoration: none; }
+.st-more-link:hover { color: var(--action-ink); }
+.st-more-ico { width: 40px; height: 40px; flex: 0 0 auto; border-radius: var(--radius-sm); background: var(--action-tint); color: var(--action-ink); display: flex; align-items: center; justify-content: center; }
+.st-more-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.st-more-label { font-size: 18px; font-weight: 800; }
+.st-more-sub { font-size: 14px; color: var(--ink-muted); }
+.st-more-saved { margin: 0; font-size: 14px; text-align: center; }
+
+/* ---- 768–1023: single column; the section list becomes a row ---- */
+@media (max-width: 1023px) {
+  .st-page { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 20px; }
+  .st-nav, .st-main { flex: 0 0 auto; }
+  .st-nav-links { flex-direction: row; flex-wrap: wrap; }
+  .st-nav .navl { height: 48px; }
+}
+/* ---- phone ---- */
+@media (max-width: 767px) {
+  .st-page { gap: 14px; }
+  .st-h1 { font-size: 30px; margin: 0; }
+  .st-nav-links { display: none; }
+  .st-main { gap: 14px; }
+  .st-card { padding: 18px; }
+  .st-two { grid-template-columns: minmax(0, 1fr); }
+  .st-row { gap: 8px; }
+  .st-link { padding: 0 4px; }
+  .st-btns > .btn { flex: 1 1 auto; white-space: normal; text-align: center; padding: 8px 16px; }
+  .st-opt { padding: 0 14px; }
+  .st-more-name { font-size: 24px; }
+}

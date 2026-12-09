@@ -1,0 +1,79 @@
+/* First run. Ported from reference/S-FirstRun-L and S-FirstRun-P.
+   Default rules are the laptop artboard; phone overrides are at the bottom. */
+.fr { min-height: 100dvh; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 40px 56px; padding: 40px; }
+.fr-intro { width: 420px; max-width: 100%; display: flex; flex-direction: column; gap: 22px; }
+.fr-intro .logo { align-self: flex-start; }
+.fr-intro .logo-jar { transform: scale(1.08); transform-origin: left center; margin-right: 3px; }
+.fr-intro .logo-word { font-size: 30px; }
+.fr-jar, .fr-lead { display: none; }
+.fr-h1 { font-size: 48px; line-height: 1.05; }
+.fr-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.fr-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 17px; line-height: 1.45; }
+.fr-step-n { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; background: var(--quiet); color: var(--ink-muted); }
+.fr-step-n[data-now="true"] { background: var(--action); color: var(--on-action); }
+
+.fr-side { width: 480px; max-width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.fr-card { padding: 32px; border-radius: var(--radius-hero); display: flex; flex-direction: column; gap: 18px; box-shadow: 0 5px 0 var(--line); }
+.fr-row { display: flex; gap: 12px; }
+.fr-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.fr-field--name { flex: 1 1 auto; }
+.fr-field--year { flex: 0 0 148px; }
+.fr-label { font-weight: 700; font-size: 15px; }
+.fr-input { height: 48px; width: 100%; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; }
+.fr-input::placeholder { color: var(--ink-muted); opacity: 0.75; }
+.fr-input:focus-visible { border-color: var(--action); }
+.fr-input[aria-invalid="true"] { border-color: var(--slipped); }
+.fr-names { height: auto; padding: 12px 14px; line-height: 1.5; resize: vertical; min-height: 120px; }
+.fr-hint { font-size: 13px; }
+.fr-error { margin-top: -8px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--slipped-tint); color: var(--slipped-ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.fr-note { margin-top: -8px; padding: 10px 14px; border-radius: var(--radius-sm); background: var(--correct-tint); color: var(--correct-ink); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.fr-side > .fr-error { margin-top: 0; }
+.fr-submit { width: 100%; }
+.fr-link { align-self: center; min-height: var(--tap-min); margin: -10px 0 -12px; padding: 0 8px; border: none; background: none; border-radius: 8px; color: var(--action-press); font-weight: 700; font-size: 17px; text-decoration: underline; text-underline-offset: 3px; }
+[data-theme="dark"] .fr-link { color: var(--action-ink); }
+.fr-link:hover { color: var(--ink); }
+
+.fr-quiet { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.fr-link--quiet, [data-theme="dark"] .fr-link--quiet { margin: 0; font-size: 15px; color: var(--ink-muted); }
+.fr-link--quiet:hover { color: var(--ink); }
+
+.fr-hub { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.fr-hub-h { font-size: 20px; }
+.fr-hub-pick { margin: 0; padding: 0; border: none; display: flex; flex-direction: column; }
+.fr-hub-pick legend { padding: 0; margin-bottom: 4px; }
+.fr-hub-opt { display: flex; align-items: center; gap: 12px; min-height: var(--tap-min); font-size: 16px; cursor: pointer; }
+.fr-hub-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--action); flex: 0 0 auto; }
+.fr-hub-sum { font-size: 17px; line-height: 1.45; }
+.fr-hub-notes { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.5; color: var(--ink-muted); display: flex; flex-direction: column; gap: 4px; }
+.fr-hub-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+
+@media (max-width: 1023px) {
+  .fr { padding: 32px 24px; }
+}
+
+/* ---- phone (S-FirstRun-P): one white column ---- */
+@media (max-width: 767px) {
+  .fr { background: var(--surface); flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 18px; padding: 28px 22px 24px; }
+  .fr-intro { width: auto; gap: 14px; align-items: center; }
+  .fr-intro .logo { margin-bottom: 10px; }
+  .fr-intro .logo-jar { transform: scale(0.78); margin-right: -8px; }
+  .fr-intro .logo-word { font-size: 22px; }
+  .fr-jar { display: block; width: 96px; height: 109px; position: relative; flex: 0 0 auto; }
+  .fr-jar-lid { position: absolute; left: 19px; top: 0; width: 58px; height: 18px; border-radius: 9px; background: var(--ink); }
+  .fr-jar-body { position: absolute; left: 5px; top: 14px; width: 86px; height: 94px; border-radius: 30px; border: 4px solid var(--action-tint); background: var(--surface); overflow: hidden; }
+  .fr-jar-a, .fr-jar-g { position: absolute; font-family: var(--font-word); font-weight: 700; color: var(--unchecked-border); }
+  .fr-jar-a { left: 14px; bottom: 11px; font-size: 18px; transform: rotate(-8deg); }
+  .fr-jar-g { right: 18px; bottom: 16px; font-size: 14px; transform: rotate(10deg); }
+  .fr-h1 { font-size: 30px; text-align: center; line-height: 1.15; }
+  .fr-lead { display: block; font-size: 16px; text-align: center; line-height: 1.45; }
+  .fr-steps { display: none; }
+  .fr-side { width: auto; flex: 1 1 auto; }
+  .fr-card { flex: 1 1 auto; padding: 0; border: none; border-radius: 0; box-shadow: none; background: none; }
+  .fr-field--year { flex-basis: 128px; }
+  .fr-names { min-height: 150px; }
+  .fr-link { font-size: 15px; }
+  .fr-hub { padding: 18px; }
+}
+
+/* Bring a class across from StoryJar */
+.fr-storyjar { padding: 18px 20px; border-radius: var(--radius-tile); text-align: left; }

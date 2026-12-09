@@ -77,7 +77,11 @@ export function groupShape(group: TestGroup): { band: Band; setFrom: number; set
   const first = lists[0] ?? [];
   const ownSets = lists.some((l) => l.length !== first.length || l.slice(0, Math.min(5, l.length)).some((w, i) => w !== first[i]));
   let from = Infinity, to = -Infinity;
-  for (const l of lists) for (const n of dominantSets(l)) { from = Math.min(from, n); to = Math.max(to, n); }
+  for (const l of lists) {
+    const sets = dominantSets(l); if (sets.length === 0) continue;
+    // On their own sets, the range is the set each child starts on ("4 to 10"), as the planner says it.
+    for (const n of ownSets ? [sets[0]] : sets) { from = Math.min(from, n); to = Math.max(to, n); }
+  }
   if (!isFinite(from)) { from = 1; to = 1; }
   return { band: bandOfSet(from), setFrom: from, setTo: to, ownSets, wordCount: first.length };
 }

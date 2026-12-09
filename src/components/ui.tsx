@@ -69,8 +69,8 @@ export function SetStone({ kind, right = 0, of = 10, size = 32, selected = false
   kind: StoneKind; right?: number; of?: number; size?: number; selected?: boolean; label?: string; onClick?: () => void; className?: string;
 }) {
   const border = Math.max(2, Math.round(size / (kind === "slipped" ? 6.4 : 10.7)));
-  const style: CSSProperties = { width: size, height: size, borderWidth: border };
-  const inner = kind === "partial" ? <span className="stone-fill" style={{ height: `${Math.round((right / Math.max(1, of)) * 100)}%` }} /> : null;
+  const style = { width: size, height: size, borderWidth: border, ...(kind === "partial" ? { "--stone-fill": `${Math.round((right / Math.max(1, of)) * 100)}%` } : null) } as CSSProperties;
+  const inner = null;
   if (onClick) {
     return <button type="button" className={`stone ${className}`} data-kind={kind} data-selected={selected} aria-pressed={selected} aria-label={label} style={style} onClick={onClick}>{inner}</button>;
   }

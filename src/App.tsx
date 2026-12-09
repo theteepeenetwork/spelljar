@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { useAppState } from "./data/app";
@@ -31,6 +32,8 @@ export function App() {
     );
   }
   const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
+  const unknownChild = !!panel.childId && !child;
+  useEffect(() => { if (unknownChild) panel.close(); }, [unknownChild, panel]);
   return (
     <>
       <Routes>

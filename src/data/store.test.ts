@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadSampleClass } from "./app";
 import { suggestTests, busiestWindow, wordsForChild } from "./planner";
 import { computeChild, DEFAULT_RULES } from "./rules";
-import { classProgress, displayNames, initialsOf, mostMissed, movedUpIn, shortName, summariseTest, wordOfTheDay } from "./selectors";
+import { classProgress, displayNames, groupLabel, initialsOf, mostMissed, movedUpIn, shortName, summariseTest, wordOfTheDay } from "./selectors";
 import { SpelljarStore, checkTestId, cleanNames, sheetKey } from "./store";
 import { MemoryStore, type SyncRecord } from "./storage";
 import { LAST_SET, wordsOfSet } from "./wordLists";
@@ -149,6 +149,8 @@ describe("sample class matches the designs", () => {
     expect(sums.map((s) => s.status)).toEqual(["marked", "marked", "marked", "planned"]);
     expect(state.tests[3].date).toBe("2026-12-10");
     expect(sums[3].of).toBe(30);
+    // the cards on Home describe each group the way the planner did
+    expect(sums[3].groups.map((g) => groupLabel(g))).toEqual(["Next 200 · sets 14–15", "Each child’s own set · 4 to 10", "Each child’s own set · 18 to 29", "Each child’s own set · 31 to 34"]);
     expect(movedUpIn(state, state.tests[2])).toBe(6);
     expect(movedUpIn(state, state.tests[1])).toBe(3);
     expect(movedUpIn(state, state.tests[0])).toBe(2);

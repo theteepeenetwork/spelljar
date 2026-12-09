@@ -1,0 +1,113 @@
+/* 1:1 check. Phone: S-Check11-P. Tablet landscape: S-Check11-T. Laptop: S-Check11-L.
+   A marking screen: taps are instant, nothing animates. */
+
+/* ---- screen tokens: the softer "still learning" tile on this screen only ---- */
+:root { --c11-notyet-bg: #FFF6DD; --c11-notyet-ink: #5C4310; }
+[data-theme="dark"] { --c11-notyet-bg: #3D3320; --c11-notyet-ink: #F5DDA0; }
+
+.c11 { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink); --c11-band-ink: var(--band-first100-ink); }
+.c11[data-band="sky"] { --c11-band-ink: var(--band-next200-ink); }
+.c11[data-band="plum"] { --c11-band-ink: var(--band-y34-ink); }
+
+/* ---- header ---- */
+.c11-head { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 12px; background: var(--surface); border-bottom: 2px solid var(--line); }
+.c11-top { display: flex; align-items: center; gap: 8px; }
+.c11-back { width: 48px; height: 48px; margin: -2px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; color: var(--ink); border-radius: var(--radius-md); }
+.c11-back:hover { color: var(--ink); background: var(--quiet); }
+[data-theme="dark"] .c11-back { color: var(--ink); }
+.c11-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.c11-name { font-size: 22px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c11-name-list { display: none; }
+.c11-sub { font-size: 13px; line-height: 1.35; color: var(--ink-muted); }
+.c11-right { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; }
+.c11-today, .c11-pill, .c11-lead-l { display: none; }
+.c11-right .c11-finish { padding: 0 16px; font-size: 16px; }
+.c11-lead { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 700; color: var(--correct-ink); }
+.c11-hint { font-size: 13px; line-height: 1.35; color: var(--ink-muted); }
+
+/* ---- body ---- */
+.c11-body { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 6px 16px 20px; }
+.c11-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+.c11-legend { display: none; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; line-height: 1.3; color: var(--ink-muted); }
+.c11-legend li { display: flex; align-items: center; gap: 6px; }
+.c11-sw { width: 18px; height: 18px; border-radius: 6px; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; }
+.c11-sw[data-state="secure"] { background: var(--secure); color: var(--on-secure); }
+.c11-sw[data-state="correct"] { background: var(--correct-tint); color: var(--correct-ink); }
+.c11-sw[data-state="notyet"] { background: var(--c11-notyet-bg); border: 2px solid var(--notyet); color: var(--c11-notyet-ink); }
+.c11-sw[data-state="slipped"] { border: 2px solid var(--slipped); background-image: repeating-linear-gradient(135deg, var(--slipped-tint) 0 3px, var(--surface) 3px 6px); color: var(--slipped-ink); }
+.c11-sw[data-state="unchecked"] { border: 2px dashed var(--unchecked-border); color: var(--ink-muted); }
+.c11-sw[data-state="today"] { border-radius: 50%; background: var(--action); }
+
+.c11-lists { display: flex; gap: 6px; margin-left: -2px; }
+.c11-list { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; border-radius: var(--radius-pill); }
+.c11-list > span { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: var(--radius-pill); border: 2px solid var(--line); background: var(--surface); color: var(--ink-soft); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.c11-list[aria-current="page"] > span { background: var(--action-tint); border-color: var(--action-tint); color: var(--action-ink); }
+
+.c11-sets { display: flex; flex-direction: column; gap: 14px; }
+.c11-set { display: flex; flex-direction: column; gap: 8px; }
+.c11-set-h { font-size: 15px; line-height: 1.2; font-weight: 800; color: var(--c11-band-ink); }
+.c11-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.c11[data-fit="long"] .c11-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* ---- word tiles: fill style + icon per state, today's mark as a badge ---- */
+.c11-tile {
+  position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; height: 48px; padding: 0 6px; border-radius: var(--radius-md);
+  border: 2px solid transparent; background-color: var(--surface); color: var(--ink); cursor: pointer;
+  transition: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none;
+}
+.c11-word { font-size: 19px; line-height: 1.2; white-space: nowrap; }
+.c11-ico { position: absolute; top: 2px; left: 4px; display: flex; opacity: 0.85; }
+.c11-tile[data-state="secure"] { background-color: var(--secure); border-color: var(--secure); color: var(--on-secure); }
+.c11-tile[data-state="correct"] { background-color: var(--correct-tint); border-color: var(--correct-tint); color: var(--correct-ink); }
+.c11-tile[data-state="notyet"] { background-color: var(--c11-notyet-bg); border-color: var(--notyet); color: var(--c11-notyet-ink); }
+.c11-tile[data-state="slipped"] { border-color: var(--slipped); background-image: repeating-linear-gradient(135deg, var(--slipped-tint) 0 5px, var(--surface) 5px 10px); color: var(--slipped-ink); }
+.c11-tile[data-state="unchecked"] { border: 2px dashed var(--unchecked-border); color: var(--ink-muted); }
+.c11-badge { position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px var(--surface); }
+.c11-badge[data-today="right"] { background: var(--action); color: var(--on-action); }
+.c11-badge[data-today="wrong"] { background: var(--notyet); color: var(--chip-notyet-ink, var(--ink)); }
+
+.c11-missing { min-height: 100dvh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; max-width: 560px; margin: 0 auto; padding: 24px; }
+.c11-missing h1 { font-size: var(--text-title); line-height: var(--lh-title); }
+
+/* ---- 768 and up: the page scrolls, sets become rows ---- */
+@media (min-width: 768px) {
+  .c11 { height: auto; min-height: 100dvh; overflow: visible; gap: 14px; padding: 18px 28px 20px; }
+  .c11-head { padding: 0; gap: 0; background: none; border: none; }
+  .c11-top { justify-content: space-between; gap: 12px; }
+  .c11-back { margin: -2px -2px -2px -2px; }
+  .c11-head .c11-avatar { width: 52px !important; height: 52px !important; font-size: 20px !important; }
+  .c11-who { flex: 1 1 0; gap: 2px; }
+  .c11-name { font-size: 30px; line-height: 1.05; padding-bottom: 2px; }
+  .c11-name-list { display: inline; }
+  .c11-sub, .c11-lead-p, .c11-hint { display: none; }
+  .c11-lead-l { display: block; font-size: 16px; }
+  .c11-pill { display: flex; }
+  .c11-right .c11-finish { padding: 0 20px; font-size: 18px; }
+
+  .c11-body { overflow: visible; padding: 0; }
+  .c11-legend { display: flex; }
+  .c11-lists { margin: -6px 0; }
+  .c11-sets { gap: 8px; }
+  .c11-set { flex-direction: row; align-items: center; gap: 10px; }
+  .c11-set-h { width: 52px; flex: 0 0 auto; font-size: 14px; }
+  .c11-grid, .c11[data-fit="long"] .c11-grid { flex: 1 1 auto; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .c11-tile { height: 50px; padding: 0 4px; }
+}
+
+/* ---- tablet landscape (S-Check11-T): a set is one row of ten when the words are short enough ---- */
+@media (min-width: 1024px) {
+  .c11-today { display: inline; font-size: 15px; color: var(--ink-muted); white-space: nowrap; }
+  .c11[data-fit="short"] .c11-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .c11[data-fit="short"] .c11-word { font-size: 17px; }
+}
+
+/* ---- laptop (S-Check11-L) ---- */
+@media (min-width: 1280px) {
+  .c11-tile { height: 56px; }
+  .c11-word, .c11[data-fit="short"] .c11-word { font-size: 20px; }
+}
+/* Nine-letter words ("something") still fit ten to a row here, a little smaller. */
+@media (min-width: 1280px) {
+  .c11[data-fit="medium"] .c11-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .c11[data-fit="medium"] .c11-word { font-size: 18px; }
+}
