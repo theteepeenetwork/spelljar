@@ -4,6 +4,7 @@ import { CrossIcon, PlusIcon } from "../../components/Icon";
 import { Page } from "../../components/Shell";
 import { Button, Initials, Pill, type PillTone } from "../../components/ui";
 import { store, useAppState, useClassProgress } from "../../data/app";
+import { SyncPanel, removeClassEverywhere } from "../../components/SyncPanel";
 import { StoryJarImport } from "../../components/StoryJarImport";
 import { importHubClass, parseHubBackup, type HubClass, type HubImportReport } from "../../data/hubImport";
 import { classProgress } from "../../data/selectors";
@@ -391,10 +392,6 @@ function DataSection() {
     setHub(null);
   };
 
-  const where = sync.status === "local" ? "Signing in with a StoryJar account, so marks sync between your devices, is coming. Until then, download your marks now and then to keep a copy."
-    : sync.status === "synced" ? "They are also synced to your StoryJar account."
-    : sync.status === "pending" ? `${sync.pending} ${sync.pending === 1 ? "change is" : "changes are"} waiting to sync to your StoryJar account.`
-    : "You are offline. Marks will sync to your StoryJar account when you are back online.";
 
   return (
     <section id="data" className="card st-card" aria-labelledby="st-h-data">
@@ -411,11 +408,11 @@ function DataSection() {
 
       {confirmRemove ? (
         <Confirm title={`Remove ${klass.name}?`} danger onCancel={() => { setConfirmRemove(false); document.getElementById("st-remove-class")?.focus(); }}>
-          <p className="st-confirm-text">This removes the class, its {pupils(children.length)}, every test and every mark from this device. It cannot be undone. Spelljar then goes back to “Add your class to begin”.</p>
+          <p className="st-confirm-text">This removes the class, its {pupils(children.length)}, every test and every mark from this device{sync.status === "local" ? "" : " and from your StoryJar account"}. It cannot be undone. Spelljar then goes back to “Add your class to begin”.</p>
           <span className="st-btns">
             <Button variant="plain" onClick={downloadMarks}>Download marks first</Button>
             <Button variant="plain" onClick={() => setConfirmRemove(false)}>Keep the class</Button>
-            <Button variant="plain" className="st-danger" onClick={() => store.removeClass()}>Yes, remove this class</Button>
+            <Button variant="plain" className="st-danger" onClick={() => void removeClassEverywhere().then((ok) => { if (!ok) setDone("The class could not be removed from StoryJar just now, so nothing was removed. Try again when you are online."); })}>Yes, remove this class</Button>
           </span>
         </Confirm>
       ) : null}
@@ -424,7 +421,7 @@ function DataSection() {
 
       <div className="st-sub">
         <h3 className="st-h3">Where marks are kept</h3>
-        <p className="st-sub-text"><strong>Saved on this device.</strong> {where}</p>
+        <SyncPanel context="settings" />
       </div>
 
       <div className="st-sub">

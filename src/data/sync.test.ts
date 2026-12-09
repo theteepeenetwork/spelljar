@@ -1,0 +1,171 @@
+import { describe, expect, it } from "vitest";
+import { MemoryStore, type SyncRecord } from "./storage";
+import { SpelljarStore } from "./store";
+import { SpelljarSync } from "./sync";
+
+// A stand-in for StoryJar's /api/spelljar/v1, keeping the same rules: last
+// write wins per record, a newer server copy is handed back, deletions travel.
+function fakeStoryJar() {
+  const classes = new Map<string, { name: string; seq: number; records: Map<string, SyncRecord & { seq: number }> }>();
+  const server = { signedIn: true, frozen: false, down: false, classes, calls: [] as string[] };
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const fetcher = async (url: string, init: RequestInit = {}) => {
+    const method = init.method ?? "GET"; const path = url.replace("/api/spelljar/v1", "");
+    server.calls.push(`${method} ${path}`);
+    if (server.down) throw new TypeError("offline");
+    if (!server.signedIn) return json(401, { error: {} });
+    if (path === "/me") return json(200, { teacher: { displayName: "Mr Pearson" }, classes: [...classes].map(([id, c]) => ({ id, name: c.name })) });
+    if (path === "/classes" && method === "POST") {
+      if (server.frozen) return json(403, { error: {} });
+      const id = `sj${classes.size + 1}`; classes.set(id, { name: JSON.parse(String(init.body)).name, seq: 0, records: new Map() }); return json(201, { id });
+    }
+    const m = /^\/classes\/([^/?]+)(\/records)?(?:\?since=(\d+))?$/.exec(path);
+    const klass = m && classes.get(m[1]);
+    if (!m || !klass) return json(404, { error: {} });
+    if (!m[2] && method === "DELETE") { classes.delete(m[1]); return json(200, { ok: true }); }
+    if (method === "GET") {
+      const since = Number(m[3] ?? 0);
+      const records = [...klass.records.values()].filter((r) => r.seq > since).sort((a, b) => a.seq - b.seq);
+      return json(200, { records: records.map(({ key, value, updatedAt }) => ({ key, value, updatedAt })), cursor: String(klass.seq) });
+    }
+    const accepted: string[] = []; const newer: SyncRecord[] = [];
+    for (const r of JSON.parse(String(init.body)).records as SyncRecord[]) {
+      const was = klass.records.get(r.key);
+      if (was && was.updatedAt > r.updatedAt) { newer.push({ key: was.key, value: was.value, updatedAt: was.updatedAt }); continue; }
+      klass.records.set(r.key, { ...r, seq: ++klass.seq }); accepted.push(r.key);
+    }
+    return json(200, { accepted, newer, cursor: String(klass.seq) });
+  };
+  return { server, fetcher };
+}
+
+// One clock for every device in a test, as in a classroom: last write wins compares their times.
+const wall = { t: Date.parse("2026-12-10T09:00:00Z") };
+function device(fetcher: (u: string, i?: RequestInit) => Promise<Response>, clock = wall) {
+  const store = new SpelljarStore(new MemoryStore(), () => new Date((clock.t += 1000)));
+  let link: string | null = null;
+  const sync = new SpelljarSync(store, fetcher, { get: () => link, set: (v) => { link = v; } });
+  return { store, sync, clock };
+}
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
+function classOf3(store: SpelljarStore) {
+  store.createClass({ name: "Year 3 Rowan", yearGroup: "Year 3", firstNames: ["Maya", "Noah", "Oliver"] });
+  const maya = store.getState().children.find((c) => c.firstName === "Maya")!;
+  const test = store.createTests("2026-12-10", [{ title: "Whole class", whole: true, childIds: store.getState().children.map((c) => c.id), words: Object.fromEntries(store.getState().children.map((c) => [c.id, ["the", "said"]])) }])!;
+  return { maya, test };
+}
+
+describe("sync with a StoryJar account", () => {
+  it("stays on the device when StoryJar is not there, or nobody is signed in", async () => {
+    const a = fakeStoryJar(); a.server.down = true;
+    const one = device(a.fetcher); classOf3(one.store);
+    await one.sync.start();
+    expect(one.sync.getState().kind).toBe("unavailable");
+    expect(one.store.getState().sync.status).toBe("local");
+
+    const b = fakeStoryJar(); b.server.signedIn = false;
+    const two = device(b.fetcher);
+    await two.sync.start();
+    expect(two.sync.getState().kind).toBe("signedOut");
+  });
+
+  it("sends nothing on sign-in until the teacher chooses to keep the class in the account", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); classOf3(phone.store);
+    await phone.sync.start();
+    expect(phone.sync.getState()).toMatchObject({ kind: "choose", teacher: "Mr Pearson", classes: [] });
+    expect(server.calls).toEqual(["GET /me"]);
+
+    await phone.sync.keepThisClass(); await settle();
+    expect(phone.sync.getState().kind).toBe("linked");
+    const kept = [...server.classes.values()][0];
+    expect(kept.name).toBe("Year 3 Rowan");
+    expect([...kept.records.keys()].filter((k) => k.startsWith("child:"))).toHaveLength(3);
+    expect(kept.records.has("class")).toBe(true);
+    expect(phone.store.getState().sync).toEqual({ status: "synced", pending: 0 });
+  });
+
+  it("marks made on the phone reach the laptop, and a removed pupil goes from both", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); const { maya, test } = classOf3(phone.store);
+    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+
+    // The laptop has nothing: it is offered the class, and opening it brings everything across.
+    const laptop = device(fetcher);
+    await laptop.sync.start();
+    const offer = laptop.sync.getState();
+    expect(offer).toMatchObject({ kind: "choose", classes: [{ name: "Year 3 Rowan" }] });
+    await laptop.sync.openAccountClass((offer as { classes: { id: string }[] }).classes[0].id); await settle();
+    expect(laptop.store.getState().klass?.name).toBe("Year 3 Rowan");
+    expect(laptop.store.getState().children.map((c) => c.firstName).sort()).toEqual(["Maya", "Noah", "Oliver"]);
+    expect(laptop.store.getState().sync.pending).toBe(0);
+
+    // A tap on the phone is on the phone at once, then in the account, then on the laptop.
+    phone.store.setMark(test.id, maya.id, "said", "wrong"); await settle();
+    await laptop.sync.refresh();
+    expect(laptop.store.getState().sheets.get(`${test.id}|${maya.id}`)?.words).toEqual({ said: "wrong" });
+
+    // Removing a pupil on the laptop blanks their records in the account and on the phone.
+    laptop.store.removeChild(maya.id); await settle();
+    const kept = [...server.classes.values()][0];
+    expect(kept.records.get(`child:${maya.id}`)?.value).toBeNull();
+    expect(kept.records.get(`sheet:${test.id}:${maya.id}`)?.value).toBeNull();
+    await phone.sync.refresh();
+    expect(phone.store.getState().children.map((c) => c.firstName).sort()).toEqual(["Noah", "Oliver"]);
+    expect(phone.store.getState().sheets.size).toBe(0);
+  });
+
+  it("keeps marking while offline and sends the marks later", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); const { maya, test } = classOf3(phone.store);
+    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+
+    server.down = true;
+    phone.store.setMark(test.id, maya.id, "the", "right"); await settle();
+    expect(phone.store.getState().sheets.get(`${test.id}|${maya.id}`)?.words).toEqual({ the: "right" });
+    expect(phone.store.getState().sync.status).toBe("offline");
+    expect(phone.store.getState().sync.pending).toBe(1);
+
+    server.down = false;
+    await phone.sync.refresh(); await settle();
+    expect(phone.store.getState().sync).toEqual({ status: "synced", pending: 0 });
+    expect([...server.classes.values()][0].records.get(`sheet:${test.id}:${maya.id}`)?.value).toMatchObject({ words: { the: "right" } });
+  });
+
+  it("does not push a different class over one already in the account", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); classOf3(phone.store);
+    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+    const before = JSON.stringify([...[...server.classes.values()][0].records.keys()].sort());
+
+    // A second device with its own, different class signs in.
+    const ipad = device(fetcher);
+    ipad.store.createClass({ name: "Sample", yearGroup: "Year 4", firstNames: ["Zed"] });
+    await ipad.sync.start(); await settle();
+    expect(ipad.sync.getState()).toMatchObject({ kind: "choose", classes: [{ name: "Year 3 Rowan" }] });
+    expect(server.classes.size).toBe(1);
+    expect(JSON.stringify([...[...server.classes.values()][0].records.keys()].sort())).toBe(before);
+    expect(ipad.store.getState().sync.status).toBe("local");
+  });
+
+  it("removing the class from the account deletes it there and leaves the device alone", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); classOf3(phone.store);
+    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+    expect(await phone.sync.removeFromAccount()).toBe(true);
+    expect(server.classes.size).toBe(0);
+    expect(phone.store.getState().children).toHaveLength(3);
+    expect(phone.store.getState().sync).toEqual({ status: "local", pending: 0 });
+    expect(phone.sync.getState()).toMatchObject({ kind: "choose", classes: [] });
+  });
+
+  it("a frozen StoryJar account leaves the class on the device and says why", async () => {
+    const { server, fetcher } = fakeStoryJar(); server.frozen = true;
+    const phone = device(fetcher); classOf3(phone.store);
+    await phone.sync.start(); await phone.sync.keepThisClass();
+    expect(phone.sync.getState()).toMatchObject({ kind: "choose" });
+    expect((phone.sync.getState() as { problem?: string }).problem).toMatch(/stay on this device/);
+    expect(phone.store.getState().sync.status).toBe("local");
+  });
+});

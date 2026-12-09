@@ -5,6 +5,7 @@ import { suggestTests } from "./planner";
 import { buildSampleBackup } from "./sample";
 import { classProgress, type ClassProgress } from "./selectors";
 import { SpelljarStore, type AppState } from "./store";
+import { appSync } from "./sync";
 import { LocalStorageStore, MemoryStore, type KeyValueStore } from "./storage";
 
 function deviceStore(): KeyValueStore {
@@ -13,6 +14,8 @@ function deviceStore(): KeyValueStore {
 }
 
 export const store = new SpelljarStore(deviceStore());
+/** Sign-in and sync with the teacher's StoryJar account. Does nothing off StoryJar (local development, tests). */
+export const sync = appSync(store);
 
 export function useAppState(): AppState { return useSyncExternalStore(store.subscribe, store.getState, store.getState); }
 export function useClassProgress(): ClassProgress { return classProgress(useAppState()); }

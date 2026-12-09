@@ -17,11 +17,33 @@ const TYPES = {
   ".webmanifest": "application/manifest+json",
 };
 
+// SECURITY HEADERS ARE SET HERE, NOT BY STORYJAR. A response that StoryJar
+// proxies from this service does not pick up the headers StoryJar puts on its
+// own pages (checked 9 December 2026: /spelljar came back with none of them).
+// These pages run on StoryJar's origin with the teacher's session, so they
+// carry the same protections, and a tighter script rule: the build has no
+// inline script, so none is allowed. Inline styles are allowed because React
+// writes style attributes. Nothing loads from, or talks to, any other origin.
+const CSP = [
+  "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'",
+  "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", "connect-src 'self'",
+].join("; ");
+const SECURITY = {
+  "content-security-policy": CSP,
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "DENY",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+  "x-robots-tag": "noindex, nofollow, noarchive",
+};
+
 async function fileAt(path) {
   try { const s = await stat(path); return s.isFile() ? path : null; } catch { return null; }
 }
 
 createServer(async (req, res) => {
+  for (const [name, value] of Object.entries(SECURITY)) res.setHeader(name, value);
   const url = new URL(req.url ?? "/", "http://x");
   let path = decodeURIComponent(url.pathname);
   if (path === "/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
@@ -42,7 +64,6 @@ createServer(async (req, res) => {
     res.writeHead(200, {
       "content-type": TYPES[extname(file)] ?? "application/octet-stream",
       "cache-control": isAsset ? "public, max-age=31536000, immutable" : "no-cache",
-      "x-content-type-options": "nosniff",
     });
     res.end(req.method === "HEAD" ? undefined : body);
   } catch {

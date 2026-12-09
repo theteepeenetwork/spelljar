@@ -2,9 +2,10 @@
 // from storyjar.co.uk/spelljar, so StoryJar's own routes are same-origin and
 // the browser sends the teacher's session cookie itself: no tokens here.
 //
-// Only reading the teacher's StoryJar classes is used so far (to bring a class
-// list across). The routes are proposed in docs/STORYJAR-SYNC-PROPOSAL.md and
-// do not exist yet; until they do, every call ends in "unavailable" and the
+// This file reads the teacher's StoryJar classes (to bring a class list
+// across); src/data/sync.ts keeps a Spelljar class in the account. The routes
+// are StoryJar's /api/spelljar/v1 (its docs/spelljar.md). Anywhere they are
+// missing (local development), every call ends in "unavailable" and the
 // screens say so.
 import { firstNames } from "./hubImport";
 

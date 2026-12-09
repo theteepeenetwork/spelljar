@@ -77,3 +77,4 @@
 
 /* Bring a class across from StoryJar */
 .fr-storyjar { padding: 18px 20px; border-radius: var(--radius-tile); text-align: left; }
+.fr-sync { text-align: center; }

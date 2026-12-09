@@ -1,0 +1,190 @@
+// Keeping a class in the teacher's StoryJar account, so marks made on a phone
+// reach the laptop (SPEC §10.2). Spelljar is served from storyjar.co.uk/spelljar,
+// so StoryJar's routes are same-origin and the browser sends the session cookie
+// itself: there are no tokens here.
+//
+// Local-first stays true. Every change is on the device before any of this
+// runs, and with no account, no signal or a lapsed plan the app carries on
+// exactly as before.
+//
+// NOTHING IS SENT UNTIL THE TEACHER SAYS SO. Signing in to StoryJar does not by
+// itself upload a class: the teacher chooses "Keep this class in my StoryJar
+// account" or opens a class already kept there. And a device never pushes over
+// an account blind: a linked device pulls first.
+import { useSyncExternalStore } from "react";
+import type { SyncAdapter, SyncRecord } from "./storage";
+import type { SpelljarStore } from "./store";
+import { STORYJAR_API } from "./storyjar";
+
+export interface AccountClass { id: string; name: string; }
+export type SyncState =
+  | { kind: "checking" }
+  | { kind: "unavailable" } // not running on StoryJar, or offline: device only
+  | { kind: "signedOut" }
+  | { kind: "choose"; teacher: string; classes: AccountClass[]; problem?: string }
+  | { kind: "linked"; teacher: string; classId: string; problem?: string };
+
+type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
+interface LinkStore { get(): string | null; set(v: string | null): void; }
+interface Link { classId: string; cursor: string | null; }
+
+const LINK_KEY = "spelljar/sync-link"; // outside the class's own keys, so removing a class does not lose it by accident
+const PUSH_BATCH = 400;
+
+function deviceLink(): LinkStore {
+  return {
+    get() { try { return localStorage.getItem(LINK_KEY); } catch { return null; } },
+    set(v) { try { if (v === null) localStorage.removeItem(LINK_KEY); else localStorage.setItem(LINK_KEY, v); } catch { /* storage blocked: sync simply restarts next time */ } },
+  };
+}
+
+class HttpError extends Error { constructor(public status: number) { super(`StoryJar answered ${status}`); } }
+
+export class SpelljarSync {
+  private state: SyncState = { kind: "checking" };
+  private listeners = new Set<() => void>();
+  private teacher = "";
+
+  constructor(private store: SpelljarStore, private fetcher: Fetch = (i, init) => fetch(i, init), private links: LinkStore = deviceLink()) {}
+
+  getState = (): SyncState => this.state;
+  subscribe = (fn: () => void): (() => void) => { this.listeners.add(fn); return () => this.listeners.delete(fn); };
+  private set(state: SyncState) { this.state = state; for (const fn of this.listeners) fn(); }
+
+  private link(): Link | null {
+    try { const l = JSON.parse(this.links.get() ?? "null") as Link | null; return l && typeof l.classId === "string" ? l : null; } catch { return null; }
+  }
+  private saveLink(l: Link | null) { this.links.set(l ? JSON.stringify(l) : null); }
+
+  private async call(path: string, init: RequestInit = {}): Promise<unknown> {
+    const res = await this.fetcher(`${STORYJAR_API}${path}`, {
+      ...init, credentials: "same-origin",
+      headers: { accept: "application/json", ...(init.body ? { "content-type": "application/json" } : {}) },
+    });
+    if (!res.ok) throw new HttpError(res.status);
+    if (!(res.headers.get("content-type") ?? "").includes("json")) throw new HttpError(404); // an HTML page: this is not StoryJar
+    return res.json();
+  }
+
+  /** Call once when the app opens, and again when the teacher comes back to the tab. */
+  async start(): Promise<void> {
+    let me: { teacher?: { displayName?: string }; classes?: AccountClass[] };
+    try { me = (await this.call("/me")) as typeof me; }
+    catch (e) {
+      this.store.setSyncAdapter(null);
+      this.set({ kind: e instanceof HttpError && (e.status === 401 || e.status === 403) ? "signedOut" : "unavailable" });
+      return;
+    }
+    this.teacher = me.teacher?.displayName ?? "";
+    const classes = (me.classes ?? []).filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, name: String(c.name ?? "") }));
+    const link = this.link();
+    if (link && classes.some((c) => c.id === link.classId)) { await this.attach(link); return; }
+    if (link) { this.saveLink(null); this.store.setSyncAdapter(null); } // the class was removed from the account on another device
+    this.set({ kind: "choose", teacher: this.teacher, classes });
+  }
+
+  private adapter(classId: string): SyncAdapter {
+    return {
+      push: async (records) => {
+        const acked: string[] = [];
+        for (let i = 0; i < records.length; i += PUSH_BATCH) {
+          const out = (await this.call(`/classes/${classId}/records`, { method: "PUT", body: JSON.stringify({ records: records.slice(i, i + PUSH_BATCH) }) })) as { accepted?: string[]; newer?: SyncRecord[] };
+          acked.push(...(out.accepted ?? []));
+          // The account holds a newer copy of these: take it, and stop trying to send ours.
+          if (out.newer?.length) this.store.applyRemote(out.newer, { force: true });
+        }
+        return acked;
+      },
+      pull: async (since) => {
+        const out = (await this.call(`/classes/${classId}/records${since ? `?since=${encodeURIComponent(since)}` : ""}`)) as { records?: SyncRecord[]; cursor?: string };
+        return { records: out.records ?? [], cursor: String(out.cursor ?? since ?? "0") };
+      },
+    };
+  }
+
+  // Pull first, then let the store send what this device changed.
+  private async attach(link: Link): Promise<void> {
+    const adapter = this.adapter(link.classId);
+    try {
+      const { records, cursor } = await adapter.pull(link.cursor);
+      this.store.applyRemote(records);
+      this.saveLink({ classId: link.classId, cursor });
+      this.store.setSyncAdapter(adapter);
+      this.set({ kind: "linked", teacher: this.teacher, classId: link.classId });
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 404) { this.saveLink(null); this.store.setSyncAdapter(null); await this.start(); return; }
+      if (e instanceof HttpError && e.status === 401) { this.store.setSyncAdapter(null); this.set({ kind: "signedOut" }); return; }
+      this.set({ kind: "linked", teacher: this.teacher, classId: link.classId, problem: "StoryJar can’t be reached just now. Marks are saved on this device and will sync when it can." });
+    }
+  }
+
+  /** Fetch what other devices changed. Safe to call often. */
+  async refresh(): Promise<void> {
+    const link = this.link();
+    if (this.state.kind === "linked" && link) await this.attach(link); else if (this.state.kind !== "checking") await this.start();
+  }
+
+  /** The teacher's choice: keep the class that is on this device in their account. */
+  async keepThisClass(): Promise<void> {
+    const klass = this.store.getState().klass;
+    if (!klass || this.state.kind !== "choose") return;
+    const choosing = this.state;
+    try {
+      const made = (await this.call("/classes", { method: "POST", body: JSON.stringify({ name: klass.name.slice(0, 60) }) })) as { id: string };
+      this.saveLink({ classId: made.id, cursor: null });
+      this.store.markAllDirty();
+      this.store.setSyncAdapter(this.adapter(made.id));
+      this.set({ kind: "linked", teacher: this.teacher, classId: made.id });
+    } catch (e) {
+      this.set({ ...choosing, problem: e instanceof HttpError && e.status === 403
+        ? "This StoryJar account can’t save new work at the moment. Your marks stay on this device."
+        : "That didn’t work. Your marks are still on this device; try again in a moment." });
+    }
+  }
+
+  /** The teacher's choice: use a class already kept in the account. Replaces what is on this device. */
+  async openAccountClass(classId: string): Promise<void> {
+    if (this.state.kind !== "choose") return;
+    const choosing = this.state;
+    try {
+      const adapter = this.adapter(classId);
+      const { records, cursor } = await adapter.pull(null);
+      if (!records.some((r) => r.key === "class" && r.value)) throw new HttpError(404);
+      this.store.setSyncAdapter(null);
+      this.store.removeClass();
+      this.store.clearDirty();
+      this.store.applyRemote(records, { force: true });
+      this.saveLink({ classId, cursor });
+      this.store.setSyncAdapter(adapter);
+      this.set({ kind: "linked", teacher: this.teacher, classId });
+    } catch {
+      this.set({ ...choosing, problem: "That class couldn’t be opened. Nothing on this device was changed." });
+    }
+  }
+
+  /** Stop keeping the class in the account and delete it there. The device keeps its copy. */
+  async removeFromAccount(): Promise<boolean> {
+    const link = this.link();
+    if (!link) return true;
+    try { await this.call(`/classes/${link.classId}`, { method: "DELETE" }); }
+    catch (e) { if (!(e instanceof HttpError && e.status === 404)) { if (this.state.kind === "linked") this.set({ ...this.state, problem: "The class couldn’t be removed from StoryJar just now. Try again when you are online." }); return false; } }
+    this.saveLink(null);
+    this.store.setSyncAdapter(null);
+    this.store.clearDirty();
+    await this.start();
+    return true;
+  }
+}
+
+let shared: SpelljarSync | null = null;
+/** The app's one sync controller. Starts on first use and refreshes when the tab is shown again. */
+export function appSync(store: SpelljarStore): SpelljarSync {
+  if (shared) return shared;
+  const made = new SpelljarSync(store);
+  shared = made;
+  void made.start();
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") void made.refresh(); });
+  return made;
+}
+
+export function useSyncState(sync: SpelljarSync): SyncState { return useSyncExternalStore(sync.subscribe, sync.getState, sync.getState); }

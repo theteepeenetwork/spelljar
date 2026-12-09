@@ -1,6 +1,12 @@
 # Proposal: StoryJar sign-in and sync for Spelljar
 
-Status: **for Mark to agree before anything changes in `onlineportfolio`.** Nothing in that repo has been touched. Until this is agreed Spelljar runs local-only and says "Saved on this device".
+Status: **agreed and built on 9 December 2026, on a local branch of each repository; nothing is pushed or deployed.** The StoryJar half is on branch `claude/spelljar-api` in `onlineportfolio` and is described in that repository's `docs/spelljar.md`, which now supersedes this proposal where they differ. Differences from what is proposed below:
+
+- `SpelljarClass` holds no `schoolId` and no link to a StoryJar `Class` (nothing uses them yet).
+- Signing in sends nothing by itself. The teacher chooses "Keep this class in my StoryJar account" in Settings, or opens a class already kept there.
+- Two devices saving the same pupil's same test: the later save wins (no word-by-word merge).
+- StoryJar's security headers do not reach proxied `/spelljar` pages, so `server.mjs` sets its own.
+- Still open for the owner: a child's erasure and subject access (Spelljar pupils are not linked to StoryJar pupils), whether Spelljar is part of the plan, and TAs.
 
 Written 9 December 2026 from a read of `onlineportfolio` (Next.js 16.4 App Router, custom cookie sessions, Prisma 6 on SQLite, Railway).
 

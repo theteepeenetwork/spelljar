@@ -145,3 +145,16 @@ test("marking on a phone: 20 tiles fit, taps do not move the layout", async ({ p
   expect(await tile(page, 20).boundingBox()).toEqual(before);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("every response carries its own security headers (StoryJar's do not reach proxied pages)", async ({ request }) => {
+  for (const path of ["./", "./progress", "./favicon.svg", "./assets/nope.js"]) {
+    const h = (await request.get(path, { failOnStatusCode: false })).headers();
+    expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
+    expect(h["content-security-policy"], path).toContain("script-src 'self';");
+    expect(h["content-security-policy"], path).toContain("connect-src 'self'");
+    expect(h["x-frame-options"], path).toBe("DENY");
+    expect(h["x-content-type-options"], path).toBe("nosniff");
+    expect(h["strict-transport-security"], path).toContain("max-age=");
+    expect(h["x-robots-tag"], path).toContain("noindex");
+  }
+});

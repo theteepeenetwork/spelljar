@@ -47,3 +47,7 @@ Live design canvas: https://claude.ai/artifact/PGw4iWzCBWnAgboX7wPqMu
 ## Before release
 - Check the three word lists and their order against the official sources.
 - Decide the moving-up threshold (SPEC §3).
+
+## StoryJar sign-in and sync
+
+On `storyjar.co.uk/spelljar` Spelljar signs in with the teacher's StoryJar session and can keep a class in their account (`src/data/sync.ts`, Settings → "Where marks are kept"). Nothing is sent until the teacher chooses. Run locally there is no StoryJar, so the app is device-only. The StoryJar half (routes, storage, rewrite) is in the `onlineportfolio` repository, `docs/spelljar.md`. `server.mjs` sets its own security headers because StoryJar's do not reach proxied pages.

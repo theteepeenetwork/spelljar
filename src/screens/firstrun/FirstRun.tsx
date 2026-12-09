@@ -1,5 +1,8 @@
 // First run (SPEC §4.9): "Add your class to begin". reference/S-FirstRun-L, S-FirstRun-P.
 // No Shell here: there is nowhere to navigate to until a class exists.
+import { SyncPanel } from "../../components/SyncPanel";
+import { sync } from "../../data/app";
+import { useSyncState } from "../../data/sync";
 import { StoryJarImport } from "../../components/StoryJarImport";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button, Logo } from "../../components/ui";
@@ -149,6 +152,7 @@ export function FirstRun() {
           <button type="button" className="fr-link fr-link--quiet" onClick={() => hubInput.current?.click()}>Bring a class across from Classroom Hub</button>
           <input ref={hubInput} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-hidden="true" data-fr-file="hub" onChange={onHub} />
         </div>
+        <FirstRunSync />
         <div className="card fr-storyjar"><StoryJarImport mode="create" /></div>
         {hubError ? <p className="fr-error" role="alert">{hubError}</p> : null}
         {hub && hubClass && hubResult ? (
@@ -176,4 +180,12 @@ export function FirstRun() {
       </div>
     </main>
   );
+}
+
+// Shown only when there is something to offer: a sign-in link, or classes already kept in the account.
+function FirstRunSync() {
+  const state = useSyncState(sync);
+  if (state.kind === "signedOut") return <div className="fr-sync"><SyncPanel context="firstrun" /></div>;
+  if (state.kind === "choose" && state.classes.length > 0) return <div className="card fr-storyjar"><SyncPanel context="firstrun" /></div>;
+  return null;
 }

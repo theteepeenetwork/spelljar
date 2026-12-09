@@ -11,3 +11,4 @@
 .sji-class[aria-checked="true"] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
 .sji-class[aria-checked="true"] .muted { color: var(--action-ink); }
 .sji-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+.sji-actions--start { justify-content: flex-start; }

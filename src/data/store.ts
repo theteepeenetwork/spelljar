@@ -70,7 +70,7 @@ export class SpelljarStore {
   private commit(patch: Partial<AppState>, dirtyKeys: string[]) {
     for (const k of dirtyKeys) this.dirty.add(k);
     if (dirtyKeys.length) this.kv.set(K.dirty, JSON.stringify([...this.dirty]));
-    this.state = { ...this.state, ...patch, sync: { status: this.adapter ? "pending" : "local", pending: this.dirty.size } };
+    this.state = { ...this.state, ...patch, sync: { status: !this.adapter ? "local" : this.dirty.size ? "pending" : "synced", pending: this.dirty.size } };
     for (const fn of this.listeners) fn();
     if (this.adapter && dirtyKeys.length) void this.flush();
   }
@@ -253,8 +253,54 @@ export class SpelljarStore {
       ["class", ...(b.children ?? []).map((c) => `child:${c.id}`), ...(b.tests ?? []).map((t) => `test:${t.id}`), ...(b.sheets ?? []).map((s) => `sheet:${s.testId}:${s.childId}`)]);
   }
 
-  // ---- sync (nothing is installed in v1: the app runs local-only) ---------
+  // ---- sync (installed by src/data/sync.ts once the teacher is signed in to StoryJar) ----
   setSyncAdapter(adapter: SyncAdapter | null) { this.adapter = adapter; this.commit({}, []); if (adapter) void this.flush(); }
+
+  /** Queue every record on this device, for the first save to a StoryJar account. */
+  markAllDirty() {
+    const s = this.state;
+    this.commit({}, [...(s.klass ? ["class"] : []), ...s.children.map((c) => `child:${c.id}`), ...s.tests.map((t) => `test:${t.id}`),
+      ...[...s.sheets.values()].map((sh) => `sheet:${sh.testId}:${sh.childId}`), ...s.wordOfDay.map((w) => `wotd:${w.date}`)]);
+  }
+
+  /** Forget what was waiting to sync (the class is no longer kept in an account). */
+  clearDirty() { this.dirty.clear(); this.kv.set(K.dirty, "[]"); this.commit({}, []); }
+
+  /**
+   * Take records that arrived from the account. A record changed on this device
+   * and still waiting to be sent is kept, unless `force` says the account's copy
+   * is the newer one. Never marks anything as changed, so nothing is sent back.
+   * A deleted class record is ignored: an account never empties a device.
+   */
+  applyRemote(records: SyncRecord[], opts: { force?: boolean } = {}) {
+    if (records.length === 0) return;
+    let { klass, children, tests, wordOfDay } = this.state;
+    const sheets = new Map(this.state.sheets);
+    for (const r of records) {
+      if (this.dirty.has(r.key)) {
+        if (!opts.force) {
+          const mine = r.key.startsWith("sheet:") ? this.recordFor(r.key) : null;
+          if (!mine || (mine.value !== null && mine.updatedAt >= r.updatedAt)) continue;
+        }
+        this.dirty.delete(r.key);
+      }
+      const [kind, a, b] = r.key.split(":");
+      if (kind === "class") { if (r.value) klass = r.value as ClassInfo; }
+      else if (kind === "child") { children = children.filter((c) => c.id !== a); if (r.value) children = [...children, r.value as Child]; }
+      else if (kind === "test") { tests = tests.filter((t) => t.id !== a); if (r.value) tests = [...tests, r.value as Test].sort((x, y) => x.date.localeCompare(y.date)); }
+      else if (kind === "wotd") { wordOfDay = wordOfDay.filter((w) => w.date !== a); if (r.value) wordOfDay = [...wordOfDay, r.value as WordOfDay]; }
+      else if (kind === "sheet") {
+        if (r.value) { sheets.set(sheetKey(a, b), r.value as MarkSheet); this.kv.set(K.sheet + a + "/" + b, JSON.stringify(r.value)); }
+        else { sheets.delete(sheetKey(a, b)); this.kv.remove(K.sheet + a + "/" + b); }
+      }
+    }
+    if (klass) this.kv.set(K.klass, JSON.stringify(klass));
+    this.kv.set(K.children, JSON.stringify(children));
+    this.kv.set(K.tests, JSON.stringify(tests));
+    this.kv.set(K.wotd, JSON.stringify(wordOfDay));
+    this.kv.set(K.dirty, JSON.stringify([...this.dirty]));
+    this.commit({ klass, children, tests, wordOfDay, sheets }, []);
+  }
 
   /** The current value of a syncable record, or null when it has been deleted. */
   recordFor(key: string): SyncRecord {
