@@ -1,4 +1,27 @@
-# Spelljar build pack
+# Spelljar
+
+A spelling app for UK primary teachers. v1 is for teachers only: children see printed pages.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5183/spelljar/
+npm test           # unit tests (word states, child rules, planner, store, Hub import)
+npm run test:e2e   # end-to-end: plan a test, mark three children, Progress updates
+npm run preview    # production build served by server.mjs at http://localhost:4173/spelljar/
+```
+
+- **Stack:** Vite + React + TypeScript, a single-page app. `server.mjs` is a small dependency-free Node server for Railway that serves the build under `/spelljar` (the app's public address is `storyjar.co.uk/spelljar`). The base path is set once, in `vite.config.ts`.
+- **Data:** local-first. Every mark is written to the device as it is tapped (`src/data/store.ts`). Sync plugs in behind `SyncAdapter` (`src/data/storage.ts`); none is installed yet, so the app runs local-only. See `docs/STORYJAR-SYNC-PROPOSAL.md`.
+- **Rules:** word states and child-level rules are in `src/data/rules.ts`, with tests beside them.
+- **Classroom Hub import:** `src/data/hubImport.ts`; what was checked is in `docs/HUB-IMPORT.md`.
+- **Sample class:** first run offers "Try it with a sample class" (Year 3 Rowan, the class in the designs).
+- **Fonts** are self-hosted (`@fontsource`): Figtree, Nunito, Andika. Tokens are in `design/tokens.css`.
+
+---
+
+# The design build pack
 
 Everything Claude Code needs to build Spelljar from the Storybook designs.
 
