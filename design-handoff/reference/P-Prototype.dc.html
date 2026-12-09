@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype: plan, mark, progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+  <header style="flex: 0 0 auto; background: #FFFFFF; border-bottom: 2px solid #E8E3DA; padding: 12px 32px; display: flex; align-items: center; gap: 24px">
+    <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 37px; height: 41px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 23px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 33px; height: 35px; border-radius: 12px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 12px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 18px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 28px; color: #263043">spelljar</span></span>
+    <nav aria-label="Main" style="display: flex; gap: 4px">
+      <button onClick="{{goHome}}" aria-current="{{navHome}}" class="navl" style="border: none; background: transparent; cursor: pointer">Check</button>
+      <button onClick="{{goPlan}}" aria-current="{{navPlan}}" class="navl" style="border: none; background: transparent; cursor: pointer">Plan</button>
+      <button onClick="{{goProg}}" aria-current="{{navProg}}" class="navl" style="border: none; background: transparent; cursor: pointer">Progress</button>
+    </nav>
+    <span class="muted" style="margin-left: auto; font-size: 15px">Prototype · plan a test, mark three children, see Progress update</span>
+  </header>
+
+  <sc-if value="{{isPlan}}" hint-placeholder-val="{{ true }}">
+    <main style="flex: 1 1 auto; padding: 28px 40px; display: flex; gap: 28px; align-items: flex-start">
+      <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between">
+          <div><p class="h muted" style="margin: 0; font-size: 16px; font-weight: 800">Plan a test</p><h1 class="h" style="margin: 0; font-size: 40px">Thursday 10 December</h1></div>
+          <div role="group" aria-label="Words per child" style="display: flex; align-items: center; gap: 6px"><span class="h" style="font-size: 15px; font-weight: 800; margin-right: 6px">Words per child</span>
+            <sc-for list="{{sizes}}" as="z" hint-placeholder-count="4"><button onClick="{{z.pick}}" aria-pressed="{{z.on}}" class="h" style="width: 56px; height: 48px; border-radius: 14px; border: 2px solid {{z.sh}}; background: {{z.bg}}; color: {{z.fg}}; box-shadow: 0 3px 0 {{z.sh}}; font-size: 17px; cursor: pointer">{{z.v}}</button></sc-for>
+          </div>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 16px">Suggested from the sets children are on. Untick a test to leave it out.</p>
+        <sc-for list="{{planCards}}" as="c" hint-placeholder-count="3">
+          <label style="display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 20px; background: {{c.bg}}; border: {{c.bd}}; cursor: pointer">
+            <input type="checkbox" checked="{{c.on}}" onChange="{{c.toggle}}" style="width: 24px; height: 24px; margin: 0; accent-color: #3D8BD9">
+            <span aria-hidden="true" style="width: 8px; height: 48px; border-radius: 4px; background: {{c.bar}}"></span>
+            <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: baseline; gap: 12px"><span class="h" style="font-size: 20px">{{c.title}}</span><span class="pill {{c.pill}}">{{c.sets}}</span></span><span class="muted" style="font-size: 15px">{{c.who}}</span></span>
+          </label>
+        </sc-for>
+      </div>
+      <aside class="card" style="width: 320px; flex: 0 0 auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 4px 0 #E8E3DA">
+        <h2 class="h" style="margin: 0; font-size: 22px">Ready to create</h2>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5">{{n}} words each. Answer sheets and the dictation script are made for you.</p>
+        <button onClick="{{create}}" class="btn b-blue" style="width: 100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{createLabel}}</button>
+      </aside>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{isHome}}" hint-placeholder-val="{{ false }}">
+    <main style="flex: 1 1 auto; padding: 28px 40px; display: flex; flex-direction: column; gap: 16px">
+      <div><p class="h muted" style="margin: 0; font-size: 16px; font-weight: 800">Next test</p><h1 class="h" style="margin: 0; font-size: 48px">Thursday <span style="color: #3D8BD9">10 Dec</span></h1></div>
+      <sc-if value="{{notCreated}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 28px; border-radius: 24px; border: 2px dashed #DDD5C7; display: flex; align-items: center; gap: 16px"><span style="font-size: 18px">No tests planned yet.</span><button onClick="{{goPlan}}" class="btn b-blue">Plan a test</button></div>
+      </sc-if>
+      <sc-if value="{{created}}" hint-placeholder-val="{{ true }}">
+        <p class="muted" style="margin: 0; font-size: 16px">It's Thursday afternoon: the test is done. Mark the whole class test first.</p>
+        <sc-for list="{{homeTests}}" as="t" hint-placeholder-count="3">
+          <article class="card" style="display: flex; align-items: center; gap: 20px; padding: 18px 22px; border-radius: 22px">
+            <span aria-hidden="true" style="width: 10px; height: 52px; border-radius: 5px; background: {{t.bar}}"></span>
+            <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px"><span class="h" style="font-size: 21px">{{t.title}}</span><span class="muted" style="font-size: 15px">{{t.who}}</span></div>
+            <span class="pill {{t.pill}}">{{t.sets}}</span>
+            <sc-if value="{{t.isWc}}" hint-placeholder-val="{{ true }}"><button onClick="{{startMark}}" class="btn b-green">Mark</button></sc-if>
+          </article>
+        </sc-for>
+      </sc-if>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{isMark}}" hint-placeholder-val="{{ false }}">
+    <div style="flex: 1 1 auto; display: flex; min-height: 0">
+      <aside style="width: 230px; background: #FFFFFF; border-right: 2px solid #E8E3DA; padding: 16px 10px; display: flex; flex-direction: column; gap: 4px">
+        <span class="h" style="font-size: 16px; padding: 0 8px 8px">Whole class · 3 of 24 shown</span>
+        <sc-for list="{{markList}}" as="c" hint-placeholder-count="3">
+          <span style="height: 44px; border-radius: 12px; background: {{c.bg}}; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-size: 15px; font-weight: 700"><span class="ini" style="width: 26px; height: 26px; background: #F1EDE6; color: #3F4757">{{c.ini}}</span><span style="flex: 1 1 auto">{{c.name}}</span><sc-if value="{{c.done}}" hint-placeholder-val="{{ false }}"><span style="color: #2A7F44; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></sc-if></span>
+        </sc-for>
+      </aside>
+      <main style="flex: 1 1 auto; padding: 18px 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+        <div style="display: flex; align-items: center; justify-content: space-between">
+          <div style="display: flex; align-items: center; gap: 14px"><span class="ini h" style="width: 56px; height: 56px; background: #DCEEFB; color: #1F4E80; font-size: 21px">{{ini}}</span><div style="display: flex; flex-direction: column; gap: 2px"><h1 class="h" style="margin: 0; font-size: 36px; line-height: 1">{{name}}</h1><span style="display: flex; gap: 14px; font-size: 15px"><span style="display: flex; align-items: center; gap: 4px; color: #1E6634; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>{{nC}} right</span><span style="display: flex; align-items: center; gap: 4px; color: #8A5A00; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>{{nW}} not yet</span><span class="muted">{{nB}} to mark</span></span></div></div>
+          <span class="h" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #2A7F44; color: #FFFFFF; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span>Marking</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, 72px); gap: 12px">
+          <sc-for list="{{tiles}}" as="t" hint-placeholder-count="20">
+            <button onClick="{{t.tap}}" aria-label="{{t.label}}" style="display: flex; align-items: center; gap: 8px; padding: 0 14px; height: 72px; box-sizing: border-box; border-radius: 16px; border: {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; box-shadow: 0 4px 0 {{t.sh}}; cursor: pointer; text-align: left; font-family: 'Figtree', sans-serif">
+              <span style="width: 20px; font-size: 13px; opacity: 0.8">{{t.n}}</span><span class="w" style="flex: 1 1 auto; font-size: 23px">{{t.word}}</span>
+              <sc-if value="{{t.isC}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
+              <sc-if value="{{t.isW}}" hint-placeholder-val="{{ false }}"><span style="color: #8A5A00; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span></sc-if>
+            </button>
+          </sc-for>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-top: auto">
+          <span class="muted" style="flex: 1 1 auto; font-size: 15px">Tap once for right, again for not yet, again to clear. Try "Rest all right", then untick a couple.</span>
+          <button onClick="{{restRight}}" class="btn b-plain">Rest all right</button>
+          <button onClick="{{next}}" class="btn b-blue" style="min-width: 260px; justify-content: space-between"><span>{{nextLabel}}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+      </main>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isProg}}" hint-placeholder-val="{{ false }}">
+    <main style="flex: 1 1 auto; padding: 24px 40px; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h1 class="h" style="margin: 0; font-size: 36px">Class progress</h1><span class="pill p-quiet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View only</span></div>
+      <div style="display: flex; border-radius: 22px; background: #FFFFFF; border: 2px solid #E8E3DA; overflow: hidden">
+        <div style="flex: 1 1 0; padding: 18px 22px; background: #E2F3E6"><span class="h" style="font-size: 40px; color: #1E6634">{{ups}}</span> <b style="font-size: 18px">moved up a set today</b></div>
+        <div style="flex: 1 1 0; padding: 18px 22px; border-left: 2px solid #F1EDE6"><span class="h" style="font-size: 40px; color: #2B6BAA">{{markedCount}}</span> <b style="font-size: 18px">marked today</b> <span class="muted">of 24</span></div>
+      </div>
+      <sc-if value="{{anyUp}}" hint-placeholder-val="{{ false }}">
+        <div role="status" style="display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 18px; background: #FFF1CC"><span style="color: #8A5A00; display: flex"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></span><span class="h" style="font-size: 20px">A child moved up a set. Their new words are ready for next week's plan.</span></div>
+      </sc-if>
+      <div style="display: flex; gap: 20px; align-items: flex-start">
+        <div class="card" style="flex: 1.6 1 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 4px">
+          <sc-for list="{{results}}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 2px solid #F1EDE6">
+              <span class="ini" style="width: 34px; height: 34px; background: #DCEEFB; color: #1F4E80">{{r.ini}}</span>
+              <div style="width: 160px; display: flex; flex-direction: column"><b style="font-size: 17px">{{r.name}}</b><span class="muted" style="font-size: 14px">{{r.score}}</span></div>
+              <span style="flex: 1 1 auto; display: flex; gap: 4px">
+                <sc-for list="{{r.stones}}" as="s" hint-placeholder-count="20"><span style="width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; background: {{s.bg}}; border: {{s.bd}}; box-shadow: {{s.ring}}"></span></sc-for>
+              </span>
+              <span class="pill {{r.tag}}">{{r.note}}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div class="card" style="flex: 1 1 0; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
+          <h2 class="h" style="margin: 0; font-size: 20px">Most often wrong today</h2>
+          <sc-if value="{{noMissed}}" hint-placeholder-val="{{ false }}"><p class="muted" style="margin: 0">Nothing wrong yet. Mark some words "not yet" to see them here.</p></sc-if>
+          <sc-for list="{{missed}}" as="x" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; align-items: baseline"><span class="w" style="font-size: 22px">{{x.word}}</span><span class="muted">{{x.n}} of 3</span></div></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; gap: 12px"><button onClick="{{goHome}}" class="btn b-plain">Back to Check</button><button onClick="{{goPlan}}" class="btn b-plain">Start again from Plan</button></div>
+    </main>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'plan', n: 20, off: {}, created: false, k: 0, marks: { Maya: [], Oliver: [], Noah: [] }, done: {} };
+  }
+  go(s) { this.setState({ screen: s }); }
+  renderVals() {
+    const st = this.state;
+    const words = ['because','thought','through','laughed','suddenly','another','great','cried','before','clothes','morning','different','inside','across','friends','really','once','please','stopped','coming'];
+    const kids = ['Maya', 'Oliver', 'Noah'];
+    const level = { Maya: 15, Oliver: 14, Noah: 14 };
+    const tests = [
+      { id: 'wc', title: 'Whole class', who: '24 children', sets: 'Next 200 · sets 14–15', bar: '#3D8BD9', pill: 'p-sky' },
+      { id: 'g1', title: 'Group test', who: 'Kacper, Tyler, Reuben', sets: 'First 100 · sets 4–5', bar: '#F5B83D', pill: 'p-sun' },
+      { id: 'g2', title: 'Group test', who: 'Amelia, Arjun, Esme', sets: 'Year 3/4 · sets 32–33', bar: '#7B5CC4', pill: 'p-plum' }
+    ];
+    const planCards = tests.map(t => ({ ...t, on: !st.off[t.id],
+      bg: st.off[t.id] ? '#FBF9F5' : '#FFFFFF', bd: st.off[t.id] ? '2px dashed #DDD5C7' : '2px solid #E8E3DA',
+      toggle: () => { const o = { ...this.state.off }; o[t.id] = !o[t.id]; this.setState({ off: o }); } }));
+    const chosen = planCards.filter(c => c.on);
+    const sizes = [10, 20, 30, 40].map(v => ({ v, on: st.n === v ? 'true' : 'false', bg: st.n === v ? '#3D8BD9' : '#FFFFFF', fg: st.n === v ? '#FFFFFF' : '#263043', sh: st.n === v ? '#2B6BAA' : '#E8E3DA', pick: () => this.setState({ n: v }) }));
+    const homeTests = chosen.map(c => ({ ...c, isWc: c.id === 'wc' }));
+
+    const name = kids[st.k];
+    const m = st.marks[name].length ? st.marks[name] : Array(20).fill(0);
+    const said = ['not marked', 'right', 'not yet'];
+    const tiles = words.map((w, i) => ({ n: i + 1, word: w, isC: m[i] === 1, isW: m[i] === 2,
+      bg: m[i] === 1 ? '#2A7F44' : (m[i] === 2 ? '#FFF1CC' : '#FFFFFF'), fg: m[i] === 1 ? '#FFFFFF' : '#263043',
+      bd: m[i] === 1 ? '2px solid #2A7F44' : (m[i] === 2 ? '2px solid #D99A16' : '2px solid #E8E3DA'),
+      sh: m[i] === 1 ? '#1D5C31' : (m[i] === 2 ? '#D99A16' : '#E8E3DA'),
+      label: (i + 1) + ', ' + w + ': ' + said[m[i]] + '. Tap to change.',
+      tap: () => { const all = { ...this.state.marks }; const arr = (all[name].length ? all[name] : Array(20).fill(0)).slice(); arr[i] = (arr[i] + 1) % 3; all[name] = arr; this.setState({ marks: all }); } }));
+    const nC = m.filter(x => x === 1).length, nW = m.filter(x => x === 2).length;
+    const isLast = st.k === kids.length - 1;
+    const markList = kids.map((n, i) => ({ name: n, ini: n.slice(0, 2), done: !!st.done[n], bg: i === st.k ? '#DCEEFB' : 'transparent' }));
+    const next = () => {
+      const all = { ...this.state.marks }; if (!all[name].length) all[name] = Array(20).fill(0);
+      const done = { ...this.state.done, [name]: true };
+      if (isLast) this.setState({ marks: all, done, screen: 'progress' }); else this.setState({ marks: all, done, k: this.state.k + 1 });
+    };
+    const restRight = () => { const all = { ...this.state.marks }; all[name] = m.map(x => x === 0 ? 1 : x); this.setState({ marks: all }); };
+
+    const markedCount = Object.keys(st.done).length;
+    const miss = {};
+    const results = kids.map(n => {
+      const mk = st.marks[n] || [];
+      const right = mk.filter(x => x === 1).length;
+      mk.forEach((x, i) => { if (x === 2) miss[words[i]] = (miss[words[i]] || 0) + 1; });
+      const marked = !!st.done[n];
+      const up = marked && right >= 18;
+      const L = level[n] + (up ? 1 : 0);
+      const stones = Array.from({ length: 20 }, (_, i) => ({ bg: i + 1 < L ? '#2A7F44' : (i + 1 === L ? '#FFFFFF' : '#E6DFD2'),
+        bd: i + 1 === L ? '2px solid #2A7F44' : 'none', ring: up && i + 1 === L - 1 ? '0 0 0 3px #F5B83D' : 'none' }));
+      return { name: n, ini: n.slice(0, 2), marked, up, score: marked ? right + ' of 20 right' : 'not marked yet',
+        note: up ? 'Moved up to set ' + L : (marked ? (right >= 14 ? 'Keep going on set ' + L : 'Practise set ' + L + ' words') : ''),
+        tag: up ? 'p-green' : (marked ? 'p-quiet' : 'p-quiet'), stones };
+    });
+    const ups = results.filter(r => r.up).length;
+    const missed = Object.keys(miss).sort((a, b) => miss[b] - miss[a]).slice(0, 4).map(w => ({ word: w, n: miss[w] }));
+
+    return {
+      isPlan: st.screen === 'plan', isHome: st.screen === 'home', isMark: st.screen === 'mark', isProg: st.screen === 'progress',
+      navPlan: st.screen === 'plan' ? 'page' : 'false', navHome: st.screen === 'home' || st.screen === 'mark' ? 'page' : 'false', navProg: st.screen === 'progress' ? 'page' : 'false',
+      goPlan: () => this.go('plan'), goHome: () => this.go('home'), goProg: () => this.go('progress'),
+      planCards, sizes, n: st.n, createLabel: 'Create ' + chosen.length + ' tests',
+      create: () => this.setState({ screen: 'home', created: true }),
+      created: st.created, notCreated: !st.created, homeTests,
+      startMark: () => this.setState({ screen: 'mark' }),
+      tiles, name, ini: name.slice(0, 2), nC, nW, nB: 20 - nC - nW, markList, next, restRight,
+      nextLabel: isLast ? 'Finish and see progress' : 'Next: ' + kids[st.k + 1],
+      results, ups, markedCount, missed, hasMissed: missed.length > 0, noMissed: missed.length === 0,
+      anyUp: ups > 0
+    };
+  }
+}
+</script>
+</body>
+</html>

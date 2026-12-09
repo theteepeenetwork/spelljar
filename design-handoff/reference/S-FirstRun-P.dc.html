@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add your class (step 2, phone)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; color: #263043; font-family: 'Figtree', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px; padding: 24px 20px 20px">
+  <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 29px; height: 32px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 5px; top: 0; width: 18px; height: 6px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 5px; width: 26px; height: 28px; border-radius: 9px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 9px; height: 5px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 15px; height: 4px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 22px; color: #263043">spelljar</span></span>
+  <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #E2F3E6; color: #1E6634; font-size: 14px; font-weight: 700"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2A7F44; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Signed in with StoryJar</span>
+  <h1 class="h" style="margin: 0; font-size: 30px; line-height: 1.1">Add your class</h1>
+  <div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3D8BD9"></span><span style="width: 28px; height: 10px; border-radius: 5px; background: #3D8BD9"></span></span><span class="muted" style="font-size: 14px; font-weight: 700">Step 2 of 2 · Your class</span></div>
+  <p class="muted" style="margin: 0; font-size: 15px; line-height: 1.45">Spelljar takes the class name and first names, and nothing else.</p>
+  <label style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: #FFFFFF; border: 3px solid #3D8BD9; box-shadow: 0 4px 0 #2B6BAA; cursor: pointer"><input type="radio" name="sjclass" checked style="width: 22px; height: 22px; margin: 0; accent-color: #3D8BD9"><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span class="h" style="font-size: 18px">Year 3 Rowan</span><span class="muted" style="font-size: 14px">30 children</span></span></label><label style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: #FFFFFF; border: 2px solid #E8E3DA; box-shadow: 0 3px 0 #E8E3DA; cursor: pointer"><input type="radio" name="sjclass" style="width: 22px; height: 22px; margin: 0; accent-color: #3D8BD9"><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span class="h" style="font-size: 18px">Year 3 Willow</span><span class="muted" style="font-size: 14px">29 children</span></span></label><label style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; background: #FFFFFF; border: 2px solid #E8E3DA; box-shadow: 0 3px 0 #E8E3DA; cursor: pointer"><input type="radio" name="sjclass" style="width: 22px; height: 22px; margin: 0; accent-color: #3D8BD9"><span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px"><span class="h" style="font-size: 18px">Spelling booster group</span><span class="muted" style="font-size: 14px">6 children</span></span></label>
+  <a class="btn b-blue" href="S-Home-P.dc.html" style="width: 100%">Add Year 3 Rowan</a>
+  <div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex; align-items: center; gap: 12px; color: #5D6677; font-size: 14px; font-weight: 700"><span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span>not on StoryJar?<span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span></div><div style="display: flex; gap: 10px; flex-wrap: wrap"><a class="btn b-plain" href="#" style="flex: 1 1 140px">Type or paste names</a><a class="btn b-plain" href="#" style="flex: 1 1 140px">Import a spreadsheet</a></div></div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

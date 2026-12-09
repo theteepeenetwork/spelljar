@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prototype: register or sign in</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif; position: relative; overflow: hidden">
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}">
+  <div style="height: 820px; display: flex; align-items: center; justify-content: center; gap: 72px">
+    <div style="width: 400px; display: flex; flex-direction: column; gap: 18px"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 40px; height: 44px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 25px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 36px; height: 38px; border-radius: 13px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 13px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 20px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 30px; color: #263043">spelljar</span></span><h1 class="h" style="margin: 0; font-size: 44px; line-height: 1.06">Weekly spellings, sorted in sets of ten</h1><p style="margin: 0; font-size: 18px; line-height: 1.5">Plan Thursday's test, mark the class in minutes, and see who is ready to move up.</p></div>
+    <div style="width: 470px; box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; border: 2px solid #E8E3DA; box-shadow: 0 5px 0 #E8E3DA; display: flex; flex-direction: column; gap: 14px">
+      <sc-if value="{{reg}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 4px"><span style="width: 28px; height: 10px; border-radius: 5px; background: #3D8BD9"></span><span style="width: 10px; height: 10px; border-radius: 5px; background: #E8E3DA"></span></span><span class="muted" style="font-size: 14px; font-weight: 700">{{stepLabel}}</span></div></sc-if>
+      <div role="tablist" aria-label="Account" style="display: flex; padding: 4px; border-radius: 16px; background: #F1EDE6">
+        <button role="tab" aria-selected="{{reg}}" onClick="{{tabReg}}" class="h" style="flex: 1 1 0; height: 44px; border: none; border-radius: 12px; background: {{regBg}}; color: {{regFg}}; box-shadow: {{regSh}}; font-size: 16px; cursor: pointer">Register</button>
+        <button role="tab" aria-selected="{{signIn}}" onClick="{{tabSignIn}}" class="h" style="flex: 1 1 0; height: 44px; border: none; border-radius: 12px; background: {{sinBg}}; color: {{sinFg}}; box-shadow: {{sinSh}}; font-size: 16px; cursor: pointer">Sign in</button>
+      </div>
+      <button onClick="{{sjContinue}}" class="btn" style="width: 100%; background: #263043; color: #FFFFFF; box-shadow: 0 5px 0 #111722"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 14px; border-radius: 4px 4px 5px 5px; border: 2.5px solid #263043; border-top-width: 4px; box-sizing: border-box"></span></span>Continue with StoryJar</button>
+      <sc-if value="{{reg}}" hint-placeholder-val="{{ true }}">
+        <p class="muted" style="margin: -4px 0 0; font-size: 14px; text-align: center">Your StoryJar classes can come straight across.</p>
+        <div style="display: flex; align-items: center; gap: 12px; color: #5D6677; font-size: 14px; font-weight: 700"><span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span>or register with your email<span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span></div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">Your name</span><input type="text" placeholder="Mr Pearson" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">School email</span><input type="email" placeholder="name@school.sch.uk" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">Password</span><input type="password" placeholder="" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"><span class="muted" style="font-size: 13px">At least 10 characters.</span></label>
+        <button onClick="{{emailCreate}}" class="btn b-blue" style="width: 100%">Create account</button>
+      </sc-if>
+      <sc-if value="{{signIn}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; align-items: center; gap: 12px; color: #5D6677; font-size: 14px; font-weight: 700"><span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span>or sign in with your email<span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span></div>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">School email</span><input type="email" placeholder="name@school.sch.uk" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">Password</span><input type="password" placeholder="" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"></label>
+        <button onClick="{{emailSignIn}}" class="btn b-blue" style="width: 100%">Sign in</button>
+        <a href="#" style="text-align: center; font-weight: 700; font-size: 15px">Forgotten your password?</a>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{isConsent}}" hint-placeholder-val="{{ false }}">
+  <div style="height: 820px; display: flex; align-items: center; justify-content: center; background: #EDEAE3">
+    <div role="dialog" aria-label="StoryJar sign-in" style="width: 440px; box-sizing: border-box; padding: 28px; border-radius: 22px; background: #FFFFFF; border: 2px solid #DDD5C7; display: flex; flex-direction: column; gap: 16px">
+      <span style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #263043; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 14px; border-radius: 4px 4px 5px 5px; border: 2.5px solid #263043; border-top-width: 4px; box-sizing: border-box"></span></span></span><b style="font-size: 18px">StoryJar</b></span>
+      <h2 class="h" style="margin: 0; font-size: 24px">Spelljar would like to use your StoryJar account</h2>
+      <ul style="margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.6">
+        <li>Your name and school email</li>
+        <li>Your class names and children's first names</li>
+      </ul>
+      <p class="muted" style="margin: 0; font-size: 14px; line-height: 1.45">Spelljar never sees StoryJar portfolios, photos or comments.</p>
+      <div style="display: flex; gap: 10px"><button onClick="{{cancel}}" class="btn b-plain" style="flex: 1 1 0">Cancel</button><button onClick="{{allow}}" class="btn" style="flex: 1 1 0; background: #263043; color: #FFFFFF; box-shadow: 0 5px 0 #111722">Allow</button></div>
+      <p class="muted" style="margin: 0; font-size: 13px; text-align: center">This screen belongs to StoryJar. Shown here so the flow is complete.</p>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{isClassSJ}}" hint-placeholder-val="{{ false }}">
+  <div style="height: 820px; display: flex; align-items: center; justify-content: center; gap: 72px">
+    <div style="width: 400px; display: flex; flex-direction: column; gap: 18px"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 40px; height: 44px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 25px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 36px; height: 38px; border-radius: 13px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 13px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 20px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 30px; color: #263043">spelljar</span></span><span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: #E2F3E6; color: #1E6634; font-size: 14px; font-weight: 700"><span style="width: 24px; height: 24px; border-radius: 50%; background: #2A7F44; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Signed in with StoryJar</span><h1 class="h" style="margin: 0; font-size: 44px; line-height: 1.06">Add your class</h1><p style="margin: 0; font-size: 18px; line-height: 1.5">Spelljar takes the class name and first names, and nothing else. Everyone starts on set 1 until a first check finds their set.</p></div>
+    <div style="width: 470px; box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; border: 2px solid #E8E3DA; box-shadow: 0 5px 0 #E8E3DA; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3D8BD9"></span><span style="width: 28px; height: 10px; border-radius: 5px; background: #3D8BD9"></span></span><span class="muted" style="font-size: 14px; font-weight: 700">{{stepLabel}}</span></div>
+      <h2 class="h" style="margin: 0; font-size: 22px">Your StoryJar classes</h2>
+      <sc-for list="{{classes}}" as="c" hint-placeholder-count="3">
+        <label style="display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; background: #FFFFFF; border: {{c.bd}}; box-shadow: 0 3px 0 {{c.sh}}; cursor: pointer">
+          <input type="radio" name="sjclass" checked="{{c.on}}" onChange="{{c.choose}}" style="width: 22px; height: 22px; margin: 0; accent-color: #3D8BD9">
+          <span style="display: flex; flex-direction: column; gap: 2px"><span class="h" style="font-size: 18px">{{c.name}}</span><span class="muted" style="font-size: 14px">{{c.n}}</span></span>
+        </label>
+      </sc-for>
+      <button onClick="{{addSJ}}" class="btn b-blue" style="width: 100%">{{addLabel}}</button>
+      <div style="display: flex; align-items: center; gap: 12px; color: #5D6677; font-size: 14px; font-weight: 700"><span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span>not on StoryJar?<span style="flex: 1 1 auto; height: 2px; background: #F1EDE6"></span></div>
+      <div style="display: flex; gap: 10px"><button onClick="{{toPaste}}" class="btn b-plain" style="flex: 1 1 0">Type or paste names</button><button class="btn b-plain" style="flex: 1 1 0">Import a spreadsheet</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{isClassEmail}}" hint-placeholder-val="{{ false }}">
+  <div style="height: 820px; display: flex; align-items: center; justify-content: center; gap: 72px">
+    <div style="width: 400px; display: flex; flex-direction: column; gap: 18px"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 40px; height: 44px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 25px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 36px; height: 38px; border-radius: 13px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 13px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 20px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 30px; color: #263043">spelljar</span></span><h1 class="h" style="margin: 0; font-size: 44px; line-height: 1.06">Add your class</h1><p style="margin: 0; font-size: 18px; line-height: 1.5">Type or paste first names from your register. Everyone starts on set 1 until a first check finds their set.</p></div>
+    <div style="width: 470px; box-sizing: border-box; padding: 28px 32px; border-radius: 28px; background: #FFFFFF; border: 2px solid #E8E3DA; box-shadow: 0 5px 0 #E8E3DA; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; gap: 10px"><span style="display: flex; gap: 4px"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3D8BD9"></span><span style="width: 28px; height: 10px; border-radius: 5px; background: #3D8BD9"></span></span><span class="muted" style="font-size: 14px; font-weight: 700">{{stepLabel}}</span></div>
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">Class name</span><input value="{{className}}" onInput="{{setClassName}}" style="height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; font-family: 'Figtree', sans-serif; font-size: 16px; color: #263043; box-sizing: border-box"></label>
+      <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 700; font-size: 15px">Children's first names, one per line</span><textarea rows="6" value="{{names}}" onInput="{{setNames}}" style="padding: 12px 14px; border-radius: 14px; border: 2px solid #3D8BD9; font-family: 'Figtree', sans-serif; font-size: 16px; line-height: 1.5; color: #263043; resize: none"></textarea><span class="muted" style="font-size: 13px">First names only. No photos needed.</span></label>
+      <button onClick="{{addEmail}}" class="btn b-blue" style="width: 100%">{{emailAddLabel}}</button>
+      <div style="display: flex; gap: 10px"><button class="btn b-plain" style="flex: 1 1 0">Import a spreadsheet</button><button onClick="{{connectSJ}}" class="btn b-plain" style="flex: 1 1 0"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 8px; background: #F1EDE6; display: flex; align-items: center; justify-content: center"><span style="width: 12px; height: 14px; border-radius: 4px 4px 5px 5px; border: 2.5px solid #263043; border-top-width: 4px; box-sizing: border-box"></span></span>Connect StoryJar</button></div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+  <div style="height: 820px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center">
+    <span aria-hidden="true" style="width: 101px; height: 111px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 19px; top: 0; width: 64px; height: 21px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 5px; top: 16px; width: 90px; height: 95px; border-radius: 32px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 32px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 32px; height: 19px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 50px; height: 13px; background: #F5B83D"></span></span></span>
+    <h1 class="h" style="margin: 0; font-size: 44px">{{addedName}} is in</h1>
+    <p style="margin: 0; font-size: 18px">{{addedCount}} added. Next, find out which set each child is on.</p>
+    <div style="display: flex; gap: 12px"><a class="btn b-blue" href="S-Plan-L.dc.html">Plan your first test</a><a class="btn b-plain" href="S-Check11-L.dc.html">Start with 1:1 checks</a></div>
+    <button onClick="{{restart}}" style="margin-top: 20px; border: none; background: transparent; color: #2B6BAA; font-family: 'Figtree', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: underline">Try another route</button>
+  </div>
+</sc-if>
+
+<sc-if value="{{isBack}}" hint-placeholder-val="{{ false }}">
+  <div style="height: 820px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center">
+    <span aria-hidden="true" style="width: 89px; height: 99px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 16px; top: 0; width: 56px; height: 19px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 5px; top: 14px; width: 80px; height: 85px; border-radius: 28px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 28px; height: 16px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 45px; height: 12px; background: #F5B83D"></span></span></span>
+    <h1 class="h" style="margin: 0; font-size: 44px">Welcome back</h1>
+    <p style="margin: 0; font-size: 18px">Returning teachers go straight to Check: Thursday's tests are waiting.</p>
+    <a class="btn b-blue" href="S-Home-L.dc.html">Open Check</a>
+    <button onClick="{{restart}}" style="margin-top: 20px; border: none; background: transparent; color: #2B6BAA; font-family: 'Figtree', sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: underline">Try another route</button>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'start', tab: 'register', via: null, pick: 'rowan', names: 'Maya\nOliver\nAmelia\nHarry\nIsla', className: 'Year 3 Rowan' };
+  }
+  go(screen, extra) { this.setState({ screen, ...(extra || {}) }); }
+  renderVals() {
+    const st = this.state;
+    const reg = st.tab === 'register';
+    const classes = [
+      { id: 'rowan', name: 'Year 3 Rowan', n: '30 children' },
+      { id: 'willow', name: 'Year 3 Willow', n: '29 children' },
+      { id: 'booster', name: 'Spelling booster group', n: '6 children' }
+    ].map(c => ({ ...c, on: st.pick === c.id, bd: st.pick === c.id ? '3px solid #3D8BD9' : '2px solid #E8E3DA', sh: st.pick === c.id ? '#2B6BAA' : '#E8E3DA', choose: () => this.setState({ pick: c.id }) }));
+    const picked = classes.find(c => c.on);
+    const count = st.names.split('\n').map(s => s.trim()).filter(Boolean).length;
+    const addedName = st.via === 'storyjar' ? picked.name : st.className;
+    const addedCount = st.via === 'storyjar' ? picked.n : count + (count === 1 ? ' child' : ' children');
+    return {
+      isStart: st.screen === 'start', isConsent: st.screen === 'consent', isClassSJ: st.screen === 'classSJ', isClassEmail: st.screen === 'classEmail', isDone: st.screen === 'done', isBack: st.screen === 'back',
+      reg, signIn: !reg,
+      regBg: reg ? '#FFFFFF' : 'transparent', regFg: reg ? '#263043' : '#5D6677', regSh: reg ? '0 2px 0 #E0D9CC' : 'none',
+      sinBg: !reg ? '#FFFFFF' : 'transparent', sinFg: !reg ? '#263043' : '#5D6677', sinSh: !reg ? '0 2px 0 #E0D9CC' : 'none',
+      tabReg: () => this.setState({ tab: 'register' }), tabSignIn: () => this.setState({ tab: 'signin' }),
+      stepLabel: st.screen === 'start' ? 'Step 1 of 2 · Your account' : 'Step 2 of 2 · Your class',
+      sjContinue: () => this.go('consent'),
+      allow: () => this.go(reg ? 'classSJ' : 'back', { via: 'storyjar' }),
+      cancel: () => this.go('start'),
+      emailCreate: () => this.go('classEmail', { via: 'email' }),
+      emailSignIn: () => this.go('back', { via: 'email' }),
+      classes, addLabel: 'Add ' + picked.name,
+      addSJ: () => this.go('done'),
+      names: st.names, className: st.className,
+      setNames: (e) => this.setState({ names: e.target.value }), setClassName: (e) => this.setState({ className: e.target.value }),
+      emailAddLabel: 'Add ' + count + (count === 1 ? ' child' : ' children'),
+      addEmail: () => this.go('done'),
+      connectSJ: () => this.go('consent', { tab: 'register' }),
+      toPaste: () => this.go('classEmail'),
+      addedName, addedCount, restart: () => this.setState({ screen: 'start', tab: 'register', via: null })
+    };
+  }
+}
+</script>
+</body>
+</html>

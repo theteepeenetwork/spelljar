@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Printed flash cards (A4)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 44px 48px; background: #FFFFFF; color: #263043; font-family: 'Figtree', sans-serif; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; justify-content: space-between; align-items: center"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 23px; height: 26px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 4px; top: 0; width: 15px; height: 5px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 1px; top: 4px; width: 21px; height: 22px; border-radius: 7px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 7px; height: 4px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 12px; height: 3px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 18px; color: #263043">spelljar</span></span><span style="font-size: 14px; color: #4F5868">Flash cards · cut along the dashed lines</span></div>
+  <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 0"><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">once</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">please</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">stopped</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 12</span>
+  <span class="w" style="font-size: 58px; color: #263043">school</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #D9536A"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">morning</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 50px; color: #263043">different</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">inside</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">across</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">friends</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div><div style="position: relative; display: flex; align-items: center; justify-content: center; border: 2px dashed #9AA6B6; box-sizing: border-box">
+  <span style="position: absolute; left: 14px; top: 12px; font-size: 12px; font-weight: 700; color: #4F5868">Poppy · set 15</span>
+  <span class="w" style="font-size: 58px; color: #263043">really</span>
+  <span aria-hidden="true" style="position: absolute; right: 14px; bottom: 12px; width: 14px; height: 14px; border-radius: 50%; background: #3D8BD9"></span>
+</div></div>
+  <p style="margin: 0; font-size: 13px; color: #4F5868">Pink dot: a word to look at again. Blue dot: this week's set.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

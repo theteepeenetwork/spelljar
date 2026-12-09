@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>1:1 check (laptop)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 100%; min-height: 860px; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif"><div style="display: flex; flex-direction: column; gap: 14px; padding: 18px 28px 20px; box-sizing: border-box; ">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <a href="S-Home-L.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #263043"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <span class="ini h" aria-hidden="true" style="width: 52px; height: 52px; background: #FFF1CC; color: #7A5410; font-size: 20px">Ty</span>
+      <div style="display: flex; flex-direction: column; gap: 2px"><h1 class="h" style="margin: 0; font-size: 30px; line-height: 1.05">Tyler · First 100</h1><span style="font-size: 16px; color: #1E6634; font-weight: 700">{{secure}} words secure already. Working on set 5.</span></div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span class="muted" style="font-size: 15px">Today: {{rightToday}} right · {{notToday}} still learning</span>
+      <span class="h" style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #2A7F44; color: #FFFFFF; font-size: 13px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span>1:1 check</span>
+      <a class="btn b-blue" href="S-Child-L.dc.html">Finish</a>
+    </div>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: #5D6677">
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 6px; background: #2A7F44"></span>Secure</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 6px; background: #E2F3E6"></span>Right last time</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 6px; box-sizing: border-box; background: #FFF6DD; border: 2px solid #F5B83D"></span>Still learning</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 6px; box-sizing: border-box; border: 2px solid #D9536A; background-image: repeating-linear-gradient(135deg, #FBE0E5 0 3px, #FFFFFF 3px 6px)"></span>Needs another look</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 6px; box-sizing: border-box; border: 2px dashed #C8BFB0"></span>Not tried yet</span>
+  <span style="display: flex; align-items: center; gap: 6px"><span style="width: 18px; height: 18px; border-radius: 50%; background: #3D8BD9"></span>Today's mark</span>
+</div>
+  <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 8px">
+    <sc-for list="{{sets}}" as="s" hint-placeholder-count="10">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span class="h" style="width: 52px; flex: 0 0 auto; font-size: 14px; font-weight: 800; color: #7A5410">Set {{s.n}}</span>
+        <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{s.words}}" as="x" hint-placeholder-count="10">
+          <button onClick="{{x.tap}}" aria-label="{{x.label}}" style="position: relative; display: flex; align-items: center; justify-content: center; height: 56px; padding: 0 4px; border-radius: 14px; box-sizing: border-box; background-color: {{x.bg}}; background-image: {{x.pat}}; color: {{x.fg}}; border: {{x.bd}}; cursor: pointer">
+            <span class="w" style="font-size: 20px">{{x.word}}</span>
+            <sc-if value="{{x.tRight}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: #3D8BD9; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></sc-if>
+            <sc-if value="{{x.tNot}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -8px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: #F5B83D; color: #263043; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px #FFFFFF"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></span></sc-if>
+          </button>
+        </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { today: { 40: 1, 41: 1, 42: 2, 43: 1 } };
+  }
+  renderVals() {
+    const F100 = ["the", "and", "a", "to", "said", "in", "he", "I", "of", "it", "was", "you", "they", "on", "she", "is", "for", "at", "his", "but", "that", "with", "all", "we", "can", "are", "up", "had", "my", "her", "what", "there", "out", "this", "have", "went", "be", "like", "some", "so", "not", "then", "were", "go", "little", "as", "no", "mum", "one", "them", "do", "me", "down", "dad", "big", "when", "it's", "see", "looked", "very", "look", "don't", "come", "will", "into", "back", "from", "children", "him", "Mr", "get", "just", "now", "came", "oh", "about", "got", "their", "people", "your", "put", "could", "house", "old", "too", "by", "day", "made", "time", "I'm", "if", "help", "Mrs", "called", "here", "off", "asked", "saw", "make", "an"];
+    const states = [];
+    for (let i = 0; i < 100; i++) {
+      const s = Math.floor(i / 10) + 1;
+      let k;
+      if (s <= 3) k = (i === 17 ? 'slipped' : 'secure');
+      else if (s === 4) k = [0,1,2,3,5,6,8].includes(i % 10) ? 'secure' : 'correct';
+      else if (s === 5) k = [0,2,3,6].includes(i % 10) ? 'correct' : ([1,4].includes(i % 10) ? 'notyet' : 'unchecked');
+      else k = 'unchecked';
+      states.push(k);
+    }
+    const look = { secure: ['#2A7F44','#FFFFFF','2px solid #2A7F44','none'], correct: ['#E2F3E6','#1E6634','2px solid #E2F3E6','none'],
+      notyet: ['#FFF6DD','#5C4310','2px solid #F5B83D','none'], slipped: ['#FFFFFF','#8A2236','2px solid #D9536A','repeating-linear-gradient(135deg, #FBE0E5 0 5px, #FFFFFF 5px 10px)'],
+      unchecked: ['#FFFFFF','#5D6677','2px dashed #C8BFB0','none'] };
+    const names = { secure: 'secure', correct: 'correct last time', notyet: 'not yet', slipped: 'slipped', unchecked: 'not checked' };
+    const today = this.state.today;
+    const sets = [];
+    for (let s = 1; s <= 10; s++) {
+      const words = [];
+      for (let j = 0; j < 10; j++) {
+        const i = (s - 1) * 10 + j; const k = states[i]; const t = today[i] || 0; const v = look[k];
+        words.push({ word: F100[i], bg: v[0], fg: v[1], bd: v[2], pat: v[3],
+          isSecure: k === 'secure', isCorrect: k === 'correct', isNotYet: k === 'notyet', isSlipped: k === 'slipped', isUnchecked: k === 'unchecked',
+          tRight: t === 1, tNot: t === 2,
+          label: F100[i] + ', ' + names[k] + (t === 1 ? ', right today' : (t === 2 ? ', not yet today' : '')) + '. Tap to mark today.',
+          tap: () => { const o = { ...this.state.today }; o[i] = ((o[i] || 0) + 1) % 3; if (!o[i]) delete o[i]; this.setState({ today: o }); } });
+      }
+      sets.push({ n: s, words, cur: s === 5 });
+    }
+    const vals = Object.values(today);
+    const secure = states.filter(k => k === 'secure').length;
+    return { sets, secure, rightToday: vals.filter(v => v === 1).length, notToday: vals.filter(v => v === 2).length, checked: vals.length };
+  }
+}
+</script>
+</body>
+</html>

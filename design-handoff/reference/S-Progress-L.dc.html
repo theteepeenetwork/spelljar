@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Progress</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.sq:focus-visible{outline:3px solid #3D8BD9;outline-offset:2px}
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 100%; min-height: 2440px; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif">
+
+  <header style="background: #FFFFFF; border-bottom: 2px solid #E8E3DA"><div style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 12px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px"><a href="S-Home-L.dc.html" aria-label="Spelljar home" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 37px; height: 41px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 23px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 33px; height: 35px; border-radius: 12px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 12px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 18px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 28px; color: #263043">spelljar</span></span></a><nav aria-label="Main" style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px"><a class="navl" href="S-Home-L.dc.html">Check</a><a class="navl" href="S-Plan-L.dc.html">Plan</a><a class="navl" href="S-Progress-L.dc.html" aria-current="page">Progress</a><a class="navl" href="S-Print-L.dc.html">Print</a></nav><div style="display: flex; align-items: center; gap: 6px"><span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 12px; background: #F1EDE6; font-size: 15px; font-weight: 700; color: #5D6677"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View only</span></div></div></header>
+
+  <main style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 32px 40px 72px; display: flex; flex-direction: column; gap: 36px">
+
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h1 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 40px; letter-spacing: -0.02em">Class progress</h1>
+      <p style="margin: 0; font-size: 17px; color: #5D6677">Since the test on Thursday 3 December</p>
+    </div>
+
+    <section aria-label="Summary" style="display: flex; flex-wrap: wrap; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; overflow: hidden">
+      <div style="flex: 1.3 1 240px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; background: #E2F3E6">
+        <span style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: #1E6634">6</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 19px">moved up a set</span></span>
+        <span style="font-size: 15px; line-height: 1.4; color: #2D4A36">Amelia, Aisha, Zainab, Freya, Evie and Maya</span>
+      </div>
+      <div style="flex: 1 1 200px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 2px solid #F1EDE6">
+        <span style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: #2B6BAA">3</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 19px">ready to re-check</span></span>
+        <span style="font-size: 15px; line-height: 1.4; color: #5D6677">9 or 10 right on their set</span>
+      </div>
+      <div style="flex: 1 1 200px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 2px solid #F1EDE6">
+        <span style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: #A33A50">7</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 19px">have a slipped word</span></span>
+        <span style="font-size: 15px; line-height: 1.4; color: #5D6677">Right before, wrong since</span>
+      </div>
+      <div style="flex: 1 1 200px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; border-left: 2px solid #F1EDE6">
+        <span style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 44px; line-height: 1; color: #8A5A00">4</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 19px">no gain</span></span>
+        <span style="font-size: 15px; line-height: 1.4; color: #5D6677">Same set for three tests</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 14px; padding: 24px 28px 28px; border-radius: 28px; background: #FFFFFF; border: 2px solid #E8E3DA">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+        <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px">The class journey</h2>
+        <span style="font-size: 15px; color: #5D6677">Each stone is a set of ten words. Each circle is a child.</span>
+      </div>
+      <div style="position: relative; height: 320px; border-radius: 20px; overflow: hidden">
+        <div aria-hidden="true" style="position: absolute; left: 0; top: 0; bottom: 0; width: 26.2%; background: #FFF6DD"></div>
+        <div aria-hidden="true" style="position: absolute; left: 26.2%; top: 0; bottom: 0; width: 48.2%; background: #E9F4FC"></div>
+        <div aria-hidden="true" style="position: absolute; left: 74.4%; top: 0; bottom: 0; right: 0; background: #F1ECFA"></div>
+        <svg aria-hidden="true" viewBox="0 0 1000 320" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+          <ellipse cx="90" cy="330" rx="160" ry="60" fill="#F7E3A8"/>
+          <ellipse cx="230" cy="335" rx="120" ry="45" fill="#F2D88E"/>
+          <ellipse cx="380" cy="335" rx="190" ry="55" fill="#CFE6F7"/>
+          <ellipse cx="620" cy="340" rx="220" ry="60" fill="#BFDDF3"/>
+          <path d="M760 320 L850 230 L940 320 Z" fill="#DCD0F3"/>
+          <path d="M860 320 L940 250 L1020 320 Z" fill="#CBBBEC"/>
+          <path d="{{pathD}}" fill="none" stroke="#E9DCC3" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        <span style="position: absolute; left: 18px; top: 14px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 15px; color: #7A5410">First 100 · 5 children</span>
+        <span style="position: absolute; left: calc(26.2% + 18px); top: 14px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 15px; color: #1F4E80">Next 200 · 22 children</span>
+        <span style="position: absolute; left: calc(74.4% + 18px); top: 14px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 15px; color: #4E3796">Year 3/4 words · 3 children</span>
+        <sc-for list="{{stones}}" as="st" hint-placeholder-count="40">
+          <span aria-hidden="true" style="position: absolute; left: {{st.left}}; top: {{st.top}}; width: 18px; height: 14px; margin: -7px 0 0 -9px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 2px 0 #D8C9AC"></span>
+        </sc-for>
+        <sc-for list="{{markers}}" as="mk" hint-placeholder-count="30">
+          <span title="{{mk.name}}, set {{mk.level}}" style="position: absolute; left: {{mk.left}}; top: {{mk.top}}; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: {{mk.bg}}; color: {{mk.fg}}; box-shadow: 0 0 0 2px #FFFFFF, 0 3px 0 2px rgba(38,48,67,0.12)">{{mk.ini}}</span>
+        </sc-for>
+        <span style="position: absolute; left: 14px; bottom: 12px; font-size: 13px; font-weight: 700; color: #7A5410">Set 1</span>
+        <span style="position: absolute; right: 14px; bottom: 12px; font-size: 13px; font-weight: 700; color: #4E3796">Set 40</span>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-wrap: wrap; gap: 20px">
+      <div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; padding: 24px 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA">
+        <h2 style="margin: 0 0 4px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Most often wrong</h2>
+        <sc-for list="{{missed}}" as="m" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 14px">
+            <span class="w" style="width: 120px; font-size: 22px">{{m.word}}</span>
+            <span style="flex: 1 1 auto; height: 12px; border-radius: 6px; background: #F1EDE6; overflow: hidden"><span style="display: block; height: 12px; border-radius: 6px; width: {{m.pct}}; background: #F5B83D"></span></span>
+            <span style="width: 64px; text-align: right; font-size: 14px; color: #5D6677">{{m.n}} of 24</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="flex: 1.4 1 420px; display: flex; flex-direction: column; gap: 12px; padding: 24px 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px">
+          <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">{{sel.name}} · set {{sel.set}}</h2>
+          <span style="font-size: 15px; color: #5D6677">{{sel.band}} · {{sel.summary}}</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{chips}}" as="c" hint-placeholder-count="10">
+            <span title="{{c.stateName}}" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; box-sizing: border-box; font-family: 'Andika', sans-serif; font-size: 20px; font-weight: 700; background-color: {{c.bg}}; background-image: {{c.pat}}; color: {{c.fg}}; border: {{c.bd}}">
+              <sc-if value="{{c.isSecure}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg></sc-if>
+              <sc-if value="{{c.isCorrect}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></sc-if>
+              <sc-if value="{{c.isNotYet}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg></sc-if>
+              <sc-if value="{{c.isSlipped}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg></sc-if>
+              <sc-if value="{{c.isUnchecked}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg></sc-if>
+              <span>{{c.word}}</span>
+            </span>
+          </sc-for>
+        </div>
+        <p style="margin: 0; font-size: 14px; color: #5D6677">Select any set below to see its ten words here. Select a name to open that child.</p>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px; padding: 24px 28px; border-radius: 28px; background: #FFFFFF; border: 2px solid #E8E3DA">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px">Every child</h2>
+        <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+            <button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 44px; padding: 0 16px; border-radius: 14px; border: 2px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; box-shadow: 0 3px 0 {{f.bd}}; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">{{f.label}} <span style="opacity: 0.8">{{f.count}}</span></button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; color: #5D6677">
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 50%; background: #2A7F44"></span>Secure set</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2px solid #2A7F44; background: linear-gradient(#FFFFFF 50%, #2A7F44 50%)"></span>Working on (fill = words right)</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; background: #2A7F44; border: 3px solid #E4566F"></span>Secure, one word slipped</span>
+        <span style="display: flex; align-items: center; gap: 6px"><span style="width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 2px solid #DDD5C7"></span>Not started</span>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="display: flex; flex-direction: column; min-width: 1100px">
+          <div style="display: flex; align-items: flex-end; height: 26px; font-size: 13px; font-weight: 700">
+            <span style="width: 130px; color: #5D6677">Child</span>
+            <span style="width: 190px; color: #7A5410">First 100</span>
+            <span style="width: 380px; padding-left: 10px; color: #1F4E80">Next 200</span>
+            <span style="width: 190px; padding-left: 10px; color: #4E3796">Year 3/4</span>
+            <span style="padding-left: 16px; color: #5D6677">Next step</span>
+          </div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="30">
+            <div style="display: flex; align-items: center; height: 36px; border-top: 1px solid #F1EDE6">
+              <a href="S-Child-L.dc.html" style="width: 130px; font-size: 16px; font-weight: 700; color: #263043">{{r.name}}</a>
+              <span style="display: flex; gap: 3px; width: 790px">
+                <sc-for list="{{r.squares}}" as="s" hint-placeholder-count="40">
+                  <button class="sq" onClick="{{s.pick}}" aria-label="{{s.label}}" style="position: relative; width: 16px; height: 16px; padding: 0; margin-left: {{s.ml}}; border-radius: 50%; box-sizing: border-box; border: {{s.bd}}; background: {{s.bg}}; cursor: pointer; overflow: hidden; outline: {{s.ring}}; outline-offset: 2px">
+                    <sc-if value="{{s.isPart}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: {{s.h}}; background: #2A7F44"></span></sc-if>
+                  </button>
+                </sc-for>
+              </span>
+              <span style="flex: 1 1 auto; padding-left: 16px; display: flex; align-items: center; gap: 8px; font-size: 15px">
+                <span style="padding: 3px 10px; border-radius: 999px; background: {{r.tagBg}}; color: {{r.tagFg}}; font-weight: 700; white-space: nowrap">{{r.step}}</span>
+              </span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2440}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { filter: 'all', sel: { name: 'Maya', set: 15 } };
+  }
+  data() {
+    const F100 = 'the and a to said in he I of it was you they on she is for at his but that with all we can are up had my her what there out this have went be like some so not then were go little as no mum one them do me down dad big when it\'s see looked very look don\'t come will into back from children him Mr get just now came oh about got their people your put could house old too by day made time I\'m if help Mrs called here off asked saw make an'.split(' ');
+    const N200 = 'water away good want over how did man going where would or took school think home who didn\'t ran know bear can\'t again cat long things new after wanted eat everyone our two has yes play take dog well find more I\'ll round tree magic shouted us other food fox way been stop must red door right sea these began boy animals never next first work lots need that\'s baby fish gave mouse something bed may still found live say soon night narrator small car couldn\'t three head king town I\'ve around every garden fast only many let\'s much told great why keep room last jumped even am gran tell key fun place mother sat boat window sleep feet queen each book its green let girl which run any under hat snow air trees bad tea top eyes fell box dark grandad there\'s looking end than best better hot sun gone hard floppy wind wish eggs thing ever miss most cold park lived birds duck horse rabbit white he\'s river liked giant looks use along plants dragon pulled we\'re fly grow'.split(' ');
+    const CEW = 'accident actual address answer appear arrive believe bicycle breath breathe build busy business calendar caught centre century certain circle complete consider continue decide describe difficult disappear early earth eight eighth enough exercise experience experiment extreme famous favourite February forward fruit grammar group guard guide heard heart height history imagine increase important interest island knowledge learn length library material medicine mention minute natural naughty notice occasion often opposite ordinary particular peculiar perhaps popular position possess possible potatoes pressure probably promise purpose quarter question recent regular reign remember sentence separate special straight strange strength suppose surprise therefore though various weight woman women'.split(' ');
+    const sets = {};
+    for (let s = 1; s <= 10; s++) sets[s] = F100.slice((s - 1) * 10, s * 10);
+    let pool = N200.slice();
+    for (let s = 11; s <= 30; s++) { if (s === 14 || s === 15) continue; sets[s] = pool.splice(0, 10); }
+    sets[14] = ['because','thought','through','laughed','suddenly','another','great','cried','before','clothes'];
+    sets[15] = ['morning','different','inside','across','friends','really','once','please','stopped','coming'];
+    for (let s = 31; s <= 40; s++) sets[s] = CEW.slice((s - 31) * 10, (s - 30) * 10);
+    const names = ['Maya','Oliver','Amelia','Harry','Isla','Mohammed','Ava','Jack','Freya','Noah','Poppy','Alfie','Zainab','George','Evie','Theo','Ruby','Kacper','Sophie','Leo','Aisha','Charlie','Grace','Finley','Lily','Arjun','Millie','Reuben','Esme','Tyler'];
+    const level = {Maya:15,Oliver:14,Amelia:34,Harry:12,Isla:29,Mohammed:16,Ava:13,Jack:11,Freya:18,Noah:14,Poppy:15,Alfie:9,Zainab:21,George:13,Evie:17,Theo:12,Ruby:16,Kacper:4,Sophie:19,Leo:14,Aisha:23,Charlie:10,Grace:15,Finley:11,Lily:20,Arjun:32,Millie:14,Reuben:6,Esme:31,Tyler:5};
+    const slip = {Harry:8,Alfie:6,Theo:11,Poppy:12,Jack:7,Charlie:9,Millie:13};
+    const groups = { review: ['Harry','Alfie','Theo','Jack','Charlie'], nogain: ['Tyler','Reuben','Finley','Ava'], recheck: ['Maya','Leo','Noah'] };
+    const right = {};
+    names.forEach((n, i) => { right[n] = groups.recheck.includes(n) ? 9 : ((n.length * 3 + i) % 7) + 2; });
+    right.Maya = 6; right.Leo = 9; right.Noah = 10;
+    return { sets, names, level, slip, groups, right };
+  }
+  renderVals() {
+    const { sets, names, level, slip, groups, right } = this.data();
+    groups.recheck = ['Oliver', 'Leo', 'Noah'];
+    right.Oliver = 9; right.Leo = 9; right.Noah = 10; right.Maya = 6;
+    const { filter, sel } = this.state;
+    const bandOf = s => s <= 10 ? 'First 100' : (s <= 30 ? 'Next 200' : 'Year 3/4 words');
+
+    const px = s => 3 + (s - 1) / 39 * 94;
+    const py = s => 230 + 42 * Math.sin((s - 1) / 39 * Math.PI * 3);
+    const pts = [];
+    for (let i = 0; i <= 120; i++) { const s = 1 + i * 39 / 120; pts.push((px(s) * 10).toFixed(1) + ' ' + py(s).toFixed(1)); }
+    const pathD = 'M' + pts.join(' L');
+    const stones = [];
+    for (let s = 1; s <= 40; s++) stones.push({ left: px(s) + '%', top: py(s) + 'px' });
+
+    const stack = {};
+    const markers = names.map(n => {
+      const L = level[n]; stack[L] = (stack[L] || 0) + 1;
+      const band = L <= 10 ? 0 : (L <= 30 ? 1 : 2);
+      return { name: n, level: L, ini: n.slice(0, 2), left: px(L) + '%', top: (py(L) - 44 - (stack[L] - 1) * 30) + 'px',
+        bg: ['#F5B83D', '#3D8BD9', '#7B5CC4'][band], fg: band === 0 ? '#263043' : '#FFFFFF' };
+    });
+
+    const missed = [['through',14],['thought',12],['because',11],['different',9],['clothes',8]].map(([w, n]) => ({ word: w, n, pct: Math.round(n / 24 * 100) + '%' }));
+
+    const fl = [['all','Everyone',30],['review','Review due',5],['nogain','No gain',4],['recheck','Ready to re-check',3]];
+    const filters = fl.map(([id, label, count]) => ({ label, count, on: filter === id ? 'true' : 'false',
+      bg: filter === id ? '#DCEEFB' : '#FFFFFF', fg: filter === id ? '#1F4E80' : '#263043', bd: filter === id ? '#3D8BD9' : '#E8E3DA',
+      pick: () => this.setState({ filter: id }) }));
+
+    const shown = filter === 'all' ? names : names.filter(n => groups[filter].includes(n));
+    const rows = shown.map(n => {
+      const L = level[n];
+      const squares = [];
+      for (let s = 1; s <= 40; s++) {
+        const isSel = sel.name === n && sel.set === s;
+        const secure = s < L, part = s === L, isSlip = slip[n] === s;
+        squares.push({
+          isPart: part, h: Math.round(right[n] / 10 * 100) + '%',
+          bg: secure ? '#2A7F44' : '#FFFFFF',
+          bd: secure ? (isSlip ? '3px solid #E4566F' : 'none') : (part ? '2px solid #2A7F44' : '2px solid #DDD5C7'),
+          ml: (s === 11 || s === 31) ? '10px' : '0px',
+          ring: isSel ? '3px solid #3D8BD9' : 'none',
+          label: n + ', set ' + s + ': ' + (secure ? (isSlip ? 'secure, one word slipped' : 'secure') : (part ? right[n] + ' of 10 right' : 'not started')),
+          pick: () => this.setState({ sel: { name: n, set: s } })
+        });
+      }
+      let step, tagBg, tagFg;
+      if (groups.review.includes(n)) { step = 'Review set ' + slip[n] + ': a word slipped'; tagBg = '#FBE0E5'; tagFg = '#8A2236'; }
+      else if (groups.nogain.includes(n)) { step = 'Same set 3 tests: try a 1:1'; tagBg = '#FFF1CC'; tagFg = '#7A5410'; }
+      else if (groups.recheck.includes(n)) { step = 'Re-check set ' + L; tagBg = '#DCEEFB'; tagFg = '#1F4E80'; }
+      else if (slip[n]) { step = 'Set ' + L + ' · ' + right[n] + '/10, one slip in set ' + slip[n]; tagBg = '#F1EDE6'; tagFg = '#3F4757'; }
+      else { step = 'Set ' + L + ' · ' + right[n] + ' of 10 right'; tagBg = '#F1EDE6'; tagFg = '#3F4757'; }
+      return { name: n, squares, step, tagBg, tagFg };
+    });
+
+    const L = level[sel.name];
+    const words = sets[sel.set] || [];
+    const st = { secure: ['Secure','#2A7F44','#FFFFFF','2px solid #2A7F44','none'],
+      correct: ['Correct last time','#E2F3E6','#1E6634','2px solid #E2F3E6','none'],
+      notyet: ['Not yet','#F5B83D','#263043','2px solid #F5B83D','none'],
+      slipped: ['Slipped: right before, wrong since','#FFFFFF','#8A2236','2px solid #D9536A','repeating-linear-gradient(135deg, #FBE0E5 0 5px, #FFFFFF 5px 10px)'],
+      unchecked: ['Not checked','#FFFFFF','#5D6677','2px dashed #C8BFB0','none'] };
+    const chips = words.map((w, i) => {
+      let k;
+      if (sel.set < L) k = (slip[sel.name] === sel.set && i === 3) ? 'slipped' : 'secure';
+      else if (sel.set === L) k = i < right[sel.name] ? (i < 2 ? 'secure' : 'correct') : (i === 9 ? 'unchecked' : 'notyet');
+      else k = 'unchecked';
+      const v = st[k];
+      return { word: w, stateName: v[0], bg: v[1], fg: v[2], bd: v[3], pat: v[4],
+        isSecure: k === 'secure', isCorrect: k === 'correct', isNotYet: k === 'notyet', isSlipped: k === 'slipped', isUnchecked: k === 'unchecked' };
+    });
+    let summary;
+    if (sel.set < L) summary = slip[sel.name] === sel.set ? 'secure set, one word slipped' : 'secure set';
+    else if (sel.set === L) summary = 'working on now · ' + right[sel.name] + ' of 10 right';
+    else summary = 'not started yet';
+
+    return { pathD, stones, markers, missed, filters, rows, chips, sel: { name: sel.name, set: sel.set, band: bandOf(sel.set), summary } };
+  }
+}
+</script>
+</body>
+</html>

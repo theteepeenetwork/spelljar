@@ -1,0 +1,97 @@
+/* Spelljar design tokens — Storybook direction.
+   Light is the default; dark applies with [data-theme="dark"] or, when the
+   setting is "Match my device", via prefers-color-scheme. */
+
+@import url("https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap");
+
+:root {
+  /* Type families */
+  --font-ui: "Figtree", system-ui, sans-serif;      /* everything a teacher reads */
+  --font-heading: "Nunito", system-ui, sans-serif;  /* headings, numbers, buttons */
+  --font-word: "Andika", sans-serif;                /* ONLY spelling words: single-storey a/g, clear l I 1 */
+
+  /* Type scale (size / line-height) */
+  --text-display: 40px;   --lh-display: 1.0;    /* Nunito 900, -0.02em */
+  --text-title: 26px;     --lh-title: 1.15;     /* Nunito 900 */
+  --text-heading: 20px;   --lh-heading: 1.2;    /* Nunito 800 */
+  --text-body: 17px;      --lh-body: 1.5;       /* Figtree 400 */
+  --text-label: 15px;     --lh-label: 1.35;     /* Figtree 700 */
+  --text-small: 13px;     --lh-small: 1.35;     /* Figtree 400, never lighter than --ink-muted */
+  --text-word: 20px;                            /* Andika 700, minimum for any spelling word */
+  --text-word-tile: 23px;                       /* marking tiles on tablet/laptop */
+
+  /* Surfaces and ink */
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-sunk: #FBF9F5;
+  --line: #E8E3DA;
+  --line-soft: #F1EDE6;
+  --quiet: #F1EDE6;
+  --ink: #263043;
+  --ink-muted: #5D6677;
+  --ink-soft: #3F4757;
+
+  /* Action */
+  --action: #3D8BD9;          --action-press: #2B6BAA;
+  --action-tint: #DCEEFB;     --action-ink: #1F4E80;
+
+  /* Word states (never colour alone: each pairs with an icon and fill style) */
+  --secure: #2A7F44;          --secure-press: #1D5C31;   --on-secure: #FFFFFF;   /* solid + star */
+  --correct-tint: #E2F3E6;    --correct-ink: #1E6634;                              /* pale + tick */
+  --notyet: #F5B83D;          --notyet-tint: #FFF1CC;    --notyet-ink: #7A5410;  --notyet-border: #D99A16; /* bright + ring */
+  --slipped: #D9536A;         --slipped-tint: #FBE0E5;   --slipped-ink: #8A2236; /* hatched + down arrow */
+  --unchecked-border: #C8BFB0;                                                     /* dashed + dash */
+  --slip-ring: #E4566F;
+
+  /* Word-list bands */
+  --band-first100: #F5B83D;   --band-first100-tint: #FFF1CC;  --band-first100-ink: #7A5410;
+  --band-next200: #3D8BD9;    --band-next200-tint: #DCEEFB;   --band-next200-ink: #1F4E80;
+  --band-y34: #7B5CC4;        --band-y34-tint: #ECE6F8;       --band-y34-ink: #4E3796;
+
+  /* Illustration (class journey path) */
+  --path: #E9DCC3;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-7: 28px; --space-8: 32px;
+  --space-10: 40px; --space-12: 48px; --space-14: 56px;
+  --page-max: 1280px;  --page-pad: 40px;  --page-pad-phone: 16px;
+
+  /* Radius */
+  --radius-sm: 12px; --radius-md: 14px; --radius-btn: 16px; --radius-tile: 18px;
+  --radius-card: 24px; --radius-hero: 28px; --radius-pill: 999px;
+
+  /* Elevation: Storybook uses a solid "press" edge, never blur shadows */
+  --press-card: 0 4px 0 var(--line);
+  --press-btn: 0 5px 0 var(--action-press);
+  --press-btn-secure: 0 5px 0 var(--secure-press);
+
+  /* Sizing */
+  --tap-min: 48px;       /* every control */
+  --tile-phone: 50px;    /* marking tile height on phone */
+
+  /* Motion */
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --dur-quick: 120ms;    /* button press */
+  --dur-celebrate: 600ms;/* earned moments only */
+}
+
+[data-theme="dark"] {
+  --bg: #171C26;  --surface: #212836;  --surface-sunk: #1C2230;
+  --line: #333C4D; --line-soft: #2A3242; --quiet: #2A3242;
+  --ink: #EEF0F4;  --ink-muted: #A7B0C0; --ink-soft: #C7CED9;
+  --action: #6AAEF0; --action-press: #3F7FC0; --action-tint: #24384F; --action-ink: #B9DAF7;
+  --secure: #4CB86A; --secure-press: #2F7D45; --on-secure: #12301C;
+  --correct-tint: #1F3A29; --correct-ink: #A8E2B8;
+  --notyet: #F5C55D; --notyet-tint: #3D3320; --notyet-ink: #F5DDA0; --notyet-border: #C9993A;
+  --slipped: #EF7A8E; --slipped-tint: #432532; --slipped-ink: #F7B6C2;
+  --unchecked-border: #5A6478; --slip-ring: #EF7A8E;
+  --band-first100: #F5C55D; --band-first100-tint: #3D3320; --band-first100-ink: #F5DDA0;
+  --band-next200: #6AAEF0;  --band-next200-tint: #24384F; --band-next200-ink: #B9DAF7;
+  --band-y34: #A58BE6;      --band-y34-tint: #2F2747;     --band-y34-ink: #D6C8F7;
+  --path: #4A4234;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-quick: 0ms; --dur-celebrate: 0ms; }
+}
