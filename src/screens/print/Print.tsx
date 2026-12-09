@@ -1,6 +1,178 @@
+// /print — the Print picker (S-Print-L, S-Print-P): seven outputs in three
+// groups. On a laptop you choose one and its panel shows the choices; on a
+// phone each row opens the output directly. Print never changes marks.
+import { useMemo, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRightIcon, PrintIcon } from "../../components/Icon";
 import { Page } from "../../components/Shell";
+import { ButtonLink } from "../../components/ui";
+import { useAppState, useClassProgress } from "../../data/app";
+import { wordOfTheDay } from "../../data/selectors";
+import type { Test } from "../../data/types";
+import { dayName, longDate, shortDayDate, todayISO } from "../../lib/dates";
+import { Choices } from "./Choices";
+import {
+  OUTPUT_GROUPS, OUTPUT_INFO, answerPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
+  type OutputId, type PrintCtx, type Problem,
+} from "./printData";
+import "./paper.css";
+import "./PrintOutput.css";
+import "./Print.css";
 
-/** Placeholder: replaced by the real screen. */
+// ---- thumbnails: a small picture of each page ---------------------------------
+const WIDTHS = ["90%", "70%", "85%", "60%", "80%", "75%", "65%"];
+
+function ThumbArt({ kind }: { kind: OutputId }) {
+  switch (kind) {
+    case "answer": return <>{[1, 2, 3, 4, 5, 6, 7].map((n) => <span className="pr-t-line" key={n}><span className="pr-t-n">{n}</span><span className="pr-t-rule" /></span>)}</>;
+    case "script": return <>{WIDTHS.map((w, i) => <span className="pr-t-bar" key={i} style={{ width: w }} />)}</>;
+    case "check": return <><span className="pr-t-flag" />{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-bar" key={n} />)}</>;
+    case "practice": return <>{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-prac" key={n}><span /><span /></span>)}</>;
+    case "cards": return <span className="pr-t-cards">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n} />)}</span>;
+    case "wotd": return <span className="pr-t-word w">because</span>;
+    case "record": return <span className="pr-t-dots">{Array.from({ length: 25 }, (_, i) => <span key={i} data-on={i % 3 !== 0} />)}</span>;
+  }
+}
+function Thumb({ kind, size = "m" }: { kind: OutputId; size?: "s" | "m" | "l" }) {
+  return <span className="pr-thumb pr-paper" data-size={size} aria-hidden="true"><ThumbArt kind={kind} /></span>;
+}
+
+// ---- the panel for the chosen output -------------------------------------------
+interface Summary { lead: ReactNode; detail: string; pages: number; test?: Test; problem?: Problem; preview?: ReactNode; }
+
+function summarise(output: OutputId, ctx: PrintCtx): Summary {
+  const bad = (problem: Problem): Summary => ({ lead: problem.title, detail: problem.body, pages: 0, problem });
+  switch (output) {
+    case "answer": {
+      const p = answerPlan(ctx); if (!p.ok) return bad(p.problem);
+      const first = p.sheets[0];
+      return {
+        lead: longDate(p.test.date), test: p.test, pages: p.pages,
+        detail: `${plural(p.groups.length, "test")} · ${plural(p.sheets.length, "sheet")} · each child’s name and the date printed at the top`,
+        preview: (
+          <div className="pr-mini pr-paper" role="img" aria-label="Preview of an answer sheet">
+            <span className="pr-mini-top"><span>{first.name}</span><span>{shortDayDate(p.test.date)}</span></span>
+            {Array.from({ length: Math.min(14, first.lines) }, (_, i) => <span className="pr-mini-line" key={i}><span>{i + 1}</span><span /></span>)}
+          </div>
+        ),
+      };
+    }
+    case "script": {
+      const p = scriptPlan(ctx); if (!p.ok) return bad(p.problem);
+      return { lead: longDate(p.test.date), test: p.test, pages: p.pages.length, detail: `${plural(p.sections.length, "list")} · each word with a sentence, in the order of the answer sheet` };
+    }
+    case "check": {
+      const p = checkPlan(ctx); if (!p.ok) return bad(p.problem);
+      return {
+        lead: `Test on ${longDate(p.test.date)}`, test: p.test, pages: p.pages.length,
+        detail: p.nobody ? "Nobody has a word marked wrong in this test." : `${plural(p.children, "child", "children")} with a word to try again · only their own words, with lines to write on`,
+      };
+    }
+    case "practice": {
+      const p = practicePlan(ctx); if (!p.ok) return bad(p.problem);
+      return {
+        lead: p.one ? p.one.name : `Everyone · ${plural(p.children, "child", "children")}`, pages: p.pages.length,
+        detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · look, cover, write, check, then missing letters and a sentence`,
+      };
+    }
+    case "cards": {
+      const p = flashPlan(ctx); if (!p.ok) return bad(p.problem);
+      return {
+        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "child", "children")}`, pages: p.pages.length,
+        detail: "Ten cards to a page, one set each · a pink dot marks a word to look at again",
+      };
+    }
+    case "wotd": {
+      const w = wordOfTheDay(ctx.state, ctx.today);
+      return {
+        lead: w ? <span className="w pr-side-word">{w.word}</span> : "No word yet", pages: 1,
+        detail: w ? `${w.chosenFrom === "mostMissed" ? "The most-missed word in the last marked test" : "Your choice"} · an A4 landscape poster for ${["Saturday", "Sunday"].includes(dayName(ctx.today)) ? "Monday" : dayName(ctx.today)}. You can swap the word, the sentence and the day before you print.`
+          : "No test has been marked yet. Open the poster and type the word you want.",
+      };
+    }
+    case "record": {
+      const p = recordPlan(ctx); if (!p.ok) return bad(p.problem);
+      return { lead: ctx.state.klass?.name ?? "", pages: p.pages.length, detail: `${plural(p.children, "child", "children")}, A to Z · current set, word counts and next step` };
+    }
+  }
+}
+
 export function Print() {
-  return <Page><h1 className="h">Print</h1></Page>;
+  const state = useAppState();
+  const progress = useClassProgress();
+  const today = todayISO();
+  const [output, setOutput] = useState<OutputId>("answer");
+  const [chosen, setChosen] = useState<Partial<Record<OutputId, URLSearchParams>>>({});
+  const params = chosen[output];
+  const ctx = useMemo<PrintCtx>(() => ({ state, progress, today, params: params ?? new URLSearchParams() }), [state, progress, today, params]);
+  const sum = useMemo(() => summarise(output, ctx), [output, ctx]);
+  const info = OUTPUT_INFO[output];
+
+  return (
+    <Page className="pr-page">
+      <div className="pr-pick">
+        <div className="pr-pick-head">
+          <p className="pr-eyebrow h muted">Print</p>
+          <h1 className="h"><span className="pr-wide">What do you need?</span><span className="pr-narrow">Print</span></h1>
+        </div>
+
+        {/* Laptop and tablet: choose one, then use the panel. */}
+        <div className="pr-wide pr-groups">
+          {OUTPUT_GROUPS.map((g) => (
+            <section className="pr-group" key={g.title}>
+              <h2 className="h">{g.title}</h2>
+              <div className="pr-cards-grid">
+                {g.ids.map((id) => (
+                  <label className="pr-opt" key={id} data-selected={id === output}>
+                    <Thumb kind={id} />
+                    <span className="pr-opt-text"><span className="h">{OUTPUT_INFO[id].title}</span><span className="muted">{OUTPUT_INFO[id].blurb}</span></span>
+                    <input type="radio" name="pr-out" checked={id === output} onChange={() => setOutput(id)} />
+                  </label>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+
+        {/* Phone: each row opens the output. */}
+        <div className="pr-narrow pr-list">
+          {OUTPUT_GROUPS.map((g) => (
+            <section className="pr-group" key={g.title}>
+              <h2 className="h muted">{g.title}</h2>
+              {g.ids.map((id) => (
+                <Link className="pr-rowlink" key={id} to={`/print/${id}`}>
+                  <Thumb kind={id} size="s" />
+                  <span className="pr-opt-text"><span className="h">{OUTPUT_INFO[id].title}</span><span className="muted">{OUTPUT_INFO[id].blurb}</span></span>
+                  <ChevronRightIcon size={18} />
+                </Link>
+              ))}
+            </section>
+          ))}
+          <p className="pr-never muted">Printing never changes marks.</p>
+        </div>
+      </div>
+
+      <aside className="pr-wide pr-side card" aria-label={`${info.title}: choices`}>
+        <h2 className="h">{info.title}</h2>
+        <div className="pr-side-top">
+          {sum.preview ?? <Thumb kind={output} size="l" />}
+          <div className="pr-side-sum" aria-live="polite">
+            <span><b>{sum.lead}</b></span>
+            <span className="muted">{sum.detail}</span>
+          </div>
+        </div>
+        {sum.problem ? (
+          <ButtonLink className="pr-side-go" to={sum.problem.to}>{sum.problem.linkLabel}</ButtonLink>
+        ) : (
+          <>
+            <Choices output={output} ctx={ctx} test={sum.test} onChange={(next) => setChosen((c) => ({ ...c, [output]: next }))} />
+            <ButtonLink className="pr-side-go" to={outputHref(output, ctx.params)}>
+              <PrintIcon size={22} strokeWidth={2.4} />Preview and print<span className="sr-only">: {info.title}</span>
+            </ButtonLink>
+            <p className="pr-side-pages muted">{sum.pages > 0 ? `${plural(sum.pages, "page")} of A4. ` : ""}Printing never changes marks.</p>
+          </>
+        )}
+      </aside>
+    </Page>
+  );
 }

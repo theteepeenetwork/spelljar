@@ -1,0 +1,97 @@
+/* ==== Screen tokens (print) =================================================
+   Colours the print artboards use that design/tokens.css does not name. Raw
+   values live only in this block; every rule below uses the variables. */
+:root {
+  --pr-ink-muted: #4F5868;      /* small print on paper */
+  --pr-cut: #9AA6B6;            /* dashed cut lines */
+  --pr-hw-base: #6F8BA8;        /* handwriting: the line you write on */
+  --pr-hw-mid: #A9BCD0;         /* handwriting: dashed mid line */
+  --pr-hw-top: #D5DFEA;         /* handwriting: faint top line */
+  --pr-thumb-line: #C9D7E6;     /* picker thumbnails: ruled lines */
+  --pr-thumb-rule: #9DB3CC;     /* picker preview: answer lines */
+  --pr-thumb-dot: #E6DFD2;      /* picker thumbnails: not-started stones */
+}
+/* Paper does not change with the theme: a printed page is white with dark ink. */
+[data-theme="dark"] {
+  --pr-ink-muted: #4F5868;
+  --pr-cut: #9AA6B6;
+  --pr-hw-base: #6F8BA8;
+  --pr-hw-mid: #A9BCD0;
+  --pr-hw-top: #D5DFEA;
+  --pr-thumb-line: #C9D7E6;
+  --pr-thumb-rule: #9DB3CC;
+  --pr-thumb-dot: #E6DFD2;
+}
+/* Anything drawn on paper uses the light palette, even in the dark theme. */
+.pr-paper, [data-theme="dark"] .pr-paper {
+  --ink: var(--paper-ink);
+  --ink-muted: var(--pr-ink-muted);
+  --surface: var(--paper);
+  --line: #E8E3DA;
+  --line-soft: #F1EDE6;
+  --line-strong: #DDD5C7;
+  --unchecked-border: #C8BFB0;
+  --action: #3D8BD9;
+  --action-tint: #DCEEFB;
+  --action-ink: #1F4E80;
+  --secure: #2A7F44;
+  --logo-green: #3FA35B;
+  --correct-tint: #E2F3E6;
+  --notyet: #F5B83D;
+  --notyet-tint: #FFF1CC;
+  --slipped: #D9536A;
+  --band-first100: #F5B83D;  --band-first100-tint: #FFF1CC;  --band-first100-ink: #7A5410;
+  --band-next200: #3D8BD9;   --band-next200-tint: #DCEEFB;   --band-next200-ink: #1F4E80;
+  --band-y34: #7B5CC4;       --band-y34-tint: #ECE6F8;       --band-y34-ink: #4E3796;
+  background: var(--paper);
+  color: var(--paper-ink);
+}
+/* ==== end of screen tokens ================================================== */
+
+/* One A4 page, in real units. */
+.pr-sheet {
+  position: relative; flex: 0 0 auto; box-sizing: border-box; overflow: hidden;
+  width: 210mm; height: 297mm;
+  font-family: var(--font-ui); font-size: 10.5pt; line-height: 1.35; text-align: left;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.pr-sheet[data-land="true"] { width: 297mm; height: 210mm; }
+.pr-sheet .muted { color: var(--pr-ink-muted); }
+/* Children read these words letter by letter: no joined "fi" or "fl". */
+.pr-sheet .w { font-variant-ligatures: none; font-feature-settings: "liga" 0, "clig" 0; }
+
+@media screen {
+  .pr-sheet { zoom: var(--pr-zoom, 1); border-radius: 1mm; box-shadow: 0 0 0 0.5mm var(--line-strong), 0 1.6mm 0 0.5mm var(--line-strong); }
+}
+
+/* Spelljar's jar, sized by the wordmark's font size (18px on the artboards). */
+.pr-logo { display: inline-flex; align-items: center; gap: 0.556em; font-size: 13.5pt; line-height: 1; color: var(--paper-ink); }
+.pr-logo-jar { position: relative; display: block; flex: 0 0 auto; width: 1.278em; height: 1.444em; }
+.pr-logo-lid { position: absolute; left: 0.222em; top: 0; width: 0.833em; height: 0.278em; border-radius: 0.222em; background: var(--paper-ink); }
+.pr-logo-body { position: absolute; left: 0.056em; top: 0.222em; width: 1.167em; height: 1.222em; border-radius: 0.389em; background: var(--action-tint); overflow: hidden; }
+.pr-logo-body > i { position: absolute; left: 0; right: 0; }
+.pr-logo-body > i:nth-child(1) { bottom: 0; height: 0.389em; background: var(--secure); }
+.pr-logo-body > i:nth-child(2) { bottom: 0.389em; height: 0.222em; background: var(--logo-green); }
+.pr-logo-body > i:nth-child(3) { bottom: 0.611em; height: 0.167em; background: var(--band-first100); }
+.pr-logo-word { font-size: 1em; }
+
+/* Handwriting lines (64px tall on the artboard). */
+.pr-hw { position: relative; width: 100%; height: 16.9mm; box-sizing: border-box; border-bottom: 0.4mm solid var(--pr-hw-base); }
+.pr-hw::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4.75mm; border-top: 0.4mm dashed var(--pr-hw-mid); }
+.pr-hw::after { content: ""; position: absolute; left: 0; right: 0; top: 2.65mm; border-top: 0.26mm solid var(--pr-hw-top); }
+.pr-hw-word { position: absolute; left: 2.6mm; bottom: 2.4mm; z-index: 1; font-size: 25.5pt; line-height: 1; white-space: nowrap; color: var(--paper-ink); }
+
+/* A band pill on paper. */
+.pr-ppill { display: inline-flex; align-items: center; padding: 1.3mm 3.2mm; border-radius: 99mm; font-size: 11.25pt; font-weight: 700; white-space: nowrap; }
+.pr-ppill[data-band="sun"] { background: var(--band-first100-tint); color: var(--band-first100-ink); }
+.pr-ppill[data-band="sky"] { background: var(--band-next200-tint); color: var(--band-next200-ink); }
+.pr-ppill[data-band="plum"] { background: var(--band-y34-tint); color: var(--band-y34-ink); }
+
+/* Print: each sheet is exactly one page; nothing else is on it. */
+@page pr-landscape { size: A4 landscape; margin: 0; }
+@media print {
+  html, body { background: var(--paper); }
+  .pr-sheet { break-after: page; break-inside: avoid; page-break-after: always; border-radius: 0; box-shadow: none; }
+  .pr-sheet:last-of-type { break-after: auto; page-break-after: auto; }
+  .pr-sheet[data-land="true"] { page: pr-landscape; }
+}

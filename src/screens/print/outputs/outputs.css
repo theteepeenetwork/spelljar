@@ -1,0 +1,118 @@
+/* The seven printed outputs. Everything is on paper, so sizes are in mm and pt
+   (the artboards' px at 96 dpi: 1px = 0.2646mm = 0.75pt). Colours come from the
+   paper scope in ../paper.css. */
+
+/* ---- shared: top line of a page, title block --------------------------------- */
+.pr-doc-top { display: flex; justify-content: space-between; align-items: center; gap: 4mm; }
+.pr-doc-top > .muted { font-size: 10.5pt; text-align: right; }
+.pr-logo--lg { font-size: 15pt; }
+.pr-doc { padding: 14mm 15mm; display: flex; flex-direction: column; }
+.pr-doc-title { margin-top: 4mm; padding-bottom: 3mm; border-bottom: 0.8mm solid var(--paper-ink); }
+.pr-doc-title h1 { font-size: 24pt; line-height: 1.1; }
+.pr-doc-title p { margin-top: 1mm; font-size: 11.5pt; }
+
+/* ---- shared: look / write / write / write / check rows (S-PrintPractice) ------ */
+.pr-rows-head, .pr-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 10.6mm; gap: 3.2mm; }
+.pr-rows-head { font-size: 10.5pt; font-weight: 700; color: var(--pr-ink-muted); }
+.pr-rows { display: flex; flex-direction: column; gap: 3.2mm; }
+.pr-row { align-items: end; }
+.pr-tick { width: 8.5mm; height: 8.5mm; box-sizing: border-box; border: 0.53mm solid var(--pr-hw-base); border-radius: 2.1mm; margin-bottom: 2.1mm; }
+
+/* ---- 1. answer sheets --------------------------------------------------------- */
+.pr-ans-page { display: flex; flex-direction: column; }
+.pr-ans { flex: 0 0 148.5mm; height: 148.5mm; box-sizing: border-box; padding: 9mm 12mm 9mm; display: flex; flex-direction: column; }
+.pr-ans:first-child:not([data-full="true"]) { border-bottom: 0.4mm dashed var(--pr-cut); }
+.pr-ans[data-full="true"] { flex-basis: 297mm; height: 297mm; padding: 14mm 15mm; }
+.pr-ans-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; padding-bottom: 1.6mm; border-bottom: 0.8mm solid var(--paper-ink); }
+.pr-ans-name { display: flex; align-items: baseline; gap: 3mm; min-width: 0; }
+.pr-ans-k { font-size: 10pt; font-weight: 700; color: var(--pr-ink-muted); }
+.pr-ans-name .h { font-size: 22pt; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-ans-date { flex: 0 0 auto; font-size: 12pt; font-weight: 700; }
+.pr-ans-sub { display: flex; justify-content: space-between; gap: 6mm; margin-top: 1.2mm; font-size: 9.5pt; color: var(--pr-ink-muted); }
+.pr-ans-lines {
+  flex: 1 1 0; min-height: 0; margin: 2mm 0 0; padding: 0; list-style: none;
+  display: grid; grid-auto-flow: column; column-gap: 7mm; align-content: start;
+  grid-template-columns: repeat(var(--pr-cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--pr-rows), minmax(0, 15mm));
+}
+.pr-ans-lines > li { display: flex; align-items: flex-end; gap: 2mm; min-height: 0; }
+.pr-ans-n { flex: 0 0 7mm; text-align: right; font-size: 12pt; font-weight: 800; line-height: 1; }
+.pr-ans-rule { flex: 1 1 auto; border-bottom: 0.4mm solid var(--pr-hw-base); margin-bottom: 0.5mm; }
+
+/* ---- 2. dictation script (row heights match printData's page filling) --------- */
+.pr-scr-head { margin-top: 5mm; padding-bottom: 1.5mm; border-bottom: 0.4mm solid var(--paper-ink); }
+.pr-scr-head-top { display: flex; align-items: center; justify-content: space-between; gap: 4mm; height: 8mm; }
+.pr-scr-head h2 { font-size: 15pt; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-scr-head .pr-ppill { font-size: 9.5pt; padding: 0.8mm 2.6mm; }
+.pr-scr-head p { font-size: 9.5pt; line-height: 4.6mm; }
+.pr-scr-item { border-bottom: 0.26mm solid var(--line); }
+.pr-scr-row { display: flex; align-items: center; gap: 3mm; height: 8.6mm; }
+.pr-scr-n { flex: 0 0 8mm; text-align: right; font-size: 11pt; font-weight: 800; color: var(--pr-ink-muted); }
+.pr-scr-w { flex: 0 0 44mm; font-size: 15pt; line-height: 1; white-space: nowrap; }
+.pr-scr-s { flex: 1 1 auto; min-width: 0; font-size: 12pt; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pr-scr-s .w { font-size: 12pt; }
+.pr-scr-swap { height: 6.6mm; margin-top: -1mm; padding-bottom: 1mm; box-sizing: border-box; }
+.pr-scr-swap .pr-scr-w { font-size: 15pt; }
+.pr-scr-for { flex: 0 0 auto; max-width: 60mm; padding: 0.4mm 2.4mm; border-radius: 99mm; background: var(--notyet-tint); font-size: 9.5pt; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- 3. targeted check sheets --------------------------------------------------- */
+.pr-chk-page { display: flex; flex-direction: column; }
+.pr-chk { flex: 0 0 297mm; height: 297mm; box-sizing: border-box; padding: 14mm 15mm; display: flex; flex-direction: column; gap: 4mm; }
+.pr-chk[data-half="true"] { flex-basis: 148.5mm; height: 148.5mm; padding: 8mm 15mm 8mm; gap: 2.6mm; }
+.pr-chk[data-half="true"]:first-child { border-bottom: 0.4mm dashed var(--pr-cut); }
+.pr-chk-title { padding-bottom: 2.4mm; border-bottom: 0.8mm solid var(--paper-ink); }
+.pr-chk-title h1 { font-size: 24pt; line-height: 1.1; }
+.pr-chk-title p { margin-top: 0.8mm; font-size: 11.5pt; }
+.pr-chk[data-half="true"] .pr-chk-title h1 { font-size: 18pt; }
+.pr-chk[data-half="true"] .pr-chk-title p { font-size: 10.5pt; }
+.pr-chk[data-half="true"] .pr-hw { height: 14.4mm; }
+.pr-chk[data-half="true"] .pr-rows { gap: 2.4mm; }
+
+/* ---- 4. practice sheets (S-PrintPractice) ---------------------------------------- */
+.pr-prac { padding: 14.8mm 15.9mm; display: flex; flex-direction: column; gap: 4.8mm; }
+.pr-prac-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 4mm; border-bottom: 0.8mm solid var(--paper-ink); padding-bottom: 3.7mm; }
+.pr-prac-title h1 { font-size: 30pt; line-height: 1.15; }
+.pr-prac-title p { margin-top: 1mm; font-size: 12.75pt; }
+.pr-steps { display: flex; gap: 2.6mm; align-items: center; font-size: 12pt; font-weight: 700; }
+.pr-steps > [data-step] { padding: 1.6mm 3.2mm; border-radius: 2.6mm; }
+.pr-steps > [data-step="1"] { background: var(--action-tint); }
+.pr-steps > [data-step="2"] { background: var(--notyet-tint); }
+.pr-steps > [data-step="3"] { background: var(--correct-tint); }
+.pr-prac-boxes { display: flex; gap: 5.3mm; margin-top: 1.6mm; }
+.pr-box { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 4.8mm; border-radius: 4.2mm; border: 0.53mm solid var(--line); display: flex; flex-direction: column; gap: 2.6mm; }
+.pr-box--wide { flex-grow: 1.3; gap: 1.6mm; }
+.pr-box h2 { font-size: 15pt; line-height: 1.2; }
+.pr-missing { font-size: 22.5pt; line-height: 1.35; letter-spacing: 0.08em; }
+.pr-prac-foot { margin-top: auto; font-size: 9.75pt; }
+
+/* ---- 5. flash cards (S-PrintFlash) ------------------------------------------------ */
+.pr-flash { padding: 11.6mm 12.7mm; display: flex; flex-direction: column; gap: 4.2mm; }
+.pr-cards { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 0; }
+.pr-card { position: relative; display: flex; align-items: center; justify-content: center; box-sizing: border-box; border: 0.53mm dashed var(--pr-cut); }
+.pr-card-label { position: absolute; left: 3.7mm; top: 3.2mm; font-size: 9pt; font-weight: 700; color: var(--pr-ink-muted); }
+.pr-card-word { font-size: 43.5pt; line-height: 1.2; white-space: nowrap; color: var(--paper-ink); }
+.pr-card-word[data-size="m"] { font-size: 37.5pt; }
+.pr-card-word[data-size="s"] { font-size: 31.5pt; }
+.pr-card-word[data-size="xs"] { font-size: 27pt; }
+.pr-card-dot { position: absolute; right: 3.7mm; bottom: 3.2mm; width: 3.7mm; height: 3.7mm; border-radius: 50%; background: var(--action); }
+/* A slipped word is a pink RING, this week's set a solid dot: the two still differ in greyscale. */
+.pr-card-dot[data-again="true"] { background: transparent; border: 1mm solid var(--slipped); width: 4.6mm; height: 4.6mm; right: 3.2mm; bottom: 2.8mm; }
+.pr-flash-foot { font-size: 9.75pt; }
+
+/* ---- 6. word of the day (S-PrintWotd) --------------------------------------------- */
+.pr-wotd { padding: 10.6mm; display: flex; }
+.pr-wotd-frame { flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 6.9mm 10.6mm 5.8mm; border: 2.65mm solid var(--action); border-radius: 8.5mm; display: flex; flex-direction: column; }
+.pr-wotd-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 0.8mm solid var(--paper-ink); padding-bottom: 3.7mm; font-size: 22.5pt; line-height: 1.35; }
+.pr-wotd-mid { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10.6mm; }
+.pr-wotd-word { font-size: 55.5mm; line-height: 1; white-space: nowrap; }
+.pr-wotd-sentence { font-size: 30pt; line-height: 1.35; text-align: center; }
+.pr-wotd-foot { display: flex; justify-content: center; align-items: center; }
+
+/* ---- 7. class record ---------------------------------------------------------------- */
+.pr-rec-table { width: 100%; margin-top: 5mm; border-collapse: collapse; font-size: 10.5pt; }
+.pr-rec-table th, .pr-rec-table td { height: 8.2mm; padding: 0 2mm; text-align: left; vertical-align: middle; border-bottom: 0.26mm solid var(--line-strong); white-space: nowrap; }
+.pr-rec-table thead th { height: 9mm; font-family: var(--font-heading); font-weight: 800; font-size: 9.5pt; border-bottom: 0.53mm solid var(--paper-ink); }
+.pr-rec-table tbody th { font-weight: 700; max-width: 42mm; overflow: hidden; text-overflow: ellipsis; }
+.pr-rec-table .pr-num { text-align: right; font-variant-numeric: tabular-nums; }
+.pr-rec-table td:last-child, .pr-rec-table th:last-child { padding-left: 6mm; }
+.pr-rec-foot { margin-top: 4mm; font-size: 9pt; }

@@ -18,6 +18,8 @@ a:hover { color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 .h { font-family: var(--font-heading); font-weight: 900; letter-spacing: -0.01em; }
+/* No ligatures in spelling words: children must see every letter ("find", not a joined "fi"). */
+.w, .chip, .mtile-w { font-variant-ligatures: none; }
 .w { font-family: var(--font-word); font-weight: 700; }
 .muted { color: var(--ink-muted); }
 .card { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-card); }

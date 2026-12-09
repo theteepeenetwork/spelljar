@@ -1,0 +1,60 @@
+// Paper: the pieces every printed page shares. Pages are always white with dark
+// ink, whatever the app's theme, and are sized in millimetres and points.
+import { useEffect, useRef, type ReactNode } from "react";
+import "./paper.css";
+
+/** One A4 page. On screen it is scaled to fit; in print it is exactly one page. */
+export function Sheet({ land = false, className = "", label, children }: { land?: boolean; className?: string; label?: string; children: ReactNode }) {
+  return <section className={`pr-sheet pr-paper ${className}`} data-land={land} aria-label={label}>{children}</section>;
+}
+
+/**
+ * Spelljar's jar for paper. The app's `Logo` is a link at one fixed size; print
+ * needs a still picture that scales with the text around it.
+ */
+export function PaperLogo({ className = "" }: { className?: string }) {
+  return (
+    <span className={`pr-logo ${className}`}>
+      <span className="pr-logo-jar" aria-hidden="true"><span className="pr-logo-lid" /><span className="pr-logo-body"><i /><i /><i /></span></span>
+      <span className="pr-logo-word h">spelljar</span>
+    </span>
+  );
+}
+
+/** Handwriting lines: base line, dashed mid line, faint top line. An optional word sits on the base line. */
+export function HandLine({ word, className = "" }: { word?: string; className?: string }) {
+  return <div className={`pr-hw ${className}`}>{word ? <span className="pr-hw-word w">{word}</span> : null}</div>;
+}
+
+/** A sentence with the spelling word set in Andika wherever it appears. */
+export function SentenceWithWord({ sentence, word }: { sentence: string; word: string }) {
+  if (!word.trim()) return <>{sentence}</>;
+  // Straight and curly apostrophes are the same word: "it's" matches "It’s".
+  const escaped = word.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['‘’]/g, "['‘’]");
+  const parts = sentence.split(new RegExp(`(?<![\\p{L}'’])(${escaped})(?![\\p{L}])`, "iu"));
+  return <>{parts.map((part, i) => (i % 2 === 1 ? <span key={i} className="w">{part}</span> : part))}</>;
+}
+
+const MM = 96 / 25.4;
+
+/**
+ * Scales the sheets inside the returned element to its width, so a phone shows
+ * a whole A4 page with no sideways scroll. Print ignores the scale.
+ */
+export function useFitZoom(land: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const fit = () => {
+      const cs = getComputedStyle(el);
+      const room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const zoom = Math.min(1, room / ((land ? 297 : 210) * MM));
+      el.style.setProperty("--pr-zoom", String(Math.max(0.1, Math.floor(zoom * 1000) / 1000)));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [land]);
+  return ref;
+}
