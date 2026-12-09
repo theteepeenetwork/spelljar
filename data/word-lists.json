@@ -1,0 +1,640 @@
+{
+ "_note": "Draft word lists for development. Mark to verify each list and its order against the official sources before release: Letters and Sounds 'first 100' and 'next 200' high-frequency words, and the Year 3/4 statutory word list (National Curriculum English Appendix 1). The Year 3/4 list here splits paired entries (e.g. busy/business) into separate words.",
+ "lists": [
+  {
+   "id": "first100",
+   "name": "First 100",
+   "band": "sun",
+   "sets": [
+    {
+     "set": 1,
+     "words": [
+      "the",
+      "and",
+      "a",
+      "to",
+      "said",
+      "in",
+      "he",
+      "I",
+      "of",
+      "it"
+     ]
+    },
+    {
+     "set": 2,
+     "words": [
+      "was",
+      "you",
+      "they",
+      "on",
+      "she",
+      "is",
+      "for",
+      "at",
+      "his",
+      "but"
+     ]
+    },
+    {
+     "set": 3,
+     "words": [
+      "that",
+      "with",
+      "all",
+      "we",
+      "can",
+      "are",
+      "up",
+      "had",
+      "my",
+      "her"
+     ]
+    },
+    {
+     "set": 4,
+     "words": [
+      "what",
+      "there",
+      "out",
+      "this",
+      "have",
+      "went",
+      "be",
+      "like",
+      "some",
+      "so"
+     ]
+    },
+    {
+     "set": 5,
+     "words": [
+      "not",
+      "then",
+      "were",
+      "go",
+      "little",
+      "as",
+      "no",
+      "mum",
+      "one",
+      "them"
+     ]
+    },
+    {
+     "set": 6,
+     "words": [
+      "do",
+      "me",
+      "down",
+      "dad",
+      "big",
+      "when",
+      "it's",
+      "see",
+      "looked",
+      "very"
+     ]
+    },
+    {
+     "set": 7,
+     "words": [
+      "look",
+      "don't",
+      "come",
+      "will",
+      "into",
+      "back",
+      "from",
+      "children",
+      "him",
+      "Mr"
+     ]
+    },
+    {
+     "set": 8,
+     "words": [
+      "get",
+      "just",
+      "now",
+      "came",
+      "oh",
+      "about",
+      "got",
+      "their",
+      "people",
+      "your"
+     ]
+    },
+    {
+     "set": 9,
+     "words": [
+      "put",
+      "could",
+      "house",
+      "old",
+      "too",
+      "by",
+      "day",
+      "made",
+      "time",
+      "I'm"
+     ]
+    },
+    {
+     "set": 10,
+     "words": [
+      "if",
+      "help",
+      "Mrs",
+      "called",
+      "here",
+      "off",
+      "asked",
+      "saw",
+      "make",
+      "an"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "next200",
+   "name": "Next 200",
+   "band": "sky",
+   "sets": [
+    {
+     "set": 11,
+     "words": [
+      "water",
+      "away",
+      "good",
+      "want",
+      "over",
+      "how",
+      "did",
+      "man",
+      "going",
+      "where"
+     ]
+    },
+    {
+     "set": 12,
+     "words": [
+      "would",
+      "or",
+      "took",
+      "school",
+      "think",
+      "home",
+      "who",
+      "didn't",
+      "ran",
+      "know"
+     ]
+    },
+    {
+     "set": 13,
+     "words": [
+      "bear",
+      "can't",
+      "again",
+      "cat",
+      "long",
+      "things",
+      "new",
+      "after",
+      "wanted",
+      "eat"
+     ]
+    },
+    {
+     "set": 14,
+     "words": [
+      "everyone",
+      "our",
+      "two",
+      "has",
+      "yes",
+      "play",
+      "take",
+      "dog",
+      "well",
+      "find"
+     ]
+    },
+    {
+     "set": 15,
+     "words": [
+      "more",
+      "I'll",
+      "round",
+      "tree",
+      "magic",
+      "shouted",
+      "us",
+      "other",
+      "food",
+      "fox"
+     ]
+    },
+    {
+     "set": 16,
+     "words": [
+      "way",
+      "been",
+      "stop",
+      "must",
+      "red",
+      "door",
+      "right",
+      "sea",
+      "these",
+      "began"
+     ]
+    },
+    {
+     "set": 17,
+     "words": [
+      "boy",
+      "animals",
+      "never",
+      "next",
+      "first",
+      "work",
+      "lots",
+      "need",
+      "that's",
+      "baby"
+     ]
+    },
+    {
+     "set": 18,
+     "words": [
+      "fish",
+      "gave",
+      "mouse",
+      "something",
+      "bed",
+      "may",
+      "still",
+      "found",
+      "live",
+      "say"
+     ]
+    },
+    {
+     "set": 19,
+     "words": [
+      "soon",
+      "night",
+      "narrator",
+      "small",
+      "car",
+      "couldn't",
+      "three",
+      "head",
+      "king",
+      "town"
+     ]
+    },
+    {
+     "set": 20,
+     "words": [
+      "I've",
+      "around",
+      "every",
+      "garden",
+      "fast",
+      "only",
+      "many",
+      "let's",
+      "much",
+      "told"
+     ]
+    },
+    {
+     "set": 21,
+     "words": [
+      "great",
+      "why",
+      "keep",
+      "room",
+      "last",
+      "jumped",
+      "even",
+      "am",
+      "gran",
+      "tell"
+     ]
+    },
+    {
+     "set": 22,
+     "words": [
+      "key",
+      "fun",
+      "place",
+      "mother",
+      "sat",
+      "boat",
+      "window",
+      "sleep",
+      "feet",
+      "queen"
+     ]
+    },
+    {
+     "set": 23,
+     "words": [
+      "each",
+      "book",
+      "its",
+      "green",
+      "let",
+      "girl",
+      "which",
+      "run",
+      "any",
+      "under"
+     ]
+    },
+    {
+     "set": 24,
+     "words": [
+      "hat",
+      "snow",
+      "air",
+      "trees",
+      "bad",
+      "tea",
+      "top",
+      "eyes",
+      "fell",
+      "box"
+     ]
+    },
+    {
+     "set": 25,
+     "words": [
+      "dark",
+      "grandad",
+      "there's",
+      "looking",
+      "end",
+      "than",
+      "best",
+      "better",
+      "hot",
+      "sun"
+     ]
+    },
+    {
+     "set": 26,
+     "words": [
+      "gone",
+      "hard",
+      "floppy",
+      "wind",
+      "wish",
+      "eggs",
+      "thing",
+      "ever",
+      "miss",
+      "most"
+     ]
+    },
+    {
+     "set": 27,
+     "words": [
+      "cold",
+      "park",
+      "lived",
+      "birds",
+      "duck",
+      "horse",
+      "rabbit",
+      "white",
+      "he's",
+      "river"
+     ]
+    },
+    {
+     "set": 28,
+     "words": [
+      "liked",
+      "giant",
+      "looks",
+      "use",
+      "along",
+      "plants",
+      "dragon",
+      "pulled",
+      "we're",
+      "fly"
+     ]
+    },
+    {
+     "set": 29,
+     "words": [
+      "grow",
+      "because",
+      "thought",
+      "through",
+      "laughed",
+      "suddenly",
+      "another",
+      "cried",
+      "before",
+      "clothes"
+     ]
+    },
+    {
+     "set": 30,
+     "words": [
+      "morning",
+      "different",
+      "inside",
+      "across",
+      "friends",
+      "really",
+      "once",
+      "please",
+      "stopped",
+      "coming"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "y34",
+   "name": "Year 3/4 words",
+   "band": "plum",
+   "sets": [
+    {
+     "set": 31,
+     "words": [
+      "accident",
+      "accidentally",
+      "actual",
+      "actually",
+      "address",
+      "answer",
+      "appear",
+      "arrive",
+      "believe",
+      "bicycle"
+     ]
+    },
+    {
+     "set": 32,
+     "words": [
+      "breath",
+      "breathe",
+      "build",
+      "busy",
+      "business",
+      "calendar",
+      "caught",
+      "centre",
+      "century",
+      "certain"
+     ]
+    },
+    {
+     "set": 33,
+     "words": [
+      "circle",
+      "complete",
+      "consider",
+      "continue",
+      "decide",
+      "describe",
+      "different",
+      "difficult",
+      "disappear",
+      "early"
+     ]
+    },
+    {
+     "set": 34,
+     "words": [
+      "earth",
+      "eight",
+      "eighth",
+      "enough",
+      "exercise",
+      "experience",
+      "experiment",
+      "extreme",
+      "famous",
+      "favourite"
+     ]
+    },
+    {
+     "set": 35,
+     "words": [
+      "February",
+      "forward",
+      "forwards",
+      "fruit",
+      "grammar",
+      "group",
+      "guard",
+      "guide",
+      "heard",
+      "heart"
+     ]
+    },
+    {
+     "set": 36,
+     "words": [
+      "height",
+      "history",
+      "imagine",
+      "increase",
+      "important",
+      "interest",
+      "island",
+      "knowledge",
+      "learn",
+      "length"
+     ]
+    },
+    {
+     "set": 37,
+     "words": [
+      "library",
+      "material",
+      "medicine",
+      "mention",
+      "minute",
+      "natural",
+      "naughty",
+      "notice",
+      "occasion",
+      "occasionally"
+     ]
+    },
+    {
+     "set": 38,
+     "words": [
+      "often",
+      "opposite",
+      "ordinary",
+      "particular",
+      "peculiar",
+      "perhaps",
+      "popular",
+      "position",
+      "possess",
+      "possession"
+     ]
+    },
+    {
+     "set": 39,
+     "words": [
+      "possible",
+      "potatoes",
+      "pressure",
+      "probably",
+      "promise",
+      "purpose",
+      "quarter",
+      "question",
+      "recent",
+      "regular"
+     ]
+    },
+    {
+     "set": 40,
+     "words": [
+      "reign",
+      "remember",
+      "sentence",
+      "separate",
+      "special",
+      "straight",
+      "strange",
+      "strength",
+      "suppose",
+      "surprise"
+     ]
+    },
+    {
+     "set": 41,
+     "words": [
+      "therefore",
+      "though",
+      "although",
+      "thought",
+      "through",
+      "various",
+      "weight",
+      "woman",
+      "women"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plan a test</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+.h{font-family:'Nunito',sans-serif;font-weight:900;letter-spacing:-0.01em}
+.w{font-family:'Andika',sans-serif;font-weight:700}
+.muted{color:#5D6677}
+.card{background:#FFFFFF;border:2px solid #E8E3DA;border-radius:24px;box-sizing:border-box}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:16px;font-family:'Nunito',sans-serif;font-weight:900;font-size:18px;text-decoration:none;cursor:pointer;box-sizing:border-box;border:none;white-space:nowrap}
+.b-blue{background:#3D8BD9;color:#FFFFFF;box-shadow:0 5px 0 #2B6BAA}
+.b-blue:hover{color:#FFFFFF}
+.b-green{background:#2A7F44;color:#FFFFFF;box-shadow:0 5px 0 #1D5C31}
+.b-green:hover{color:#FFFFFF}
+.b-plain{background:#FFFFFF;color:#263043;border:2px solid #E8E3DA;box-shadow:0 4px 0 #E8E3DA;font-weight:800;font-size:17px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+.p-sun{background:#FFF1CC;color:#7A5410}.p-sky{background:#DCEEFB;color:#1F4E80}.p-plum{background:#ECE6F8;color:#4E3796}
+.p-green{background:#E2F3E6;color:#1E6634}.p-berry{background:#FBE0E5;color:#8A2236}.p-quiet{background:#F1EDE6;color:#3F4757}
+.chip{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;border-radius:14px;box-sizing:border-box;font-family:'Andika',sans-serif;font-weight:700;font-size:20px}
+.c-secure{background:#2A7F44;color:#FFFFFF}
+.c-correct{background:#E2F3E6;color:#1E6634}
+.c-notyet{background:#F5B83D;color:#263043}
+.c-slipped{border:2px solid #D9536A;background-color:#FFFFFF;background-image:repeating-linear-gradient(135deg,#FBE0E5 0 5px,#FFFFFF 5px 10px);color:#8A2236}
+.c-unchecked{border:2px dashed #C8BFB0;background:#FFFFFF;color:#5D6677}
+.ini{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;font-weight:700;flex:0 0 auto}
+.navl{height:44px;padding:0 16px;border-radius:14px;display:flex;align-items:center;color:#5D6677;text-decoration:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:17px}
+.navl[aria-current=page]{background:#DCEEFB;color:#1F4E80}
+.tab{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;min-height:56px;text-decoration:none;color:#5D6677;font-size:12px;font-weight:700}
+.tab[aria-current=page]{color:#1F4E80}
+.tabi{width:56px;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center}
+.tab[aria-current=page] .tabi{background:#DCEEFB}
+
+</style>
+</helmet>
+<div style="width: 100%; min-height: 1400px; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif"><header style="background: #FFFFFF; border-bottom: 2px solid #E8E3DA"><div style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 12px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px"><a href="S-Home-L.dc.html" aria-label="Spelljar home" style="text-decoration: none"><span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 37px; height: 41px; position: relative; display: block; flex: 0 0 auto"><span style="position: absolute; left: 7px; top: 0; width: 23px; height: 8px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 6px; width: 33px; height: 35px; border-radius: 12px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: #2A7F44"></span><span style="position: absolute; left: 0; right: 0; bottom: 12px; height: 7px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 18px; height: 5px; background: #F5B83D"></span></span></span><span class="h" style="font-size: 28px; color: #263043">spelljar</span></span></a><nav aria-label="Main" style="flex: 1 1 auto; display: flex; flex-wrap: wrap; gap: 4px"><a class="navl" href="S-Home-L.dc.html">Check</a><a class="navl" href="S-Plan-L.dc.html" aria-current="page">Plan</a><a class="navl" href="S-Progress-L.dc.html">Progress</a><a class="navl" href="S-Print-L.dc.html">Print</a></nav><div style="display: flex; align-items: center; gap: 6px"><button style="height: 46px; padding: 0 14px; border-radius: 14px; border: 2px solid #E8E3DA; background: #FFFFFF; font-family: 'Figtree', sans-serif; font-size: 16px; font-weight: 700; color: #263043; display: flex; align-items: center; gap: 8px; cursor: pointer">Year 3 Rowan · 30 pupils <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><a href="S-Settings-L.dc.html" aria-label="Settings" style="width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #5D6677"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></a></div></div></header>
+<main style="max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 32px 40px 64px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <p class="h muted" style="margin: 0; font-size: 16px; font-weight: 800">Plan a test</p>
+      <h1 class="h" style="margin: 0; font-size: 44px; letter-spacing: -0.02em">Thursday 17 December</h1>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <span class="h" style="font-size: 16px; font-weight: 800">Words per child</span>
+      <div role="group" aria-label="Words per child" style="display: flex; gap: 6px">
+        <sc-for list="{{sizes}}" as="z" hint-placeholder-count="4">
+          <button onClick="{{z.pick}}" aria-pressed="{{z.on}}" class="h" style="width: 60px; height: 48px; border-radius: 14px; border: 2px solid {{z.sh}}; background: {{z.bg}}; color: {{z.fg}}; box-shadow: 0 3px 0 {{z.sh}}; font-size: 18px; cursor: pointer">{{z.v}}</button>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <section style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <h2 class="h" style="margin: 0; font-size: 24px">Suggested tests</h2>
+      <p class="muted" style="margin: 0 0 4px; font-size: 16px">Spelljar groups children by the sets they're on. Untick a test to leave it out.</p>
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="5">
+        <label style="display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 20px; background: {{c.bg}}; border: {{c.bd}}; cursor: pointer">
+          <input type="checkbox" checked="{{c.on}}" onChange="{{c.toggle}}" style="width: 24px; height: 24px; margin: 0; accent-color: #3D8BD9; flex: 0 0 auto">
+          <span aria-hidden="true" style="width: 8px; align-self: stretch; border-radius: 4px; background: {{c.bar}}"></span>
+          <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+            <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><span class="h" style="font-size: 20px">{{c.title}}</span><span class="pill {{c.pill}}">{{c.sets}}</span></span>
+            <span style="font-size: 15px">{{c.who}}</span>
+            <span class="muted" style="font-size: 14px">{{c.why}}</span>
+          </span>
+          <span class="h" style="flex: 0 0 auto; font-size: 16px; font-weight: 800; color: #5D6677">{{c.count}}</span>
+        </label>
+      </sc-for>
+    </div>
+    <aside class="card" style="flex: 1 1 300px; padding: 24px; border-radius: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 4px 0 #E8E3DA">
+      <h2 class="h" style="margin: 0; font-size: 22px">Ready to create</h2>
+      <p style="margin: 0; font-size: 17px; line-height: 1.45">{{summary}}</p>
+      <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.6; color: #5D6677">
+        <li>Words come from each child's current set, plus any slipped words.</li>
+        <li>Answer sheets and the dictation script are made for you.</li>
+      </ul>
+      <a class="btn b-blue" href="S-Home-L.dc.html" style="width: 100%"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>{{createLabel}}</a>
+    </aside>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
+      <h2 class="h" style="margin: 0; font-size: 24px">Who is on which set</h2>
+      <span class="muted" style="font-size: 15px">One column per set of ten · scroll for more</span>
+    </div>
+    <div style="overflow-x: auto; padding-bottom: 6px">
+      <div style="display: flex; gap: 10px; width: max-content">
+        <sc-for list="{{cols}}" as="col" hint-placeholder-count="8">
+          <div style="width: 148px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 18px; background: #FFFFFF; border: 2px solid #E8E3DA; box-sizing: border-box">
+            <div style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: {{col.head}}; color: {{col.hfg}}"><span class="h" style="font-size: 18px">Set {{col.set}}</span><span style="font-size: 12px; font-weight: 700">{{col.band}}</span></div>
+            <sc-for list="{{col.kids}}" as="k" hint-placeholder-count="3">
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600"><span class="ini" style="width: 26px; height: 26px; background: #F1EDE6; color: #3F4757">{{k.ini}}</span>{{k.name}}</span>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { n: 20, off: {} };
+  }
+  renderVals() {
+    const level = {Maya:15,Oliver:14,Amelia:34,Harry:12,Isla:29,Mohammed:16,Ava:13,Jack:11,Freya:18,Noah:14,Poppy:15,Alfie:9,Zainab:21,George:13,Evie:17,Theo:12,Ruby:16,Kacper:4,Sophie:19,Leo:14,Aisha:23,Charlie:10,Grace:15,Finley:11,Lily:20,Arjun:32,Millie:14,Reuben:6,Esme:31,Tyler:5};
+    const tests = [
+      { id: 'wc', title: 'Whole class', kids: ['Ava','George','Oliver','Noah','Leo','Millie','Maya','Poppy','Grace','Mohammed','Ruby','Evie','Freya','Sophie'], sets: 'Next 200 · sets 15–16', why: 'Most of the class is working on sets 13–19.', bar: '#3D8BD9', pill: 'p-sky' },
+      { id: 'g1', title: 'Group: First 100', kids: ['Kacper','Tyler','Reuben','Alfie','Charlie'], sets: 'Each child’s own set · 4 to 10', why: 'Still on the first 100 words.', bar: '#F5B83D', pill: 'p-sun' },
+      { id: 'g2', title: 'Group: sets 11–12', kids: ['Jack','Finley','Harry','Theo'], sets: 'Next 200 · sets 11–12', why: 'Behind the whole-class sets.', bar: '#3D8BD9', pill: 'p-sky' },
+      { id: 'g3', title: 'Group: sets 20–29', kids: ['Lily','Zainab','Aisha','Isla'], sets: 'Each child’s own set · 20 to 29', why: 'Ahead of the whole-class sets.', bar: '#3D8BD9', pill: 'p-sky' },
+      { id: 'g4', title: 'Group: Year 3/4', kids: ['Esme','Arjun','Amelia'], sets: 'Year 3/4 · sets 31–34', why: 'Finished the high-frequency lists.', bar: '#7B5CC4', pill: 'p-plum' }
+    ];
+    const { n, off } = this.state;
+    const cards = tests.map(t => ({ ...t, count: t.kids.length + ' children', on: !off[t.id], who: t.kids.join(', '),
+      toggle: () => { const o = { ...this.state.off }; o[t.id] = !o[t.id]; this.setState({ off: o }); },
+      bg: off[t.id] ? '#FBF9F5' : '#FFFFFF', bd: off[t.id] ? '2px dashed #DDD5C7' : '2px solid #E8E3DA' }));
+    const chosen = cards.filter(c => c.on);
+    const kids = chosen.reduce((a, c) => a + c.kids.length, 0);
+    const sizes = [10, 20, 30, 40].map(v => ({ v, on: n === v ? 'true' : 'false', bg: n === v ? '#3D8BD9' : '#FFFFFF', fg: n === v ? '#FFFFFF' : '#263043', sh: n === v ? '#2B6BAA' : '#E8E3DA', pick: () => this.setState({ n: v }) }));
+    const occupied = {};
+    Object.keys(level).forEach(k => { (occupied[level[k]] = occupied[level[k]] || []).push(k); });
+    const cols = Object.keys(occupied).map(Number).sort((a, b) => a - b).map(s => ({
+      set: s, band: s <= 10 ? 'First 100' : (s <= 30 ? 'Next 200' : 'Year 3/4'),
+      head: s <= 10 ? '#FFF1CC' : (s <= 30 ? '#DCEEFB' : '#ECE6F8'), hfg: s <= 10 ? '#7A5410' : (s <= 30 ? '#1F4E80' : '#4E3796'),
+      kids: occupied[s].map(k => ({ name: k, ini: k.slice(0, 2) }))
+    }));
+    return { cards, sizes, cols, n, createLabel: 'Create ' + chosen.length + ' tests', summary: chosen.length + ' tests · ' + kids + ' of 30 children · ' + n + ' words each' };
+  }
+}
+</script>
+</body>
+</html>

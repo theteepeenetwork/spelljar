@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spelljar design system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Figtree:wght@400;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2B6BAA}a:hover{color:#263043}
+</style>
+</helmet>
+<div style="width: 1440px; height: 2240px; box-sizing: border-box; padding: 56px 64px; background: #F7F5F0; color: #263043; font-family: 'Figtree', sans-serif; display: flex; flex-direction: column; gap: 40px">
+
+  <div style="display: flex; align-items: flex-end; justify-content: space-between">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p style="margin: 0; font-weight: 700; font-size: 15px; color: #5D6677">Spelljar · Storybook</p>
+      <h1 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 48px; letter-spacing: -0.02em">Design system</h1>
+    </div>
+    <p style="margin: 0; max-width: 520px; font-size: 16px; line-height: 1.5; color: #5D6677">Figtree for the interface, Nunito for headings, Andika only for spelling words, so teachers see each word exactly as children write it.</p>
+  </div>
+
+  <section style="display: flex; gap: 24px">
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Colour · light</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #F7F5F0; border: 2px solid #E8E3DA"></span><b>bg</b><span style="color: #5D6677">#F7F5F0</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #FFFFFF; border: 2px solid #E8E3DA"></span><b>surface</b><span style="color: #5D6677">#FFFFFF</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #E8E3DA"></span><b>line</b><span style="color: #5D6677">#E8E3DA</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #263043"></span><b>ink · muted</b><span style="color: #5D6677">#263043 · #5D6677</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #3D8BD9"></span><b>action</b><span style="color: #5D6677">#3D8BD9 · press #2B6BAA</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #2A7F44"></span><b>right · secure</b><span style="color: #5D6677">#2A7F44 · tint #E2F3E6</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #F5B83D"></span><b>not yet · First 100</b><span style="color: #5D6677">#F5B83D · tint #FFF1CC</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #D9536A"></span><b>slipped</b><span style="color: #5D6677">#D9536A · tint #FBE0E5</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #DCEEFB"></span><b>Next 200</b><span style="color: #5D6677">#DCEEFB · text #1F4E80</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #7B5CC4"></span><b>Year 3/4</b><span style="color: #5D6677">#7B5CC4 · tint #ECE6F8</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #F1EDE6"></span><b>quiet</b><span style="color: #5D6677">#F1EDE6</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #E9DCC3"></span><b>path</b><span style="color: #5D6677">#E9DCC3</span></div>
+      </div>
+    </div>
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #171C26; color: #EEF0F4; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Colour · dark</h2>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; font-size: 13px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #171C26; border: 2px solid #333C4D"></span><b>bg</b><span style="color: #A7B0C0">#171C26</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #212836; border: 2px solid #333C4D"></span><b>surface</b><span style="color: #A7B0C0">#212836</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #333C4D"></span><b>line</b><span style="color: #A7B0C0">#333C4D</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #EEF0F4"></span><b>ink · muted</b><span style="color: #A7B0C0">#EEF0F4 · #A7B0C0</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #6AAEF0"></span><b>action</b><span style="color: #A7B0C0">#6AAEF0 · ink text</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #4CB86A"></span><b>right · secure</b><span style="color: #A7B0C0">#4CB86A · tint #1F3A29</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #F5C55D"></span><b>not yet · First 100</b><span style="color: #A7B0C0">#F5C55D · tint #3D3320</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #EF7A8E"></span><b>slipped</b><span style="color: #A7B0C0">#EF7A8E · tint #432532</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #24384F"></span><b>Next 200</b><span style="color: #A7B0C0">#24384F · text #B9DAF7</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #A58BE6"></span><b>Year 3/4</b><span style="color: #A7B0C0">#A58BE6 · tint #2F2747</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #2A3242"></span><b>quiet</b><span style="color: #A7B0C0">#2A3242</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px"><span style="height: 52px; border-radius: 12px; background: #4A4234"></span><b>path</b><span style="color: #A7B0C0">#4A4234</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; gap: 24px">
+    <div style="flex: 1.2 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 14px">
+      <h2 style="margin: 0 0 4px; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Type</h2>
+      <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid #F1EDE6; padding-bottom: 12px"><span style="width: 150px; font-size: 13px; color: #5D6677">Display · Nunito 900 · 40</span><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 40px; letter-spacing: -0.02em">Thursday 10 Dec</span></div>
+      <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid #F1EDE6; padding-bottom: 12px"><span style="width: 150px; font-size: 13px; color: #5D6677">Title · Nunito 900 · 26</span><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 26px">The class journey</span></div>
+      <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid #F1EDE6; padding-bottom: 12px"><span style="width: 150px; font-size: 13px; color: #5D6677">Heading · Nunito 800 · 20</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 20px">Thursday's tests</span></div>
+      <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid #F1EDE6; padding-bottom: 12px"><span style="width: 150px; font-size: 13px; color: #5D6677">Body · Figtree 400 · 17</span><span style="font-size: 17px; line-height: 1.5">Whole class on sets 14–15, plus two group tests.</span></div>
+      <div style="display: flex; align-items: baseline; gap: 20px; border-bottom: 2px solid #F1EDE6; padding-bottom: 12px"><span style="width: 150px; font-size: 13px; color: #5D6677">Label · Figtree 700 · 15</span><span style="font-weight: 700; font-size: 15px">Ready to re-check · 3 children</span></div>
+      <div style="display: flex; align-items: baseline; gap: 20px"><span style="width: 150px; font-size: 13px; color: #5D6677">Word · Andika 700 · 20+</span><span style="font-family: 'Andika', sans-serif; font-weight: 700; font-size: 30px">because thought through ally I l 1</span></div>
+    </div>
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Buttons</h2>
+      <p style="margin: 0; font-size: 15px; color: #5D6677">48px minimum height. Buttons that change marks press down; view-only screens use quiet links.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <button style="height: 52px; padding: 0 22px; border-radius: 16px; border: none; background: #3D8BD9; color: #FFFFFF; box-shadow: 0 5px 0 #2B6BAA; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 18px">Print answer sheets</button>
+        <button style="height: 52px; padding: 0 22px; border-radius: 16px; border: none; background: #2A7F44; color: #FFFFFF; box-shadow: 0 5px 0 #1D5C31; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 18px">Mark</button>
+        <button style="height: 52px; padding: 0 20px; border-radius: 16px; border: 2px solid #E8E3DA; background: #FFFFFF; color: #263043; box-shadow: 0 4px 0 #E8E3DA; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px">Dictate</button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+        <button aria-label="Close" style="width: 48px; height: 48px; border-radius: 14px; border: 2px solid #E8E3DA; background: #FFFFFF; color: #263043; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button disabled style="height: 52px; padding: 0 20px; border-radius: 16px; border: 2px dashed #DDD5C7; background: #FBF9F5; color: #5D6677; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px">Mark (after Thursday)</button>
+        <a href="#" style="font-weight: 700; font-size: 16px">Open in Progress</a>
+      </div>
+      <h2 style="margin: 8px 0 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Live or view only</h2>
+      <div style="display: flex; gap: 10px; align-items: center">
+        <span style="display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #2A7F44; color: #FFFFFF; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 900"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FFFFFF"></span>Marking</span>
+        <span style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 12px; background: #F1EDE6; font-size: 14px; font-weight: 700; color: #5D6677"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View only</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; gap: 24px">
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Word states</h2>
+      <p style="margin: 0; font-size: 15px; color: #5D6677">Each state has its own fill style and icon, so it reads without colour and in greyscale.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #2A7F44; color: #FFFFFF; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>people</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #E2F3E6; color: #1E6634; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>because</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #F5B83D; color: #263043; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg>through</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; box-sizing: border-box; border: 2px solid #D9536A; background-color: #FFFFFF; background-image: repeating-linear-gradient(135deg, #FBE0E5 0 5px, #FFFFFF 5px 10px); color: #8A2236; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>thought</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; box-sizing: border-box; border: 2px dashed #C8BFB0; background: #FFFFFF; color: #5D6677; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>clothes</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; font-size: 14px">
+        <span><b>Secure</b><br>right in 3 checks</span>
+        <span><b>Correct</b><br>right last time</span>
+        <span><b>Not yet</b><br>wrong last time</span>
+        <span><b>Slipped</b><br>right before, wrong since</span>
+        <span><b>Not checked</b><br>not tested yet</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; padding: 16px; border-radius: 18px; background: #171C26">
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #4CB86A; color: #12301C; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>people</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #1F3A29; color: #A8E2B8; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>because</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; background: #F5C55D; color: #171C26; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/></svg>through</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; box-sizing: border-box; border: 2px solid #EF7A8E; background-color: #212836; background-image: repeating-linear-gradient(135deg, #432532 0 5px, #212836 5px 10px); color: #F7B6C2; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6"/></svg>thought</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 10px; border-radius: 14px; box-sizing: border-box; border: 2px dashed #5A6478; color: #A7B0C0; font-family: 'Andika', sans-serif; font-weight: 700; font-size: 20px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M7 12h10"/></svg>clothes</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; gap: 24px">
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">The set-of-ten stone</h2>
+      <p style="margin: 0; font-size: 15px; color: #5D6677">One stone is one set of ten words. The fill shows how many are right; a pink ring means a secure set has a slipped word.</p>
+      <div style="display: flex; gap: 28px; align-items: flex-end">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2A7F44"></span>Secure</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px"><span style="position: relative; width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: 3px solid #2A7F44; overflow: hidden; background: #FFFFFF"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 60%; background: #2A7F44"></span></span>6 of 10</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px"><span style="width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; background: #2A7F44; border: 5px solid #E4566F"></span>Slipped word</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px"><span style="width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: 3px solid #DDD5C7"></span>Not started</div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 14px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #2A7F44; outline: 3px solid #3D8BD9; outline-offset: 3px"></span>Selected</div>
+      </div>
+      <div style="display: flex; gap: 10px; font-size: 14px; font-weight: 700">
+        <span style="padding: 6px 12px; border-radius: 999px; background: #FFF1CC; color: #7A5410">First 100 · sets 1–10</span>
+        <span style="padding: 6px 12px; border-radius: 999px; background: #DCEEFB; color: #1F4E80">Next 200 · sets 11–30</span>
+        <span style="padding: 6px 12px; border-radius: 999px; background: #ECE6F8; color: #4E3796">Year 3/4 · sets 31–40</span>
+      </div>
+    </div>
+    <div style="flex: 1 1 0; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 16px">
+      <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Tiles</h2>
+      <div style="display: flex; gap: 12px">
+        <div style="flex: 1 1 0; padding: 18px 20px; border-radius: 20px; background: #E2F3E6; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 38px; line-height: 1; color: #1E6634">6</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px">moved up a set</span></span><span style="font-size: 14px; color: #2D4A36">Summary tile: number, plain words, who</span></div>
+        <div style="flex: 1 1 0; padding: 18px 20px; border-radius: 20px; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 38px; line-height: 1; color: #2B6BAA">3</span><span style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 17px">ready to re-check</span></span><span style="font-size: 14px; color: #5D6677">Neutral tile</span></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 18px; border: 2px solid #E8E3DA">
+        <span style="width: 8px; height: 44px; border-radius: 4px; background: #F5B83D"></span>
+        <span style="flex: 1 1 auto; display: flex; flex-direction: column"><b style="font-family: 'Nunito', sans-serif; font-size: 19px">Group test</b><span style="font-size: 14px; color: #5D6677">Kacper, Tyler, Reuben · 10 words</span></span>
+        <span style="padding: 4px 10px; border-radius: 999px; background: #FFF1CC; color: #7A5410; font-size: 13px; font-weight: 700">First 100 · sets 4–5</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; font-size: 14px">
+        <b style="width: 70px; font-size: 16px">Harry</b>
+        <span style="flex: 1 1 auto; height: 1px"></span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #FBE0E5; color: #8A2236; font-weight: 700">Review set 8: a word slipped</span>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding: 28px; border-radius: 24px; background: #FFFFFF; border: 2px solid #E8E3DA; display: flex; flex-direction: column; gap: 18px">
+    <h2 style="margin: 0; font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 22px">Navigation</h2>
+    <div style="display: flex; align-items: center; gap: 24px; padding: 10px 20px; border-radius: 18px; border: 2px solid #E8E3DA">
+      <span style="display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="width: 34px; height: 38px; position: relative; display: block"><span style="position: absolute; left: 6px; top: 0; width: 22px; height: 7px; border-radius: 4px; background: #263043"></span><span style="position: absolute; left: 2px; top: 5px; width: 30px; height: 33px; border-radius: 11px; background: #DCEEFB; overflow: hidden"><span style="position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: #3FA35B"></span><span style="position: absolute; left: 0; right: 0; bottom: 16px; height: 5px; background: #F5B83D"></span></span></span><b style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 24px">spelljar</b></span>
+      <span style="padding: 10px 14px; border-radius: 12px; background: #DCEEFB; color: #1F4E80; font-weight: 700">Check</span><span style="padding: 10px 14px; color: #5D6677; font-weight: 700">Plan</span><span style="padding: 10px 14px; color: #5D6677; font-weight: 700">Progress</span><span style="padding: 10px 14px; color: #5D6677; font-weight: 700">Print</span>
+      <span style="margin-left: auto; font-size: 14px; color: #5D6677">Laptop and tablet: top bar</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 24px">
+      <div style="width: 390px; display: flex; justify-content: space-around; padding: 8px 8px 14px; border-radius: 18px; border: 2px solid #E8E3DA; font-size: 12px; font-weight: 700">
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #1F4E80"><span style="width: 52px; height: 30px; border-radius: 999px; background: #DCEEFB; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Check</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5D6677"><span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>Plan</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5D6677"><span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="17" r="2.5"/><circle cx="12" cy="12" r="2.5"/><circle cx="19" cy="7" r="2.5"/></svg></span>Progress</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5D6677"><span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></svg></span>Print</span>
+        <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: #5D6677"><span style="height: 30px; display: flex; align-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></span>More</span>
+      </div>
+      <span style="font-size: 14px; color: #5D6677">Phone: bottom tab bar, reachable one-handed. Settings sits under More.</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

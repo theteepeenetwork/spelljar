@@ -1,0 +1,326 @@
+{
+ "_note": "Illustrative class used in every design. Real marks history should drive these fields; they are here so screens can be built and checked against the designs.",
+ "class": {
+  "name": "Year 3 Rowan",
+  "yearGroup": "Year 3",
+  "testDay": "Thursday",
+  "wordsPerTest": 20,
+  "secureAfter": 3
+ },
+ "children": [
+  {
+   "id": "c01",
+   "firstName": "Maya",
+   "currentSet": 15,
+   "rightOnCurrentSet": 6,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c02",
+   "firstName": "Oliver",
+   "currentSet": 14,
+   "rightOnCurrentSet": 9,
+   "slippedInSet": null,
+   "flags": [
+    "readyToRecheck"
+   ]
+  },
+  {
+   "id": "c03",
+   "firstName": "Amelia",
+   "currentSet": 34,
+   "rightOnCurrentSet": 8,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c04",
+   "firstName": "Harry",
+   "currentSet": 12,
+   "rightOnCurrentSet": 6,
+   "slippedInSet": 8,
+   "flags": [
+    "reviewDue"
+   ]
+  },
+  {
+   "id": "c05",
+   "firstName": "Isla",
+   "currentSet": 29,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c06",
+   "firstName": "Mohammed",
+   "currentSet": 16,
+   "rightOnCurrentSet": 3,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c07",
+   "firstName": "Ava",
+   "currentSet": 13,
+   "rightOnCurrentSet": 3,
+   "slippedInSet": null,
+   "flags": [
+    "noGain"
+   ]
+  },
+  {
+   "id": "c08",
+   "firstName": "Jack",
+   "currentSet": 11,
+   "rightOnCurrentSet": 7,
+   "slippedInSet": 7,
+   "flags": [
+    "reviewDue"
+   ]
+  },
+  {
+   "id": "c09",
+   "firstName": "Freya",
+   "currentSet": 18,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c10",
+   "firstName": "Noah",
+   "currentSet": 14,
+   "rightOnCurrentSet": 10,
+   "slippedInSet": null,
+   "flags": [
+    "readyToRecheck"
+   ]
+  },
+  {
+   "id": "c11",
+   "firstName": "Poppy",
+   "currentSet": 15,
+   "rightOnCurrentSet": 6,
+   "slippedInSet": 12,
+   "flags": []
+  },
+  {
+   "id": "c12",
+   "firstName": "Alfie",
+   "currentSet": 9,
+   "rightOnCurrentSet": 7,
+   "slippedInSet": 6,
+   "flags": [
+    "reviewDue"
+   ]
+  },
+  {
+   "id": "c13",
+   "firstName": "Zainab",
+   "currentSet": 21,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c14",
+   "firstName": "George",
+   "currentSet": 13,
+   "rightOnCurrentSet": 5,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c15",
+   "firstName": "Evie",
+   "currentSet": 17,
+   "rightOnCurrentSet": 7,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c16",
+   "firstName": "Theo",
+   "currentSet": 12,
+   "rightOnCurrentSet": 8,
+   "slippedInSet": 11,
+   "flags": [
+    "reviewDue"
+   ]
+  },
+  {
+   "id": "c17",
+   "firstName": "Ruby",
+   "currentSet": 16,
+   "rightOnCurrentSet": 2,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c18",
+   "firstName": "Kacper",
+   "currentSet": 4,
+   "rightOnCurrentSet": 2,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c19",
+   "firstName": "Sophie",
+   "currentSet": 19,
+   "rightOnCurrentSet": 3,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c20",
+   "firstName": "Leo",
+   "currentSet": 14,
+   "rightOnCurrentSet": 9,
+   "slippedInSet": null,
+   "flags": [
+    "readyToRecheck"
+   ]
+  },
+  {
+   "id": "c21",
+   "firstName": "Aisha",
+   "currentSet": 23,
+   "rightOnCurrentSet": 2,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c22",
+   "firstName": "Charlie",
+   "currentSet": 10,
+   "rightOnCurrentSet": 2,
+   "slippedInSet": 9,
+   "flags": [
+    "reviewDue"
+   ]
+  },
+  {
+   "id": "c23",
+   "firstName": "Grace",
+   "currentSet": 15,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c24",
+   "firstName": "Finley",
+   "currentSet": 11,
+   "rightOnCurrentSet": 8,
+   "slippedInSet": null,
+   "flags": [
+    "noGain"
+   ]
+  },
+  {
+   "id": "c25",
+   "firstName": "Lily",
+   "currentSet": 20,
+   "rightOnCurrentSet": 3,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c26",
+   "firstName": "Arjun",
+   "currentSet": 32,
+   "rightOnCurrentSet": 7,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c27",
+   "firstName": "Millie",
+   "currentSet": 14,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": 13,
+   "flags": []
+  },
+  {
+   "id": "c28",
+   "firstName": "Reuben",
+   "currentSet": 6,
+   "rightOnCurrentSet": 5,
+   "slippedInSet": null,
+   "flags": [
+    "noGain"
+   ]
+  },
+  {
+   "id": "c29",
+   "firstName": "Esme",
+   "currentSet": 31,
+   "rightOnCurrentSet": 7,
+   "slippedInSet": null,
+   "flags": []
+  },
+  {
+   "id": "c30",
+   "firstName": "Tyler",
+   "currentSet": 5,
+   "rightOnCurrentSet": 4,
+   "slippedInSet": null,
+   "flags": [
+    "noGain"
+   ]
+  }
+ ],
+ "mostMissedLastTest": [
+  {
+   "word": "through",
+   "wrong": 14,
+   "of": 24
+  },
+  {
+   "word": "thought",
+   "wrong": 12,
+   "of": 24
+  },
+  {
+   "word": "because",
+   "wrong": 11,
+   "of": 24
+  },
+  {
+   "word": "different",
+   "wrong": 9,
+   "of": 24
+  },
+  {
+   "word": "clothes",
+   "wrong": 8,
+   "of": 24
+  }
+ ],
+ "earlierTests": [
+  {
+   "date": "2026-12-03",
+   "marked": 30,
+   "of": 30,
+   "movedUp": 6
+  },
+  {
+   "date": "2026-11-26",
+   "marked": 30,
+   "of": 30,
+   "movedUp": 3
+  },
+  {
+   "date": "2026-11-19",
+   "marked": 29,
+   "of": 30,
+   "movedUp": 2,
+   "absent": [
+    "Freya"
+   ]
+  }
+ ]
+}
