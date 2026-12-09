@@ -1,0 +1,13 @@
+.sji { display: flex; flex-direction: column; gap: 12px; }
+.sji-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.sji-title { margin: 0; font-family: var(--font-heading); font-weight: 800; font-size: 17px; }
+.sji-text { margin: 0; font-size: 15px; line-height: 1.45; }
+.sji-note { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--quiet); color: var(--ink-soft); font-size: 15px; }
+.sji-done { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--correct-tint); color: var(--correct-ink); font-size: 15px; font-weight: 700; }
+.sji-pick { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-tile); border: 2px solid var(--line); background: var(--surface-sunk); }
+.sji-classes { display: flex; flex-wrap: wrap; gap: 8px; }
+.sji-class { min-height: var(--tap-min); padding: 6px 16px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); display: flex; flex-direction: column; align-items: flex-start; font-size: 14px; text-align: left; }
+.sji-class-name { font-family: var(--font-heading); font-weight: 800; font-size: 16px; }
+.sji-class[aria-checked="true"] { border-color: var(--action); background: var(--action-tint); color: var(--action-ink); }
+.sji-class[aria-checked="true"] .muted { color: var(--action-ink); }
+.sji-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }

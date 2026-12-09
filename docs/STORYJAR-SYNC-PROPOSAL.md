@@ -56,7 +56,7 @@ Spelljar already stores everything as small records with stable keys and keeps a
 | `sheet:<testId>:<childId>` | one child's marks for one test or 1:1 check: `{ word: "right" \| "wrong" }` |
 | `wotd:<date>` | the word of the day chosen for a date |
 
-So the API can be four routes under `src/app/api/spelljar/v1/`, cookie-authenticated with `getCurrentUser()`, errors shaped like `/api/v1` (`{ error: { type, message } }`):
+So the API can be a handful of routes under `src/app/api/spelljar/v1/`, cookie-authenticated with `getCurrentUser()`, errors shaped like `/api/v1` (`{ error: { type, message } }`):
 
 | Route | Does |
 |---|---|
@@ -65,6 +65,7 @@ So the API can be four routes under `src/app/api/spelljar/v1/`, cookie-authentic
 | `GET /classes/:id/records?since=<cursor>` | `{ records: [{ key, value, updatedAt }], cursor }`; deleted records come back with `value: null` |
 | `PUT /classes/:id/records` | `{ records: [{ key, value, updatedAt }] }` (≤ 500 per call) → `{ accepted: [key], newer: [{ key, value, updatedAt }] }` |
 | `DELETE /classes/:id` | removes the class and its records |
+| `GET /storyjar-classes` | The teacher's existing StoryJar classes, for "Bring a class across from StoryJar": `{ classes: [{ id, name, yearGroup, students: [{ id, name }] }] }`. Read only; `where: { teacherId, archivedAt: null }` |
 
 Rules:
 - Ownership on every call: `where: { id, teacherId: user.teacher.id }`, as `src/app/actions/classes.ts` does.
@@ -72,6 +73,14 @@ Rules:
 - **Last write wins per record**, compared on `updatedAt`; if the server's copy is newer it is returned under `newer` and the device takes it. Marks are one record per child per test, so two adults marking different children never collide. Two devices marking the *same* child's *same* test at once is the only overlap; I would merge those sheets word by word rather than pick one (the Hub's "writes never overwrite blind" lesson).
 - **Never push blind.** On sign-in the device pulls before it pushes, and an empty or freshly created class is never pushed over an account that already holds one: the teacher is asked which to keep. This is the iPad-wiped-the-laptop case from the Hub's contract.
 - Rate limit per teacher with the existing `allowWithinBudget`.
+
+### Bringing a class across from StoryJar (asked for 9 December)
+
+Since teachers sign in with StoryJar, Spelljar should offer their StoryJar classes instead of making them retype a class list. The Spelljar side is **built** (`src/data/storyjar.ts`, `src/components/StoryJarImport.tsx`; on first run it makes the class, in Settings it adds pupils not already there). It calls `GET /api/spelljar/v1/storyjar-classes` same-origin and, until that route exists, tells the teacher that StoryJar classes can't be reached yet and to paste names instead.
+
+- The route is read only and needs no migration: it can ship before sync does.
+- `Student.name` is one string and may hold a surname. Spelljar cuts it to the first name in the browser (keeping one initial where two pupils share a first name) before anything is stored. Safer still is for the route to send first names only: your call.
+- It is a copy, not a link: renaming or adding a pupil in StoryJar later does not change Spelljar. "Add pupils from a StoryJar class" in Settings picks up newcomers. A live link is decision 4 below.
 
 ### Storage (one migration)
 
