@@ -115,10 +115,18 @@ Seven outputs in three groups:
 - Thursday's tests as cards (colour bar = list band, who, sets, Print / Dictation script / Mark).
 - Earlier tests list with marked count and "n moved up a set".
 
-### 4.9 Settings, first run, empty states
-- Settings: class name and year group; pupils (add, import a list, remove); test day; words per child; "secure after" (2/3/4 rights in a row); theme (Light / Dark / Match my device); reduce motion; download marks; remove class (confirmation required).
-- First run: "Add your class to begin": class name + paste first names one per line, or import a spreadsheet. Everyone starts on set 1.
+### 4.9 Sign-in, first run, Settings, empty states
+- **Step 1, register or sign in** (S-SignIn): Register / Sign in toggle. **Continue with StoryJar** is the main action; email registration (name, school email, password) sits below "or register with your email".
+- **Step 2, add your class** (S-FirstRun): after StoryJar sign-in, list the teacher's StoryJar classes (name + number of children) and add the chosen one. Spelljar takes the class name and first names, nothing else. Below "not on StoryJar?": Type or paste names, Import a spreadsheet. Everyone starts on set 1. **No sample class.** If the teacher registered by email, show paste/import first and offer Connect StoryJar.
+- **StoryJar permission screen** (StoryJar's, not Spelljar's): asks to share name, school email, class names and children's first names; states Spelljar never sees portfolios, photos or comments. Cancel returns to step 1.
+- **Returning teachers:** Sign in tab (StoryJar or email + password, "Forgotten your password?") → straight to Check. Done screen after adding a class: "{Class} is in" → Plan your first test / Start with 1:1 checks.
+- **As built (decided 9 December 2026):** Spelljar has no accounts of its own (§10). The "or register / sign in with your email" section hands off to StoryJar's own register, sign-in and forgotten-password pages, so no name, email or password is typed into Spelljar. Sign-in is required to add a class; a class already on a device still opens without it. A class added on first run is kept in the teacher's StoryJar account straight away. The StoryJar permission screen is not built: Spelljar is served from StoryJar's own address and uses the teacher's StoryJar session, so there is no hand-over to grant.
+- The whole flow is clickable in `reference/P-Signup.dc.html` (three routes: StoryJar register, email register, sign in).
+- **Settings:** class name and year group; pupils (add, import a list, remove); test day; words per child; "secure after" (2/3/4 rights in a row); theme (Light / Dark / Match my device); reduce motion; download marks; **Bring a class across from Classroom Hub** (lives only here, under Your data); remove class (confirmation required).
 - Empty states: Home "No tests planned yet" → Plan your first test / Start with 1:1 checks; Progress "Nothing to show yet" until the first marked test.
+
+### 4.10 Public landing page (L-Landing)
+Marketing page at the public address. Sections: nav (How it works, What prints, Privacy, Sign in, Register) · hero with the class journey and a phone marking Maya · how a week works (Monday plan → Friday progress) · marking · progress · the five word states · what prints · the three lists · first names only + works with StoryJar · final call to action · footer. Actions everywhere are **Register** and **Continue with StoryJar**. No invented statistics, testimonials or pricing; the contact email is a placeholder.
 
 ---
 
@@ -137,7 +145,9 @@ Each artboard on the canvas is a standalone HTML file; copies are in `reference/
 | Print picker | S-Print-P | (laptop layout) | S-Print-L |
 | Printed pages | — | — | S-PrintPractice, S-PrintFlash, S-PrintWotd (A4) |
 | Settings | (stack sections) | — | S-Settings-L |
-| First run | S-FirstRun-P | — | S-FirstRun-L |
+| Register / sign in | S-SignIn-P | — | S-SignIn-L |
+| Add your class | S-FirstRun-P | — | S-FirstRun-L |
+| Landing page | (fluid) | (fluid) | L-Landing |
 | Empty states | S-Empty-P | — | S-Empty-L |
 | Core loop prototype | — | — | P-Prototype |
 | Design system | — | — | SJ-System, SJ-Brand |
