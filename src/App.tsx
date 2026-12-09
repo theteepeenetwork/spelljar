@@ -22,6 +22,10 @@ export function App() {
   const panel = useChildPanel();
   useTheme(state.klass?.theme ?? "light", state.klass?.reduceMotion ?? false);
 
+  const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
+  const unknownChild = !!state.klass && !!panel.childId && !child;
+  useEffect(() => { if (unknownChild) panel.close(); }, [unknownChild, panel]);
+
   // First run: "Add your class to begin".
   if (!state.klass) {
     return (
@@ -31,9 +35,6 @@ export function App() {
       </Routes>
     );
   }
-  const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
-  const unknownChild = !!panel.childId && !child;
-  useEffect(() => { if (unknownChild) panel.close(); }, [unknownChild, panel]);
   return (
     <>
       <Routes>
