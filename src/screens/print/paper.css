@@ -127,5 +127,8 @@
     .pr-leaf { width: 210mm; height: 279.18mm; }
     .pr-leaf[data-land="true"] { width: 297mm; height: 197.4mm; }
     .pr-leaf > .pr-sheet { transform: scale(0.94); transform-origin: top center; }
+    /* Trial (?pm=, see OutputFrame): real page margins, with the sheet left for Safari to fit to the width. */
+    .pr-out[data-pm] .pr-leaf, .pr-out[data-pm] .pr-leaf[data-land="true"] { width: auto; height: auto; }
+    .pr-out[data-pm] .pr-leaf > .pr-sheet { transform: none; }
   }
 }

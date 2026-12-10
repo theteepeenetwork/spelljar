@@ -39,6 +39,9 @@ export function OutputFrame({ title, description, choices, note, problem, land =
   const ref = useFitZoom(land);
   const state = useAppState(); const [params] = useSearchParams();
   const hand = handFor({ state, params });
+  // A trial switch, not in the interface: ?pm=10 prints with 10mm page margins instead of none, to compare how
+  // Safari's print dialog draws its thumbnails. Remove once the dialog is settled.
+  const pmRaw = Number(params.get("pm")); const pm = Number.isFinite(pmRaw) && pmRaw >= 1 && pmRaw <= 25 ? pmRaw : 0;
   const back = printReturn();
   const before = useRef(onBeforePrint);
   before.current = onBeforePrint;
@@ -52,9 +55,9 @@ export function OutputFrame({ title, description, choices, note, problem, land =
   useEffect(() => { const was = document.title; document.title = `${title} · Spelljar`; return () => { document.title = was; }; }, [title]);
 
   return (
-    <div className="pr-out" data-hand={hand}>
+    <div className="pr-out" data-hand={hand} data-pm={pm || undefined}>
       {/* The page box for this output. Word of the day also asks for landscape through its named page (paper.css). */}
-      <style>{`@page { size: A4 ${land ? "landscape" : "portrait"}; margin: 0; }`}</style>
+      <style>{`@page { size: A4 ${land ? "landscape" : "portrait"}; margin: ${pm ? `${pm}mm` : "0"}; }`}</style>
       <header className="pr-bar no-print">
         <div className="pr-bar-in">
           <Link className="pr-back" to={back.to}><BackIcon size={20} /><span>Back<span className="sr-only"> to {back.name}</span></span></Link>
