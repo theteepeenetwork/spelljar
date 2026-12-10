@@ -141,6 +141,16 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
               else if (v === "") onChange(withParam(withParam(p, "pupil", null), "set", null));
               else onChange(withParam(p, "pupil", v));
             }} />
+          {!plain && !pupil && ctx.progress.rows.length > 1 ? (
+            <Field label="Layout">
+              {(id) => (
+                <select id={id} className="field" value={p.get("layout") === "pages" ? "pages" : ""} onChange={(e) => onChange(withParam(p, "layout", e.target.value))}>
+                  <option value="">Stack and cut: a name card on top of each pile</option>
+                  <option value="pages">A page per child</option>
+                </select>
+              )}
+            </Field>
+          ) : null}
           {plain || pupil ? <SetSelect value={set} ownLabel={plain ? null : "Their current set"} onChange={(v) => onChange(withParam(p, "set", v))} /> : null}
         </>
       );

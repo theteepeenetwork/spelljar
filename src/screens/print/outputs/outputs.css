@@ -116,3 +116,10 @@
 .pr-rec-table .pr-num { text-align: right; font-variant-numeric: tabular-nums; }
 .pr-rec-table td:last-child, .pr-rec-table th:last-child { padding-left: 6mm; }
 .pr-rec-foot { margin-top: 4mm; font-size: 9pt; }
+
+/* Stack and cut: the name card that ends up on top of each child's pile */
+.pr-card-cover { padding: 3.2mm; }
+.pr-card-frame { flex: 1 1 auto; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm; border: 0.9mm solid var(--paper-ink); border-radius: 3.5mm; min-width: 0; }
+.pr-card-name { font-size: 34pt; line-height: 1.1; color: var(--paper-ink); white-space: nowrap; }
+.pr-card-name[data-size="s"] { font-size: 25pt; }
+.pr-card-sub { font-size: 10pt; color: var(--pr-ink-muted); }

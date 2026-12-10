@@ -75,3 +75,20 @@ test("1:1 check: a tap turns the tile green, a second turns it red, a third clea
   await expect(again).toHaveAttribute("data-state", "secure");
   await expect(again.locator("svg")).toHaveCount(1); // the star
 });
+
+test("Flash cards for the class stack and cut, with a name card on top of each pile", async ({ page }) => {
+  await withSample(page);
+  await page.goto("./print/cards");
+  // 30 children: three stacks of ten, each a sheet of name cards then ten sheets of words.
+  await expect(page.locator(".pr-flash")).toHaveCount(33);
+  const first = page.locator(".pr-flash").first();
+  await expect(first.locator(".pr-card-cover")).toHaveCount(10);
+  await expect(first.locator(".pr-card-sub").first()).toHaveText(/10 flash cards · stack 1, pile 1/);
+  const name = (await first.locator(".pr-card-name").first().textContent())!;
+  // The same child keeps the same place on the next sheet.
+  await expect(page.locator(".pr-flash").nth(1).locator(".pr-card-label").first()).toContainText(name);
+
+  await page.getByLabel("Layout").selectOption("pages");
+  await expect(page.locator(".pr-flash")).toHaveCount(30);
+  await expect(page.locator(".pr-card-cover")).toHaveCount(0);
+});

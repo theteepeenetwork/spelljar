@@ -105,7 +105,7 @@ Opens from any name. Shows: initials avatar, current set and list, journey strip
 - **Back** on a printed page returns to the screen it was opened from (Check, Print, a child's panel); a page opened directly goes back to Print.
 Seven outputs in three groups:
 - **For a test:** Answer sheets (one per child, name + date + numbered lines, 2 per A4), Dictation script (word + example sentence, in test order), Targeted check sheets (only words a child got wrong).
-- **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink dot marks a slipped word).
+- **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink dot marks a slipped word). **For several children the sheets stack and cut, as on Classroom Hub (decided 10 December 2026):** the first sheet is a name card per child and each child keeps the same place on every sheet, so one cut gives a pile per child with their name on top. "A page per child" stays as a layout choice; one child or a plain set prints as a single page.
 - **For the wall and records:** Word of the day, Class record.
 
 ### 4.7 Word of the day (printed poster)

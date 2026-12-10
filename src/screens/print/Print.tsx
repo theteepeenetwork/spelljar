@@ -1,6 +1,7 @@
 // /print — the Print picker (S-Print-L, S-Print-P): seven outputs in three
 // groups. On a laptop you choose one and its panel shows the choices; on a
 // phone each row opens the output directly. Print never changes marks.
+import { flashSheetCount, isStacked } from "./outputs/FlashCards";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRightIcon, PrintIcon } from "../../components/Icon";
@@ -78,8 +79,8 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
     case "cards": {
       const p = flashPlan(ctx); if (!p.ok) return bad(p.problem);
       return {
-        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "child", "children")}`, pages: p.pages.length,
-        detail: "Ten cards to a page, one set each · a pink dot marks a word to look at again",
+        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "child", "children")}`, pages: flashSheetCount(p.pages, isStacked(p, ctx.params)),
+        detail: isStacked(p, ctx.params) ? "Stack and cut: a name card on top of each child’s pile · a pink dot marks a word to look at again" : "Ten cards to a page, one set each · a pink dot marks a word to look at again",
       };
     }
     case "wotd": {
