@@ -1,0 +1,77 @@
+// Finding your way round: Plan once tests exist, Back from a printed page,
+// and the 1:1 check marking the way Classroom Hub does.
+import { expect, test, type Page } from "@playwright/test";
+import { fakeStoryJar, seedSampleClass } from "./helpers";
+
+async function withSample(page: Page) {
+  await fakeStoryJar(page, { signedIn: false });
+  await page.clock.setFixedTime(new Date("2026-12-09T10:00:00"));
+  await page.goto("./");
+  await seedSampleClass(page);
+}
+
+test("Plan shows what is planned; replacing it is a deliberate second step", async ({ page }) => {
+  await withSample(page);
+  await page.goto("./plan");
+  await expect(page.getByRole("heading", { name: /tests? (is|are) planned/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Replace with/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Go to Check" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Change the plan…" }).click();
+  await expect(page.getByRole("button", { name: /^Replace with/ })).toBeVisible();
+  await page.getByRole("button", { name: "Keep the plan as it is" }).click();
+  await page.getByRole("link", { name: "Go to Check" }).click();
+  await expect(page).toHaveURL(/\/spelljar\/?$/);
+});
+
+test("Back on a printed page returns to the screen it was opened from", async ({ page }) => {
+  await withSample(page);
+  // From Check.
+  await page.getByRole("link", { name: /^Print answer sheets/ }).first().click();
+  await expect(page).toHaveURL(/\/print\/answer/);
+  await page.getByRole("link", { name: "Back to Check" }).click();
+  await expect(page).toHaveURL(/\/spelljar\/?$/);
+  // From the Print tab.
+  await page.goto("./print");
+  await page.getByRole("link", { name: /answer sheets/i }).first().click();
+  await expect(page).toHaveURL(/\/print\/answer/);
+  await page.getByRole("link", { name: "Back to Print" }).click();
+  await expect(page).toHaveURL(/\/spelljar\/print$/);
+  // Opened directly: there is nowhere to go back to, so the Print tab.
+  await page.goto("./print/answer");
+  await expect(page.getByRole("link", { name: "Back to Print" })).toBeVisible();
+});
+
+test("1:1 check: a tap turns the tile green, a second turns it red, a third clears it; secure gets a star", async ({ page }) => {
+  await fakeStoryJar(page, { signedIn: true });
+  await page.clock.setFixedTime(new Date("2026-12-09T10:00:00"));
+  await page.goto("./");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByRole("textbox", { name: "Class name" }).fill("Year 3 Rowan");
+  await page.getByRole("textbox", { name: /first names/i }).fill("Maya");
+  await page.getByRole("button", { name: "Add 1 child" }).click();
+  await page.getByRole("link", { name: "Start with 1:1 checks" }).click();
+  await page.getByRole("link", { name: /Maya/ }).click();
+
+  const the = page.getByRole("button", { name: /^the,/ });
+  await expect(the).toHaveAttribute("data-state", "unchecked");
+  await the.click();
+  await expect(the).toHaveAttribute("data-state", "correct");
+  await expect(the).toHaveAccessibleName(/right today/);
+  await the.click();
+  await expect(the).toHaveAttribute("data-state", "notyet");
+  await expect(the).toHaveAccessibleName(/still learning today/);
+  await the.click();
+  await expect(the).toHaveAttribute("data-state", "unchecked");
+
+  // Right today, and right again on another day: secure (twice is the default).
+  await the.click();
+  await page.clock.setFixedTime(new Date("2026-12-10T10:00:00"));
+  await page.reload();
+  const again = page.getByRole("button", { name: /^the,/ });
+  await expect(again).toHaveAttribute("data-state", "correct");
+  await again.click();
+  await expect(again).toHaveAttribute("data-state", "secure");
+  await expect(again.locator("svg")).toHaveCount(1); // the star
+});

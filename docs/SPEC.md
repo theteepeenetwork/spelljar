@@ -68,6 +68,7 @@ Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler
 ## 4. Key behaviours
 
 ### 4.1 Plan a test: suggested groups
+- **Once tests are planned for the day (decided 10 December 2026):** Plan shows them ("These N tests are planned", with Go to Check) instead of the suggestions. "Change the plan…" brings the suggestions back with Replace, and "Keep the plan as it is" returns.
 1. Bucket children by current set.
 2. **Whole class test:** the window of up to 7 consecutive sets holding the most children. Words = that window's middle two sets (20 words) or one set (10).
 3. Remaining children form **group tests** by list band and proximity: First 100 together, Year 3/4 together, and the children just below/above the whole-class window. A group test may use **each child's own set** (answer sheets differ per child).
@@ -84,6 +85,7 @@ Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler
 - Live indicator: green "Marking" pill. Marking screens are the only screens with this pill.
 
 ### 4.3 1:1 check
+- **Marking as on Classroom Hub (decided 10 December 2026):** the tile itself shows the mark as it is tapped: green with a tick for right, red with a cross for not yet, solid green with a star once secure, and a firm outline on anything marked today. This replaces the small "today" badge in the artboards. Icons and fill styles stay, so nothing depends on colour alone.
 - One child, one whole list (e.g. First 100 = 100 words), grouped by set, every word coloured by its current state.
 - Tap a word to set **today's** mark: right → still learning → clear. Today's mark shows as a small badge on the tile; the underlying state updates when the check is finished.
 - Tone is encouraging: lead with "{n} words secure already".
@@ -100,6 +102,7 @@ Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler
 Opens from any name. Shows: initials avatar, current set and list, journey strip, counts (secure, right last time, slipped), focus words (Not yet on current set), slipped words with dates, next steps, and shortcuts: Start a 1:1 check, Practice sheet, Flash cards. Laptop: right-hand panel over dimmed Progress. Phone: bottom sheet.
 
 ### 4.6 Print (never changes marks)
+- **Back** on a printed page returns to the screen it was opened from (Check, Print, a child's panel); a page opened directly goes back to Print.
 Seven outputs in three groups:
 - **For a test:** Answer sheets (one per child, name + date + numbered lines, 2 per A4), Dictation script (word + example sentence, in test order), Targeted check sheets (only words a child got wrong).
 - **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink dot marks a slipped word).
@@ -122,7 +125,7 @@ Seven outputs in three groups:
 - **Returning teachers:** Sign in tab (StoryJar or email + password, "Forgotten your password?") → straight to Check. Done screen after adding a class: "{Class} is in" → Plan your first test / Start with 1:1 checks.
 - **As built (decided 9 December 2026):** Spelljar has no accounts of its own (§10). The "or register / sign in with your email" section hands off to StoryJar's own register, sign-in and forgotten-password pages, so no name, email or password is typed into Spelljar. Sign-in is required to add a class; a class already on a device still opens without it. A class added on first run is kept in the teacher's StoryJar account straight away. The StoryJar permission screen is not built: Spelljar is served from StoryJar's own address and uses the teacher's StoryJar session, so there is no hand-over to grant.
 - The whole flow is clickable in `reference/P-Signup.dc.html` (three routes: StoryJar register, email register, sign in).
-- **Settings:** class name and year group; pupils (add, import a list, remove); test day; words per child; "secure after" (2/3/4 rights in a row); theme (Light / Dark / Match my device); reduce motion; download marks; **Bring a class across from Classroom Hub** (lives only here, under Your data); remove class (confirmation required).
+- **Settings:** class name and year group; pupils (add, import a list, remove); test day; words per child; "secure after" (1/2/3/4 rights in a row; **2 by default**, decided 10 December 2026); theme (Light / Dark / Match my device); reduce motion; download marks; **Bring a class across from Classroom Hub** (lives only here, under Your data); remove class (confirmation required).
 - Empty states: Home "No tests planned yet" → Plan your first test / Start with 1:1 checks; Progress "Nothing to show yet" until the first marked test.
 
 ### 4.10 Public landing page (L-Landing)
