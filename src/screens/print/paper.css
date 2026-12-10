@@ -102,33 +102,25 @@
 .pr-ppill[data-band="sky"] { background: var(--band-next200-tint); color: var(--band-next200-ink); }
 .pr-ppill[data-band="plum"] { background: var(--band-y34-tint); color: var(--band-y34-ink); }
 
-/* Print: each sheet is exactly one page; nothing else is on it. */
-@page pr-landscape { size: A4 landscape; margin: 0; }
+/* Print: each sheet is exactly one page; nothing else is on it.
+
+   The page has real 10mm margins (set in OutputFrame, and below for landscape), because Safari does not accept a
+   page with none: it keeps its own, adds a blank page after each sheet and misdraws the print dialog's previews.
+   The sheet is still a full A4 box. It is laid over the margins: its page box (.pr-leaf) is the area inside them,
+   and the sheet starts 10mm up and left of it, so its own white border falls on the margins and everything prints
+   at full size. The page box clips, so that hidden border does not count as overflow (Safari would shrink the
+   page to fit it), and is 0.5mm short so rounding cannot tip a sheet onto a second page.
+   So nothing on a sheet may sit within 10.5mm of the paper's edge. Checked by printing through WebKit itself
+   (.review/wk/wkprint) as well as Chromium. */
+@page pr-landscape { size: A4 landscape; margin: 10mm; }
 @media screen { .pr-leaf { display: contents; } }
 @media print {
   html, body { background: var(--paper); }
-  /* overflow must stay visible: clipping this box makes Safari add pages. */
-  .pr-leaf { display: block; break-after: page; break-inside: avoid; page-break-after: always; }
-  .pr-leaf:last-of-type { break-after: auto; page-break-after: auto; }
-  .pr-leaf[data-land="true"] { page: pr-landscape; }
-  .pr-sheet { border-radius: 0; box-shadow: none; }
-}
-/* Safari, printing to a real printer, keeps the printer's own margins whatever @page says, so the space for a
-   page is shorter than A4 and a full-height sheet spills onto a second, blank page. What Safari does, found
-   by printing through WebKit itself (.review/wk/wkprint):
-     - it fits the widest thing on the page to the paper's width, so anything that narrows the sheet (zoom, a
-       narrower box) is scaled straight back up and changes nothing;
-     - it breaks pages by the laid-out height of the page box.
-   So in Safari the page box keeps its full width but is 6% shorter (279.18mm), and the sheet is drawn inside
-   it at 94%, centred. That leaves up to 17mm for a printer's top and bottom margins. Other browsers honour
-   "margin: 0" and print at full size. The @supports test matches WebKit only. */
-@media print {
-  @supports (font: -apple-system-body) {
-    .pr-leaf { width: 210mm; height: 279.18mm; }
-    .pr-leaf[data-land="true"] { width: 297mm; height: 197.4mm; }
-    .pr-leaf > .pr-sheet { transform: scale(0.94); transform-origin: top center; }
-    /* Trial (?pm=, see OutputFrame): real page margins, with the sheet left for Safari to fit to the width. */
-    .pr-out[data-pm] .pr-leaf, .pr-out[data-pm] .pr-leaf[data-land="true"] { width: auto; height: auto; }
-    .pr-out[data-pm] .pr-leaf > .pr-sheet { transform: none; }
+  .pr-leaf {
+    display: block; position: relative; width: 190mm; height: 276.5mm; overflow: hidden; overflow: clip;
+    break-after: page; break-inside: avoid; page-break-after: always;
   }
+  .pr-leaf[data-land="true"] { width: 277mm; height: 189.5mm; page: pr-landscape; }
+  .pr-leaf:last-of-type { break-after: auto; page-break-after: auto; }
+  .pr-leaf > .pr-sheet { position: absolute; left: -10mm; top: -10mm; border-radius: 0; box-shadow: none; }
 }

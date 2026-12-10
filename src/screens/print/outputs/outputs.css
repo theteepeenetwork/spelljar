@@ -21,7 +21,7 @@
 
 /* ---- 1. answer sheets --------------------------------------------------------- */
 .pr-ans-page { display: flex; flex-direction: column; }
-.pr-ans { flex: 0 0 148.5mm; height: 148.5mm; box-sizing: border-box; padding: 9mm 12mm 9mm; display: flex; flex-direction: column; }
+.pr-ans { flex: 0 0 148.5mm; height: 148.5mm; box-sizing: border-box; padding: 12mm 12mm 12mm; display: flex; flex-direction: column; }
 .pr-ans:first-child:not([data-full="true"]) { border-bottom: 0.4mm dashed var(--pr-cut); }
 .pr-ans[data-full="true"] { flex-basis: 297mm; height: 297mm; padding: 14mm 15mm; }
 .pr-ans-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; padding-bottom: 1.6mm; border-bottom: 0.8mm solid var(--paper-ink); }
@@ -59,7 +59,7 @@
 /* ---- 3. targeted check sheets --------------------------------------------------- */
 .pr-chk-page { display: flex; flex-direction: column; }
 .pr-chk { flex: 0 0 297mm; height: 297mm; box-sizing: border-box; padding: 14mm 15mm; display: flex; flex-direction: column; gap: 4mm; }
-.pr-chk[data-half="true"] { flex-basis: 148.5mm; height: 148.5mm; padding: 8mm 15mm 8mm; gap: 2.6mm; }
+.pr-chk[data-half="true"] { flex-basis: 148.5mm; height: 148.5mm; padding: 11mm 15mm 11mm; gap: 2.6mm; }
 .pr-chk[data-half="true"]:first-child { border-bottom: 0.4mm dashed var(--pr-cut); }
 .pr-chk-title { padding-bottom: 2.4mm; border-bottom: 0.8mm solid var(--paper-ink); }
 .pr-chk-title h1 { font-size: 24pt; line-height: 1.1; }
