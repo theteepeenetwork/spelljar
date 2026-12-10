@@ -1,5 +1,5 @@
-// /print — the Print picker (S-Print-L, S-Print-P): seven outputs in three
-// groups. On a laptop you choose one and its panel shows the choices; on a
+// /print — the Print picker (S-Print-L, S-Print-P): the outputs in groups, each
+// practice activity with its own card, and a booklet builder. On a laptop you choose one and its panel shows the choices; on a
 // phone each row opens the output directly. Print never changes marks.
 import { flashSheetCount, isStacked } from "./outputs/FlashCards";
 import { useMemo, useState, type ReactNode } from "react";
@@ -13,7 +13,7 @@ import type { Test } from "../../data/types";
 import { dayName, longDate, shortDayDate, todayISO } from "../../lib/dates";
 import { Choices } from "./Choices";
 import {
-  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, answerPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
+  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
   type OutputId, type PrintCtx, type Problem,
 } from "./printData";
 import "./paper.css";
@@ -29,6 +29,11 @@ function ThumbArt({ kind }: { kind: OutputId }) {
     case "script": return <>{WIDTHS.map((w, i) => <span className="pr-t-bar" key={i} style={{ width: w }} />)}</>;
     case "check": return <><span className="pr-t-flag" />{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-bar" key={n} />)}</>;
     case "practice": return <>{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-prac" key={n}><span /><span /></span>)}</>;
+    case "missing": return <>{["55%", "40%", "65%", "45%", "60%"].map((w, i) => <span className="pr-t-gap" key={i} style={{ width: w }}><span /><span /><span /></span>)}</>;
+    case "wordsearch": return <span className="pr-t-grid" data-n="6">{Array.from({ length: 36 }, (_, i) => <span key={i} data-on={i >= 13 && i <= 16 || i % 6 === 4 && i > 10} />)}</span>;
+    case "sentences": return <>{[1, 2, 3].map((n) => <span className="pr-t-sent" key={n}><span /><span /><span /></span>)}</>;
+    case "bingo": return <span className="pr-t-grid" data-n="3">{Array.from({ length: 9 }, (_, i) => <span key={i} />)}</span>;
+    case "booklet": return <span className="pr-t-book"><span /><span /><span /></span>;
     case "cards": return <span className="pr-t-cards">{[1, 2, 3, 4, 5, 6].map((n) => <span key={n} />)}</span>;
     case "wotd": return <span className="pr-t-word w">because</span>;
     case "record": return <span className="pr-t-dots">{Array.from({ length: 25 }, (_, i) => <span key={i} data-on={i % 3 !== 0} />)}</span>;
@@ -69,11 +74,20 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
         detail: p.nobody ? "Nobody has a word marked wrong in this test." : `${plural(p.children, "pupil")} with a word to try again · only their own words, with lines to write on`,
       };
     }
-    case "practice": {
-      const p = practicePlan(ctx); if (!p.ok) return bad(p.problem);
+    case "practice": case "missing": case "wordsearch": case "sentences": case "bingo": {
+      const activity = activityFor(output, ctx.params);
+      const p = practicePlan(ctx, activity); if (!p.ok) return bad(p.problem);
       return {
         lead: p.one ? p.one.name : `Everyone · ${plural(p.children, "pupil")}`, pages: p.pages.length,
-        detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · ${ACTIVITIES.find((a) => a.id === p.activity)!.detail}`,
+        detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · ${ACTIVITIES.find((a) => a.id === activity)!.detail}`,
+      };
+    }
+    case "booklet": {
+      const p = bookletPlan(ctx); if (!p.ok) return bad(p.problem);
+      const each = p.booklets[0] ? 1 + p.booklets[0].parts.length : 0;
+      return {
+        lead: p.one ? p.one.name : `Everyone · ${plural(p.booklets.length, "booklet")}`, pages: p.activities.length ? p.pages : 0,
+        detail: p.activities.length ? `A cover, then ${plural(p.activities.length, "activity").replace("activitys", "activities")} on the same words · ${plural(each, "page")} each, to staple` : "Tick at least one activity to go inside.",
       };
     }
     case "cards": {

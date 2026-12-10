@@ -158,3 +158,16 @@
 [data-hand="joined"] .pr-sent { gap: 2.4mm; }
 [data-hand="joined"] .pr-sent-item .pr-hw { margin-top: 2.4mm; }
 [data-hand="joined"] .pr-sent-word { line-height: 1.35; }
+
+/* ---- 4c. booklet cover ----------------------------------------------------------- */
+.pr-prac--act { gap: 4mm; }
+.pr-cover { padding: 14.8mm 15.9mm; display: flex; flex-direction: column; gap: 7mm; }
+.pr-cover-mid { margin-top: 16mm; display: flex; flex-direction: column; align-items: flex-start; gap: 4mm; padding-bottom: 8mm; border-bottom: 0.8mm solid var(--paper-ink); }
+.pr-cover-mid h1 { font-size: 46pt; line-height: 1.08; }
+.pr-cover-sub { font-size: 14pt; }
+.pr-cover-box { padding: 5mm 6mm; border: 0.53mm solid var(--line); border-radius: 4.2mm; display: flex; flex-direction: column; gap: 3mm; }
+.pr-cover-box h2 { font-size: 15pt; }
+.pr-cover-words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1mm 10mm; font-size: 22pt; line-height: 1.5; }
+.pr-cover-inside { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm 10mm; font-size: 13pt; font-weight: 700; }
+.pr-cover-inside li { display: flex; align-items: center; gap: 3mm; }
+.pr-booklet { display: contents; }

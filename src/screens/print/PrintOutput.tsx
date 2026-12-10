@@ -10,6 +10,7 @@ import { CheckSheets } from "./outputs/CheckSheets";
 import { ClassRecord } from "./outputs/ClassRecord";
 import { DictationScript } from "./outputs/DictationScript";
 import { FlashCards } from "./outputs/FlashCards";
+import { BookletBuilder } from "./outputs/Booklet";
 import { PracticeSheets } from "./outputs/PracticeSheets";
 import { WordOfDay } from "./outputs/WordOfDay";
 import { isOutput, type PrintCtx } from "./printData";
@@ -34,7 +35,8 @@ export function PrintOutput() {
     case "answer": return <AnswerSheets ctx={ctx} onChange={onChange} />;
     case "script": return <DictationScript ctx={ctx} onChange={onChange} />;
     case "check": return <CheckSheets ctx={ctx} onChange={onChange} />;
-    case "practice": return <PracticeSheets ctx={ctx} onChange={onChange} />;
+    case "practice": case "missing": case "wordsearch": case "sentences": case "bingo": return <PracticeSheets ctx={ctx} onChange={onChange} output={output} />;
+    case "booklet": return <BookletBuilder ctx={ctx} onChange={onChange} />;
     case "cards": return <FlashCards ctx={ctx} onChange={onChange} />;
     case "wotd": return <WordOfDay ctx={ctx} onChange={onChange} />;
     case "record": return <ClassRecord ctx={ctx} onChange={onChange} />;

@@ -6,60 +6,66 @@ import { useMemo } from "react";
 import { Choices } from "../Choices";
 import { OutputFrame } from "../OutputFrame";
 import { HandLine, PaperLogo, Sheet } from "../paper";
-import { ACTIVITIES, OUTPUT_INFO, bingoBoards, missingLetters, nameList, plural, practicePlan, seeded, shuffled, weekOf, wordsearch, type Activity, type PracticePage } from "../printData";
+import { ACTIVITIES, OUTPUT_INFO, activityFor, outputOfActivity, bingoBoards, missingLetters, nameList, plural, practicePlan, seeded, shuffled, weekOf, wordsearch, type Activity, type PracticeOutput, type PracticePage } from "../printData";
 import { WordRows, type OutputProps } from "./shared";
 
-export function PracticeSheets({ ctx, onChange }: OutputProps) {
-  const plan = useMemo(() => practicePlan(ctx), [ctx]);
-  const title = OUTPUT_INFO.practice.title;
-  if (!plan.ok) return <OutputFrame title={title} description={OUTPUT_INFO.practice.blurb} problem={plan.problem} />;
+export function PracticeSheets({ ctx, onChange, output = "practice" }: OutputProps & { output?: PracticeOutput }) {
+  const activity = activityFor(output, ctx.params);
+  const plan = useMemo(() => practicePlan(ctx, activity), [ctx, activity]);
+  const info = OUTPUT_INFO[outputOfActivity(activity)];
+  if (!plan.ok) return <OutputFrame title={info.title} description={info.blurb} problem={plan.problem} />;
   const { pages, children, skipped } = plan;
   const top = `${ctx.state.klass?.name ?? ""} · ${weekOf(ctx.today)}`;
   const nobody = pages.length === 0;
   return (
-    <OutputFrame title={title} canPrint={!nobody}
-      description={nobody ? OUTPUT_INFO.practice.blurb : <>{plan.one ? plan.one.name : plural(children, "pupil")} · {plan.set !== null ? `set ${plan.set}` : "their own words"} · {plural(pages.length, "page")}</>}
-      choices={<Choices output="practice" ctx={ctx} onChange={onChange} />}
+    <OutputFrame title={info.title} canPrint={!nobody}
+      description={nobody ? info.blurb : <>{plan.one ? plan.one.name : plural(children, "pupil")} · {plan.set !== null ? `set ${plan.set}` : "their own words"} · {plural(pages.length, "page")}</>}
+      choices={<Choices output={outputOfActivity(activity)} ctx={ctx} onChange={onChange} />}
       note={skipped.length && !nobody ? `Left out, with every list finished and nothing to look at again: ${nameList(skipped)}.` : null}>
       {nobody ? (
         <div className="pr-msg card no-print">
           <h2 className="h">Nothing to practise</h2>
           <p className="muted">{plan.one ? `${plan.one.name} has finished every list and has no word to look at again.` : "Everyone has finished every list."} Choose a set under “Which words” to print it anyway.</p>
         </div>
-      ) : pages.map((p) => (
-        <Sheet key={`${p.childId}-${p.part}`} className="pr-prac" data-activity={plan.activity || undefined} label={`Practice sheet for ${p.name}${p.parts > 1 ? `, page ${p.part} of ${p.parts}` : ""}`}>
-          <div className="pr-doc-top"><PaperLogo className="pr-logo--lg" /><span className="muted">{top}{p.parts > 1 ? ` · page ${p.part} of ${p.parts}` : ""}</span></div>
-          <div className="pr-prac-title">
-            <div>
-              <h1 className="h">{p.possessive} spellings</h1>
-              <p>{plan.activity === "" ? p.subtitle : `${ACTIVITIES.find((a) => a.id === plan.activity)!.label} · ${p.subtitle}`}</p>
-            </div>
-            {p.pill ? <span className="pr-ppill" data-band={p.band}>{p.pill}</span> : null}
-          </div>
-          {plan.activity === "" ? (
-            <>
-          <div className="pr-steps">
-                <span data-step="1">1 Look and say</span><span aria-hidden="true">→</span>
-                <span data-step="2">2 Cover and write</span><span aria-hidden="true">→</span>
-                <span data-step="3">3 Check and tick</span>
-              </div>
-              <WordRows words={p.words.map((w) => w.word)} />
-              <div className="pr-prac-boxes">
-                <div className="pr-box">
-                  <h2 className="h">Missing letters</h2>
-                  {p.missing.map((m, i) => <span className="pr-missing w" key={i}>{m}</span>)}
-                </div>
-                <div className="pr-box pr-box--wide">
-                  <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
-                  <HandLine /><HandLine />
-                </div>
-              </div>
-            </>
-          ) : <ActivityBody activity={plan.activity} page={p} />}
-          <p className="pr-prac-foot muted">{FOOT[plan.activity]}</p>
-        </Sheet>
-      ))}
+      ) : pages.map((p) => <PracticePageSheet key={`${p.childId}-${p.part}`} activity={activity} page={p} top={top} />)}
     </OutputFrame>
+  );
+}
+
+/** One A4 practice page. The booklet builder binds these behind a cover. */
+export function PracticePageSheet({ activity, page: p, top }: { activity: Activity; page: PracticePage; top: string }) {
+  return (
+    <Sheet className={`pr-prac ${activity === "" ? "" : "pr-prac--act"}`} label={`${ACTIVITIES.find((a) => a.id === activity)!.label} for ${p.name}${p.parts > 1 ? `, page ${p.part} of ${p.parts}` : ""}`}>
+      <div className="pr-doc-top"><PaperLogo className="pr-logo--lg" /><span className="muted">{top}{p.parts > 1 ? ` · page ${p.part} of ${p.parts}` : ""}</span></div>
+      <div className="pr-prac-title">
+        <div>
+          <h1 className="h">{p.possessive} spellings</h1>
+          <p>{activity === "" ? p.subtitle : `${ACTIVITIES.find((a) => a.id === activity)!.label} · ${p.subtitle}`}</p>
+        </div>
+        {p.pill ? <span className="pr-ppill" data-band={p.band}>{p.pill}</span> : null}
+      </div>
+      {activity === "" ? (
+        <>
+          <div className="pr-steps">
+            <span data-step="1">1 Look and say</span><span aria-hidden="true">→</span>
+            <span data-step="2">2 Cover and write</span><span aria-hidden="true">→</span>
+            <span data-step="3">3 Check and tick</span>
+          </div>
+          <WordRows words={p.words.map((w) => w.word)} />
+          <div className="pr-prac-boxes">
+            <div className="pr-box">
+              <h2 className="h">Missing letters</h2>
+              {p.missing.map((m, i) => <span className="pr-missing w" key={i}>{m}</span>)}
+            </div>
+            <div className="pr-box pr-box--wide">
+              <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
+              <HandLine /><HandLine />
+            </div>
+          </div>
+        </>
+      ) : <ActivityBody activity={activity} page={p} />}
+      <p className="pr-prac-foot muted">{FOOT[activity]}</p>
+    </Sheet>
   );
 }
 

@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import type { Test } from "../../data/types";
 import { ALL_SETS, listOfSet } from "../../data/wordLists";
 import { longDate } from "../../lib/dates";
-import { ACTIVITIES, activityOf, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
+import { ACTIVITIES, bookletActivities, bookletParam, isPracticeOutput, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
 
 export type ChangeParams = (next: URLSearchParams) => void;
 
@@ -97,6 +97,14 @@ const PLAIN = "__plain";
 export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx: PrintCtx; test?: Test; onChange: ChangeParams }) {
   const p = ctx.params;
   const pupil = p.get("pupil") ?? ""; const set = p.get("set") ?? "";
+  // The class's usual letters come from Settings; this tick box prints this one in the other style.
+  const usualJoined = ctx.state.klass?.handwriting === "joined";
+  const hand = (
+    <label className="pr-check pr-check--hand">
+      <input type="checkbox" checked={p.get("hand") === "swap"} onChange={(e) => onChange(withParam(p, "hand", e.target.checked ? "swap" : null))} />
+      <span>{usualJoined ? "Print letters" : "Joined handwriting"}</span>
+    </label>
+  );
   switch (output) {
     case "answer":
       return test ? (
@@ -121,22 +129,36 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
         <>
           <TestSelect ctx={ctx} test={test} onChange={onChange} markedOnly />
           <PupilSelect ctx={ctx} allLabel="Everyone with a word to try again" value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
+          {hand}
         </>
       ) : null;
-    case "practice":
+    case "practice": case "missing": case "wordsearch": case "sentences": case "bingo":
       return (
         <>
-          <Field label="Activity">
-            {(id) => (
-              <select id={id} className="field" value={activityOf(p)} onChange={(e) => onChange(withParam(p, "sheet", e.target.value))}>
-                {ACTIVITIES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
-              </select>
-            )}
-          </Field>
           <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
           <SetSelect value={set} ownLabel={pupil ? "Their own words" : "Each child’s own words"} onChange={(v) => onChange(withParam(p, "set", v))} />
+          {hand}
         </>
       );
+    case "booklet": {
+      const acts = bookletActivities(p);
+      return (
+        <>
+          <fieldset className="pr-field pr-acts">
+            <legend className="pr-field-l h">Activities inside</legend>
+            {ACTIVITIES.map((a) => (
+              <label className="pr-check" key={a.id}>
+                <input type="checkbox" checked={acts.includes(a.id)} onChange={(e) => onChange(withParam(p, "acts", bookletParam(e.target.checked ? [...acts, a.id] : acts.filter((x) => x !== a.id)) || "none"))} />
+                <span>{a.label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
+          <SetSelect value={set} ownLabel={pupil ? "Their own words" : "Each child’s own words"} onChange={(v) => onChange(withParam(p, "set", v))} />
+          {hand}
+        </>
+      );
+    }
     case "cards": {
       const plain = !pupil && !!set;
       return (
@@ -159,9 +181,12 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
             </Field>
           ) : null}
           {plain || pupil ? <SetSelect value={set} ownLabel={plain ? null : "Their current set"} onChange={(v) => onChange(withParam(p, "set", v))} /> : null}
+          {hand}
         </>
       );
     }
+    case "wotd":
+      return hand;
     default:
       return null;
   }
@@ -169,7 +194,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
 
 /** True when the output shows any control at all (so an empty row is not drawn). */
 export function hasChoices(output: OutputId, ctx: PrintCtx, test?: Test): boolean {
-  if (output === "practice" || output === "cards") return true;
+  if (isPracticeOutput(output) || output === "cards" || output === "booklet" || output === "wotd") return true;
   if (output === "answer") return !!test;
   if (output === "script") return !!test && (test.groups.length > 1 || ctx.state.tests.length > 1);
   if (output === "check") return !!test;

@@ -63,3 +63,7 @@
   .pr-out { display: block; min-height: 0; background: none; }
   .pr-preview { display: block; max-width: none; margin: 0; padding: 0; }
 }
+.pr-acts { border: 0; margin: 0; padding: 0; min-width: 0; }
+.pr-acts legend { padding: 0; }
+.pr-bar-choices .pr-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.pr-bar-choices .pr-acts legend { float: left; margin-right: 12px; }

@@ -8,7 +8,7 @@ import type { Band, Test, TestGroup } from "../../data/types";
 import { getSet, listOfSet, sentenceFor, wordsOfSet } from "../../data/wordLists";
 import { addDays, fromISO, longDate } from "../../lib/dates";
 
-export const OUTPUTS = ["answer", "script", "check", "practice", "cards", "wotd", "record"] as const;
+export const OUTPUTS = ["answer", "script", "check", "practice", "missing", "wordsearch", "sentences", "bingo", "cards", "booklet", "wotd", "record"] as const;
 export type OutputId = (typeof OUTPUTS)[number];
 export function isOutput(x: string | undefined): x is OutputId { return !!x && (OUTPUTS as readonly string[]).includes(x); }
 
@@ -16,14 +16,20 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   answer: { title: "Answer sheets", blurb: "One per child, named and numbered" },
   script: { title: "Dictation script", blurb: "Words and sentences to read aloud" },
   check: { title: "Targeted check sheets", blurb: "Only the words a child got wrong" },
-  practice: { title: "Practice sheets and booklets", blurb: "Look, say, cover, write, check" },
+  practice: { title: "Look, say, cover, write, check", blurb: "Handwriting lines, three goes at each word" },
+  missing: { title: "Missing letters", blurb: "Fill the gaps, with a word bank to help" },
+  wordsearch: { title: "Wordsearch", blurb: "Find each word, across or down" },
+  sentences: { title: "Sentences", blurb: "Write a sentence for each word" },
+  bingo: { title: "Bingo boards", blurb: "Two boards each, ready to cut" },
+  booklet: { title: "Booklet builder", blurb: "A cover and the activities you choose, one booklet per child" },
   cards: { title: "Flash cards", blurb: "Ten to a page: a whole set, ready to cut" },
   wotd: { title: "Word of the day", blurb: "The class’s most-missed word, as a poster" },
   record: { title: "Class record", blurb: "Every child, set by set, for your files" },
 };
 export const OUTPUT_GROUPS: { title: string; ids: OutputId[] }[] = [
   { title: "For a test", ids: ["answer", "script", "check"] },
-  { title: "For practice", ids: ["practice", "cards"] },
+  { title: "For practice", ids: ["practice", "missing", "wordsearch", "sentences", "bingo", "cards"] },
+  { title: "Booklets", ids: ["booklet"] },
   { title: "For the wall and records", ids: ["wotd", "record"] },
 ];
 
@@ -225,6 +231,19 @@ export function activityOf(params: URLSearchParams): Activity {
   const raw = params.get("sheet") ?? "";
   return (ACTIVITIES.find((a) => a.id === raw)?.id ?? "") as Activity;
 }
+/** The practice outputs: each activity has its own card on Print. */
+export const PRACTICE_OUTPUTS = ["practice", "missing", "wordsearch", "sentences", "bingo"] as const;
+export type PracticeOutput = (typeof PRACTICE_OUTPUTS)[number];
+export function isPracticeOutput(o: OutputId): o is PracticeOutput { return (PRACTICE_OUTPUTS as readonly string[]).includes(o); }
+/** /print/practice keeps working for older links that carry ?sheet=. */
+export function activityFor(output: PracticeOutput, params: URLSearchParams): Activity { return output === "practice" ? activityOf(params) : output; }
+export function outputOfActivity(a: Activity): PracticeOutput { return a === "" ? "practice" : a; }
+
+/** Print letters or joined handwriting for this printout: the class's choice in Settings, or the opposite when ?hand=swap. */
+export function handFor(ctx: Pick<PrintCtx, "state" | "params">): "print" | "joined" {
+  const usual = ctx.state.klass?.handwriting === "joined" ? "joined" : "print";
+  return ctx.params.get("hand") === "swap" ? (usual === "joined" ? "print" : "joined") : usual;
+}
 /** Words on one page for each kind of sheet. */
 const PER_PAGE: Record<Activity, number> = { "": 6, missing: 10, wordsearch: 10, sentences: 5, bingo: 12 };
 /** Most words a child gets across the other activities: a whole set. */
@@ -326,13 +345,13 @@ function chunkEvenly<T>(items: T[], max: number): T[][] {
   return Array.from({ length: parts }, (_, i) => items.slice(i * size, (i + 1) * size)).filter((c) => c.length > 0);
 }
 
-export function practicePlan(ctx: PrintCtx): PracticePlan {
+export function practicePlan(ctx: PrintCtx, forActivity?: Activity, fullSet = false): PracticePlan {
   const p = pickPupil(ctx); if (!p.ok) return p;
   const s = pickSet(ctx); if (!s.ok) return s;
-  const activity = activityOf(ctx.params);
+  const activity = forActivity ?? activityOf(ctx.params);
   const pages: PracticePage[] = []; const skipped: string[] = []; let children = 0;
   for (const row of p.rows) {
-    const made = practiceFor(row, s.set, activity === "" ? PRACTICE_WORDS : ACTIVITY_WORDS);
+    const made = practiceFor(row, s.set, activity === "" && !fullSet ? PRACTICE_WORDS : ACTIVITY_WORDS);
     if (!made) { skipped.push(row.name); continue; }
     children++;
     const chunks = chunkEvenly(made.words, PER_PAGE[activity]);
@@ -344,6 +363,30 @@ export function practicePlan(ctx: PrintCtx): PracticePlan {
     }));
   }
   return { ok: true, pages, children, skipped, set: s.set, one: p.one, activity };
+}
+
+// ---- 4c. booklets -------------------------------------------------------------
+export interface Booklet { childId: string; name: string; possessive: string; pill: string; band: Band; subtitle: string; words: string[]; parts: { activity: Activity; page: PracticePage }[]; }
+export type BookletPlan = Plan<{ booklets: Booklet[]; activities: Activity[]; pages: number; skipped: string[]; set: number | null; one: ChildRow | null }>;
+/** The activities ticked for a booklet, in the order they are bound. All of them until the teacher unticks one. */
+export function bookletActivities(params: URLSearchParams): Activity[] {
+  const raw = params.get("acts");
+  if (raw === null) return ACTIVITIES.map((a) => a.id);
+  const want = new Set(raw.split(",").map((a) => (a === "lscwc" ? "" : a)));
+  return ACTIVITIES.map((a) => a.id).filter((a) => want.has(a));
+}
+export function bookletParam(acts: Activity[]): string { return acts.map((a) => a || "lscwc").join(","); }
+/** One booklet per child: a cover, then each chosen activity on the same ten words. */
+export function bookletPlan(ctx: PrintCtx): BookletPlan {
+  const activities = bookletActivities(ctx.params);
+  const plans = activities.map((a) => ({ a, plan: practicePlan(ctx, a, true) }));
+  const first = practicePlan(ctx, "wordsearch", true); // ten words on one page: the booklet's word list
+  if (!first.ok) return first;
+  const booklets: Booklet[] = first.pages.map((cover) => ({
+    childId: cover.childId, name: cover.name, possessive: cover.possessive, pill: cover.pill, band: cover.band, subtitle: cover.subtitle, words: cover.words.map((w) => w.word),
+    parts: plans.flatMap(({ a, plan }) => (plan.ok ? plan.pages.filter((p) => p.childId === cover.childId).map((page) => ({ activity: a, page })) : [])),
+  }));
+  return { ok: true, booklets, activities, pages: booklets.reduce((n, b) => n + 1 + b.parts.length, 0), skipped: first.skipped, set: first.set, one: first.one };
 }
 
 /** "week of 14 December": the Monday the sheet goes home for. */

@@ -2,11 +2,12 @@
 // preview of the real A4 pages.
 import { printReturn } from "../../lib/printReturn";
 import { useEffect, useRef, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { useAppState } from "../../data/app";
 import { BackIcon, PrintIcon } from "../../components/Icon";
 import { Button, ButtonLink } from "../../components/ui";
 import { useFitZoom } from "./paper";
-import type { Problem } from "./printData";
+import { handFor, type Problem } from "./printData";
 import "./PrintOutput.css";
 
 /** A plain message with one link, for a missing test or pupil and for "do this first" cases. */
@@ -36,6 +37,8 @@ export function OutputFrame({ title, description, choices, note, problem, land =
   children?: ReactNode;
 }) {
   const ref = useFitZoom(land);
+  const state = useAppState(); const [params] = useSearchParams();
+  const hand = handFor({ state, params });
   const back = printReturn();
   const before = useRef(onBeforePrint);
   before.current = onBeforePrint;
@@ -49,7 +52,7 @@ export function OutputFrame({ title, description, choices, note, problem, land =
   useEffect(() => { const was = document.title; document.title = `${title} · Spelljar`; return () => { document.title = was; }; }, [title]);
 
   return (
-    <div className="pr-out">
+    <div className="pr-out" data-hand={hand}>
       {/* The page box for this output. Word of the day also asks for landscape through its named page (paper.css). */}
       <style>{`@page { size: A4 ${land ? "landscape" : "portrait"}; margin: 0; }`}</style>
       <header className="pr-bar no-print">

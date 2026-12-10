@@ -338,7 +338,7 @@ function LookSection() {
       </label>
       <Choice<Handwriting> label="Letters on printed sheets" value={klass.handwriting === "joined" ? "joined" : "print"} options={HANDS} onChange={(handwriting) => store.updateClass({ handwriting })} />
       <p className="st-hand" aria-hidden="true"><span className="w" data-hand={klass.handwriting === "joined" ? "joined" : "print"}>because</span></p>
-      <p className="muted st-small">For the sheets children write on and read: practice sheets, check sheets, flash cards, bingo and the word of the day. The writing lines are redrawn to fit. Wordsearch grids, the dictation script and everything on screen stay in print letters.</p>
+      <p className="muted st-small">This is the usual style for the sheets children write on and read: practice sheets, booklets, check sheets, flash cards, bingo and the word of the day. Each of those has a tick box to print that one in the other style. The writing lines are redrawn to fit. Wordsearch grids, the dictation script and everything on screen stay in print letters.</p>
     </section>
   );
 }

@@ -116,6 +116,11 @@ Seven outputs in three groups:
 ### 4.7a Letters on printed sheets (10 December 2026)
 Settings → Appearance → "Letters on printed sheets": **Print letters** (Andika, the default) or **Joined handwriting** (Playwrite England Joined, SIL Open Font Licence). It applies to spelling words on practice sheets, check sheets, flash cards, bingo boards and the word of the day. Wordsearch grids, missing-letter gaps, the dictation script, the class record and everything on screen stay in Andika. Handwriting lines are four lines (top, dashed middle, base, tail) drawn from the chosen font's own x-height, ascender and descender, so a printed word sits on them exactly as it should be written.
 
+### 4.7b Practice activities and booklets (10 December 2026)
+- **For practice** has one card per activity: Look, say, cover, write, check · Missing letters · Wordsearch · Sentences · Bingo boards · Flash cards. Each opens at `/print/<activity>`; `/print/practice?sheet=…` still works.
+- **Booklet builder** (`/print/booklet`): per child, a cover (name, set, "My words", a tick list of what is inside) then the ticked activities on the same ten words, as A4 pages to print single-sided and staple. Flash cards are not part of a booklet.
+- **Print letters or joined** is a tick box on every sheet children use. Settings holds the class's usual style; the tick box prints that one printout in the other style (`?hand=swap`).
+
 ### 4.8 Home / Tests
 - **Navigation (decided 10 December 2026, after a team review of the tab journey):** three tabs, **Tests · Progress · Print** (plus More on a phone). Plan is no longer a tab: it is step 1 of the test week and opens from Tests (the tracker's "Planned" step, "Plan <date>", "Change the plan"). The Tests tab stays highlighted while planning, marking and in a 1:1 check. The home tab was called "Check"; every heading on it said "test", and "check" also means the 1:1 check and the targeted check sheets.
 - **Next steps are always on screen:** the tracker's one "do this next" button; "Dictation script" beside "Print answer sheets"; "Finish this test" returns to Tests while other tests that day are unmarked; Progress has a "What next" row (plan the next test, targeted check sheets, word of the day) and says how many pupils are still to mark.

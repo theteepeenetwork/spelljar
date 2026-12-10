@@ -44,8 +44,6 @@ export function App() {
     : path === "/" ? (location.search.includes("mode=check") ? "1:1 checks" : "Tests") : null;
   useEffect(() => { if (screen) document.title = `${screen}${klassName ? ` · ${klassName}` : ""} · Spelljar`; }, [screen, klassName]); // printed pages set their own
   useTheme(state.klass?.theme ?? "light", state.klass?.reduceMotion ?? false);
-  const hand = state.klass?.handwriting === "joined" ? "joined" : "print";
-  useEffect(() => { document.documentElement.dataset.hand = hand; }, [hand]);
 
   const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
   const unknownChild = !!state.klass && !!panel.childId && !child;
