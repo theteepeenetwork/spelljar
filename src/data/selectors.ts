@@ -6,7 +6,7 @@ import type { Band, Child, MarkSheet, Test, TestGroup, TestStatus } from "./type
 import { LISTS, bandOfSet, listOfSet, sentenceFor, type WordList } from "./wordLists";
 
 export function rulesOf(state: AppState): RulesConfig {
-  return { secureAfter: state.klass?.secureAfter ?? 3, moveUp: state.klass?.moveUp ?? { kind: "allTen" } };
+  return { secureAfter: state.klass?.secureAfter ?? 2, moveUp: state.klass?.moveUp ?? { kind: "allTen" } };
 }
 
 // ---- names ---------------------------------------------------------------

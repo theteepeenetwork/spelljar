@@ -295,8 +295,8 @@ function TestsSection() {
         <Choice<WordsPerTest> label="Words per child" value={klass.wordsPerTest} options={([10, 20, 30, 40] as WordsPerTest[]).map((n) => ({ value: n, label: String(n) }))} onChange={(wordsPerTest) => store.updateClass({ wordsPerTest })} />
       </div>
       <div className="st-group"><span className="st-strong">A word is secure when it's right</span>
-        <Choice<SecureAfter> label="Secure after" value={klass.secureAfter} options={([2, 3, 4] as SecureAfter[]).map((n) => ({ value: n, label: `${n} times` }))} onChange={(secureAfter) => store.updateClass({ secureAfter })} />
-        <span className="muted st-small">In a row, across different tests. Then it counts toward moving up a set.</span>
+        <Choice<SecureAfter> label="Secure after" value={klass.secureAfter} options={([1, 2, 3, 4] as SecureAfter[]).map((n) => ({ value: n, label: n === 1 ? "Once" : `${n} times` }))} onChange={(secureAfter) => store.updateClass({ secureAfter })} />
+        <span className="muted st-small">{klass.secureAfter === 1 ? "As soon as it is right once. Then it counts toward moving up a set." : "In a row, across different tests. Then it counts toward moving up a set."}</span>
       </div>
       <div className="st-group"><span className="st-strong">A child moves up a set with</span>
         <Choice<MoveUpRule> label="Moving up a set" value={klass.moveUp.kind === "testScore" ? { kind: "testScore", percent: 90 } : klass.moveUp} options={MOVE_UP} onChange={(moveUp) => store.updateClass({ moveUp })} />

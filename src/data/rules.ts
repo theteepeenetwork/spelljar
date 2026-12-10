@@ -4,7 +4,7 @@ import { ALL_SETS, LAST_SET, setsContaining, wordsOfSet, type WordSet } from "./
 import type { MarkSheet, MoveUpRule, Result, Test, WordState } from "./types";
 
 export interface RulesConfig { secureAfter: number; moveUp: MoveUpRule; }
-export const DEFAULT_RULES: RulesConfig = { secureAfter: 3, moveUp: { kind: "allTen" } };
+export const DEFAULT_RULES: RulesConfig = { secureAfter: 2, moveUp: { kind: "allTen" } };
 
 export interface HistoryEntry { date: string; result: Result; testId: string; }
 

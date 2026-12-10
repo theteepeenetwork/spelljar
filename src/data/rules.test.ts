@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHistory, computeChild, nextStep, snapshotChild, wordState, type RulesConfig } from "./rules";
+import { DEFAULT_RULES, buildHistory, computeChild, nextStep, snapshotChild, wordState, type RulesConfig } from "./rules";
 import { ALL_SETS, LAST_SET, LISTS, SET_COUNT, listOfSet, setsContaining, wordsOfSet } from "./wordLists";
 import type { MarkSheet, Result, Test } from "./types";
 
@@ -55,6 +55,20 @@ describe("wordState", () => {
     expect(wordState([R, W], 3)).toBe("slipped");
     expect(wordState([R, R, R, W], 3)).toBe("slipped");
     expect(wordState([W, R, W, W], 3)).toBe("slipped");
+  });
+});
+
+describe("secure after", () => {
+  it("is twice by default", () => {
+    expect(DEFAULT_RULES.secureAfter).toBe(2);
+    expect(wordState(["right"], DEFAULT_RULES.secureAfter)).toBe("correct");
+    expect(wordState(["right", "right"], DEFAULT_RULES.secureAfter)).toBe("secure");
+  });
+  it("once: the first right makes a word secure, and a later wrong makes it slipped", () => {
+    expect(wordState(["right"], 1)).toBe("secure");
+    expect(wordState(["wrong", "right"], 1)).toBe("secure");
+    expect(wordState(["right", "wrong"], 1)).toBe("slipped");
+    expect(wordState(["wrong"], 1)).toBe("notyet");
   });
 });
 

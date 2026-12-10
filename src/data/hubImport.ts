@@ -90,7 +90,7 @@ export function importHubClass(hub: HubClass, now: Date = new Date()): { backup:
   const klass: ClassInfo = {
     id: `class_hub_${hub.id}`, name: hub.name, yearGroup: hub.year, testDay: "Thursday",
     wordsPerTest: ([10, 20, 30, 40] as number[]).includes(wholeN ?? 0) ? (wholeN as WordsPerTest) : 20,
-    secureAfter: 3, theme: "light", reduceMotion: false, moveUp: { kind: "allTen" }, createdAt: at,
+    secureAfter: 2, theme: "light", reduceMotion: false, moveUp: { kind: "allTen" }, createdAt: at,
   };
   const names = firstNames(hub.pupils.map((p) => p.name));
   const children: Child[] = hub.pupils.map((p, i) => ({ id: `hub_${p.id}`, firstName: names[i], classId: klass.id, createdAt: at }));

@@ -80,7 +80,7 @@ export class SpelljarStore {
     const at = this.stamp();
     const klass: ClassInfo = {
       id: newId("class"), name: input.name.trim() || "My class", yearGroup: input.yearGroup.trim(),
-      testDay: "Thursday", wordsPerTest: 20, secureAfter: 3, theme: this.state.klass?.theme ?? "light", reduceMotion: false,
+      testDay: "Thursday", wordsPerTest: 20, secureAfter: 2, theme: this.state.klass?.theme ?? "light", reduceMotion: false,
       moveUp: { kind: "allTen" }, createdAt: at,
     };
     const children = cleanNames(input.firstNames).map<Child>((firstName) => ({ id: newId("child"), firstName, classId: klass.id, createdAt: at }));

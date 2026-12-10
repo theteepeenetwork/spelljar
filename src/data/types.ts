@@ -4,7 +4,7 @@ export type ListId = "first100" | "next200" | "y34";
 export type Band = "sun" | "sky" | "plum";
 export type TestDay = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
 export type WordsPerTest = 10 | 20 | 30 | 40;
-export type SecureAfter = 2 | 3 | 4;
+export type SecureAfter = 1 | 2 | 3 | 4;
 export type Theme = "light" | "dark" | "device";
 
 /** The moving-up threshold is an open decision (SPEC §3, §10), so it is configurable. */
