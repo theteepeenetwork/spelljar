@@ -1,9 +1,12 @@
 // 1:1 check (SPEC §4.3): one child, one whole list, grouped by set. Taps set TODAY's mark.
+// Marks show the way Classroom Hub shows them: the tile itself turns green for right and
+// red for not yet as it is tapped, with a star once the word is secure. Each state keeps
+// its own icon and fill, so nothing depends on colour alone.
 // A child may be sitting beside the teacher, so the words here are the gentler ones.
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { BackIcon, RingIcon, TickIcon } from "../../components/Icon";
-import { ButtonLink, Initials, LivePill, QuietLink, StateIcon } from "../../components/ui";
+import { BackIcon, CrossIcon, DashIcon, DownIcon, StarIcon, TickIcon } from "../../components/Icon";
+import { ButtonLink, Initials, LivePill, QuietLink } from "../../components/ui";
 import { store, useAppState } from "../../data/app";
 import { setRank, snapshotChild } from "../../data/rules";
 import { classProgress, rulesOf, sheetsByChild } from "../../data/selectors";
@@ -15,6 +18,17 @@ import "./check11.css";
 
 const LEGEND: WordState[] = ["secure", "correct", "notyet", "slipped", "unchecked"];
 const shortList = (name: string) => name.replace(" words", "");
+
+/** On this screen "not yet" is a cross, as on the Hub; secure is a star. */
+function TileIcon({ state, size }: { state: WordState; size: number }) {
+  switch (state) {
+    case "secure": return <StarIcon size={size} />;
+    case "correct": return <TickIcon size={size} />;
+    case "notyet": return <CrossIcon size={size} />;
+    case "slipped": return <DownIcon size={size} />;
+    default: return <DashIcon size={size} />;
+  }
+}
 
 export function Check11() {
   const { childId = "" } = useParams();
@@ -33,7 +47,14 @@ export function Check11() {
     [childId, !!row, state.sheets, state.tests, rules.secureAfter, JSON.stringify(rules.moveUp), testId],
   );
 
-  if (!row || !before) {
+  // What the tiles show: the child's words as they stand now, today's taps included.
+  const now = useMemo(
+    () => (row ? snapshotChild(childId, sheetsByChild(state).get(childId) ?? [], state.tests, rules) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [childId, !!row, state.sheets, state.tests, rules.secureAfter, JSON.stringify(rules.moveUp)],
+  );
+
+  if (!row || !before || !now) {
     return (
       <main className="c11-missing">
         <h1 className="h">This pupil isn’t in your class</h1>
@@ -46,9 +67,9 @@ export function Check11() {
   const wanted = params.get("list");
   const list = LISTS.find((l) => l.id === (wanted as ListId)) ?? listOfSet(setRank(before.currentSet));
   const todayMarks = state.sheets.get(sheetKey(testId, childId))?.words ?? {};
-  const stateOf = (w: string): WordState => before.states.get(w) ?? "unchecked";
+  const stateOf = (w: string): WordState => now.states.get(w) ?? "unchecked";
 
-  const secure = list.sets.reduce((n, s) => n + s.words.filter((w) => stateOf(w) === "secure").length, 0);
+  const secure = list.sets.reduce((n, s) => n + s.words.filter((w) => before.states.get(w) === "secure").length, 0);
   const lead = `${secure > 0 ? `${secure} ${secure === 1 ? "word" : "words"} secure already. ` : ""}${before.currentSet === null ? "All lists secure." : `Working on set ${before.currentSet}.`}`;
   const todayAll = Object.values(todayMarks);
   const rightToday = todayAll.filter((r) => r === "right").length;
@@ -81,14 +102,14 @@ export function Check11() {
           </div>
         </div>
         <p className="c11-lead c11-lead-p">{lead}</p>
-        <span className="c11-hint">Tap a word to mark today: right, still learning, clear.</span>
+        <span className="c11-hint">Tap a word: once for right, twice for still learning, three times to clear.</span>
       </header>
 
       <div className="c11-body">
         <div className="c11-tools">
           <ul className="c11-legend" aria-label="What the colours mean">
-            {LEGEND.map((s) => <li key={s}><span className="c11-sw" data-state={s} aria-hidden="true"><StateIcon state={s} size={11} /></span>{STATE_LABEL_GENTLE[s]}</li>)}
-            <li><span className="c11-sw" data-state="today" aria-hidden="true" />Today’s mark</li>
+            {LEGEND.map((s) => <li key={s}><span className="c11-sw" data-state={s} aria-hidden="true"><TileIcon state={s} size={11} /></span>{STATE_LABEL_GENTLE[s]}</li>)}
+            <li><span className="c11-sw" data-state="today" aria-hidden="true" />Marked today</li>
           </ul>
           <nav className="c11-lists" aria-label="Word list">
             {LISTS.map((l) => (
@@ -106,10 +127,9 @@ export function Check11() {
                   const st = stateOf(w); const t = todayMarks[w];
                   const label = `${w}, ${STATE_LABEL_GENTLE[st].toLowerCase()}${t === "right" ? ", right today" : t === "wrong" ? ", still learning today" : ""}. Tap to mark today.`;
                   return (
-                    <button type="button" key={w} className="c11-tile" data-state={st} onClick={() => tap(w)} aria-label={label}>
-                      <span className="c11-ico" aria-hidden="true"><StateIcon state={st} size={11} /></span>
+                    <button type="button" key={w} className="c11-tile" data-state={st} data-today={t ? "true" : undefined} onClick={() => tap(w)} aria-label={label}>
+                      <span className="c11-ico" aria-hidden="true"><TileIcon state={st} size={st === "secure" ? 15 : 13} /></span>
                       <span className="w c11-word" aria-hidden="true">{w}</span>
-                      {t ? <span className="c11-badge" data-today={t} aria-hidden="true">{t === "right" ? <TickIcon size={14} /> : <RingIcon size={12} />}</span> : null}
                     </button>
                   );
                 })}
