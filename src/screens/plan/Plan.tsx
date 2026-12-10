@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BackIcon, PlusIcon } from "../../components/Icon";
 import { Page } from "../../components/Shell";
-import { Button, Initials, Pill, type PillTone } from "../../components/ui";
+import { Button, ButtonLink, Initials, Pill, type PillTone } from "../../components/ui";
 import { store, useAppState, useClassProgress } from "../../data/app";
 import { suggestTests } from "../../data/planner";
 import { setRank } from "../../data/rules";
@@ -28,6 +28,7 @@ export function Plan() {
   const klass = state.klass!;
   const [n, setN] = useState<WordsPerTest>(klass.wordsPerTest);
   const [off, setOff] = useState<Record<string, boolean>>({});
+  const [changing, setChanging] = useState(false);
 
   const date = planDateFor(state);
   const suggestions = useMemo(
@@ -41,6 +42,8 @@ export function Plan() {
   const tests = plural(chosen.length, "test");
   const summary = `${tests} · ${kids} of ${plural(rows.length, "child", "children")} · ${n} words each`;
   const createLabel = existing ? `Replace with ${tests}` : `Create ${tests}`;
+  // Tests for this day already exist: show them, and keep re-planning one deliberate step away.
+  const planned = !!existing && !changing;
 
   function create() {
     if (chosen.length === 0) return;
@@ -63,10 +66,10 @@ export function Plan() {
     <Page className="pl">
       <div className="pl-head">
         <div className="pl-title">
-          <p className="h pl-eyebrow"><Link className="pl-back" to="/" aria-label="Back to Check"><BackIcon size={24} /></Link><span>Plan a test</span></p>
+          <p className="h pl-eyebrow"><Link className="pl-back" to="/" aria-label="Back to Check"><BackIcon size={24} /></Link><span>{planned ? "Planned test" : existing ? "Change the plan" : "Plan a test"}</span></p>
           <h1 className="h pl-h1">{longDate(date)}</h1>
         </div>
-        {suggestions.length ? (
+        {suggestions.length && !planned ? (
           <div className="pl-sizes">
             <span className="h pl-sizes-label" id="pl-sizes-label">Words per child</span>
             <div role="group" aria-labelledby="pl-sizes-label" className="pl-sizes-btns">
@@ -78,6 +81,22 @@ export function Plan() {
 
       {rows.length === 0 ? (
         <div className="card pl-plain"><h2 className="h pl-h2">No pupils yet</h2><p>Add your pupils first, then Spelljar can suggest the tests. <Link to="/settings">Go to Settings</Link>.</p></div>
+      ) : planned && existing ? (
+        <section className="card pl-plain pl-planned" aria-labelledby="pl-planned-h">
+          <h2 className="h pl-h2" id="pl-planned-h">{existing.groups.length === 1 ? "This test is planned" : `These ${existing.groups.length} tests are planned`}</h2>
+          <ul className="pl-planned-list">
+            {existing.groups.map((g) => {
+              const sizes = g.childIds.map((id) => g.words[id]?.length ?? 0);
+              const most = Math.max(0, ...sizes);
+              return <li key={g.id}><b>{g.title}</b><span className="muted">{plural(g.childIds.length, "child", "children")} · {most} words{sizes.some((n) => n !== most) ? " at most" : " each"}</span></li>;
+            })}
+          </ul>
+          <p>{existingStarted ? "Marking has started. Carry on from Check." : "Next: print the answer sheets and mark the test from Check."}</p>
+          <div className="pl-planned-actions">
+            <ButtonLink to="/">Go to Check</ButtonLink>
+            <Button variant="plain" onClick={() => setChanging(true)}>Change the plan…</Button>
+          </div>
+        </section>
       ) : suggestions.length === 0 ? (
         <div className="card pl-plain"><h2 className="h pl-h2">Nothing left to test</h2><p>Everyone in {klass.name} has finished every word list, so there are no tests to suggest. A 1:1 check will show whether any words have slipped.</p><p><Link to="/?mode=check">Start a 1:1 check</Link></p></div>
       ) : (
@@ -87,7 +106,8 @@ export function Plan() {
             <p className="muted pl-lead"><span className="pl-lead-wide">Spelljar groups children by the sets they’re on. Untick a test to leave it out.</span><span className="pl-lead-phone">Suggested from the sets children are on.</span></p>
             {existing ? (
               <p className="pl-notice" role="status">
-                <b>Tests are already planned for {longDate(date)}.</b> Creating again replaces them.{existingStarted ? " Children who have already been marked keep their test and their marks." : ""}
+                <b>Tests are already planned for {longDate(date)}.</b> Creating again replaces them.{existingStarted ? " Children who have already been marked keep their test and their marks." : ""}{" "}
+                <button type="button" className="pl-keep" onClick={() => setChanging(false)}>Keep the plan as it is</button>
               </p>
             ) : null}
             {suggestions.map((s) => {

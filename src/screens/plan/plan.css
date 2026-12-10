@@ -110,3 +110,11 @@
   .pl-summary { font-size: 14px; text-align: center; color: var(--ink-muted); }
   .pl-plain { padding: 20px; }
 }
+
+/* Tests already planned for this day */
+.pl-planned { gap: 14px; }
+.pl-planned-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pl-planned-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--quiet); font-size: 17px; }
+.pl-planned-list .muted { font-size: 15px; }
+.pl-planned-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.pl-keep { min-height: var(--tap-min); padding: 0 4px; border: none; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
