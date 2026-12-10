@@ -118,7 +118,7 @@ Settings → Appearance → "Letters on printed sheets": **Print letters** (Andi
 
 ### 4.7b Practice activities and booklets (10 December 2026)
 - **For practice** has one card per activity: Look, say, cover, write, check · Trace and write (pale words on the writing lines to go over, then a line to write on) · Missing letters · Wordsearch · Sentences · Bingo boards · Flash cards. Each opens at `/print/<activity>`; `/print/practice?sheet=…` still works.
-- **Booklet builder** (`/print/booklet`): per child, a cover (name, set, "My words", a tick list of what is inside) then the ticked activities on the same ten words, as A4 pages to print single-sided and staple. Flash cards are not part of a booklet.
+- **Booklet builder** (`/print/booklet`): per child, the ticked activities in order on the same ten words (no cover: each page carries the child's name), as A4 pages to print single-sided and staple. Flash cards are not part of a booklet.
 - **Print letters or joined** is a tick box on every sheet children use. Settings holds the class's usual style; the tick box prints that one printout in the other style (`?hand=swap`).
 
 ### 4.8 Home / Tests

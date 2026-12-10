@@ -22,7 +22,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   wordsearch: { title: "Wordsearch", blurb: "Find each word, across or down" },
   sentences: { title: "Sentences", blurb: "Write a sentence for each word" },
   bingo: { title: "Bingo boards", blurb: "Two boards each, ready to cut" },
-  booklet: { title: "Booklet builder", blurb: "A cover and the activities you choose, one booklet per child" },
+  booklet: { title: "Booklet builder", blurb: "The activities you choose, one booklet per child" },
   cards: { title: "Flash cards", blurb: "Ten to a page: a whole set, ready to cut" },
   wotd: { title: "Word of the day", blurb: "The class’s most-missed word, as a poster" },
   record: { title: "Class record", blurb: "Every child, set by set, for your files" },
@@ -378,7 +378,7 @@ export function bookletActivities(params: URLSearchParams): Activity[] {
   return ACTIVITIES.map((a) => a.id).filter((a) => want.has(a));
 }
 export function bookletParam(acts: Activity[]): string { return acts.map((a) => a || "lscwc").join(","); }
-/** One booklet per child: a cover, then each chosen activity on the same ten words. */
+/** One booklet per child: each chosen activity on the same ten words. No cover. */
 export function bookletPlan(ctx: PrintCtx): BookletPlan {
   const activities = bookletActivities(ctx.params);
   const plans = activities.map((a) => ({ a, plan: practicePlan(ctx, a, true) }));
@@ -388,7 +388,7 @@ export function bookletPlan(ctx: PrintCtx): BookletPlan {
     childId: cover.childId, name: cover.name, possessive: cover.possessive, pill: cover.pill, band: cover.band, subtitle: cover.subtitle, words: cover.words.map((w) => w.word),
     parts: plans.flatMap(({ a, plan }) => (plan.ok ? plan.pages.filter((p) => p.childId === cover.childId).map((page) => ({ activity: a, page })) : [])),
   }));
-  return { ok: true, booklets, activities, pages: booklets.reduce((n, b) => n + 1 + b.parts.length, 0), skipped: first.skipped, set: first.set, one: first.one };
+  return { ok: true, booklets, activities, pages: booklets.reduce((n, b) => n + b.parts.length, 0), skipped: first.skipped, set: first.set, one: first.one };
 }
 
 /** "week of 14 December": the Monday the sheet goes home for. */

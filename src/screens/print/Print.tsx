@@ -85,10 +85,10 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
     }
     case "booklet": {
       const p = bookletPlan(ctx); if (!p.ok) return bad(p.problem);
-      const each = p.booklets[0] ? 1 + p.booklets[0].parts.length : 0;
+      const each = p.booklets[0]?.parts.length ?? 0;
       return {
         lead: p.one ? p.one.name : `Everyone · ${plural(p.booklets.length, "booklet")}`, pages: p.activities.length ? p.pages : 0,
-        detail: p.activities.length ? `A cover, then ${plural(p.activities.length, "activity").replace("activitys", "activities")} on the same words · ${plural(each, "page")} each, to staple` : "Tick at least one activity to go inside.",
+        detail: p.activities.length ? `${plural(p.activities.length, "activity").replace("activitys", "activities")} on the same words · ${plural(each, "page")} each, to staple` : "Tick at least one activity to go inside.",
       };
     }
     case "cards": {

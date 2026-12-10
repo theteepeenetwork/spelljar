@@ -84,7 +84,7 @@
 .pr-sheet { --hw-xh: 0.498; --hw-asc: 1.569; --hw-desc: 0.48; --hw-drop: 0.154em; }
 /* Playwrite England Joined: x-height 0.519em, ascender 0.890em, descender 0.394em. Taller loops, so taller lines. */
 [data-hand="joined"] .pr-sheet { --hw-xh: 0.519; --hw-asc: 1.715; --hw-desc: 0.759; --hw-drop: 0.344em; }
-[data-hand="joined"] .pr-sheet :is(.pr-hw-word, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-cover-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-family: var(--font-joined); font-weight: 400; font-feature-settings: normal; font-variant-ligatures: normal; }
+[data-hand="joined"] .pr-sheet :is(.pr-hw-word, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-family: var(--font-joined); font-weight: 400; font-feature-settings: normal; font-variant-ligatures: normal; }
 .pr-hw { --hw-x: 5mm; position: relative; width: 100%; height: calc(var(--hw-x) * (var(--hw-asc) + var(--hw-desc))); box-sizing: border-box; }
 .pr-hw > i { position: absolute; left: 0; right: 0; height: 0; }
 .pr-hw-top { top: 0; border-top: 0.26mm solid var(--pr-hw-top); }
@@ -107,6 +107,6 @@
 @media print {
   html, body { background: var(--paper); }
   .pr-sheet { break-after: page; break-inside: avoid; page-break-after: always; border-radius: 0; box-shadow: none; }
-  .pr-sheet:last-of-type { break-after: auto; page-break-after: auto; }
+  .pr-preview > .pr-sheet:last-of-type { break-after: auto; page-break-after: auto; }
   .pr-sheet[data-land="true"] { page: pr-landscape; }
 }

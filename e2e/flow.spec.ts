@@ -92,3 +92,14 @@ test("Flash cards for the class stack and cut, with a name card on top of each p
   await expect(page.locator(".pr-flash")).toHaveCount(30);
   await expect(page.locator(".pr-card-cover")).toHaveCount(0);
 });
+
+test("A booklet prints one A4 page per sheet, with no cover and no blank pages between children", async ({ page }) => {
+  await withSample(page);
+  await page.goto("./print/booklet?acts=missing,wordsearch");
+  // 30 children, two activities each, nothing else.
+  await expect(page.locator(".pr-sheet")).toHaveCount(60);
+  await expect(page.getByText("spelling booklet")).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(60);
+});
