@@ -242,12 +242,14 @@ export function shuffled<T>(items: T[], rnd: () => number): T[] {
   return a;
 }
 
+/** Letters along each side of a wordsearch (bigger only if a word is longer). */
+export const WORDSEARCH_SIZE = 14;
 export interface Wordsearch { size: number; cells: string[]; placed: string[]; }
 /** A square grid with each word written across or down (never backwards or diagonal: these are six- to nine-year-olds). */
 export function wordsearch(words: string[], seed: string): Wordsearch {
   const plain = (w: string) => [...w.toLowerCase()].filter((c) => /\p{L}/u.test(c));
   const longest = Math.max(0, ...words.map((w) => plain(w).length));
-  for (let size = Math.max(10, longest + 1); ; size++) {
+  for (let size = Math.max(WORDSEARCH_SIZE, longest + 1); ; size++) {
     const rnd = seeded(`${seed}:${size}`);
     const grid: string[] = Array(size * size).fill("");
     const placed: string[] = [];
@@ -263,7 +265,7 @@ export function wordsearch(words: string[], seed: string): Wordsearch {
         placed.push(word); break;
       }
     }
-    if (placed.length < words.length && size < 16) continue; // did not all fit: try a bigger grid
+    if (placed.length < words.length && size < 18) continue; // did not all fit: try a bigger grid
     const fill = "abcdefghiklmnoprstuwy";
     return { size, cells: grid.map((ch) => ch || fill[Math.floor(rnd() * fill.length)]), placed: words.filter((w) => placed.includes(w)) };
   }

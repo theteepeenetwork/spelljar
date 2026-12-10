@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { Choices } from "../Choices";
 import { OutputFrame } from "../OutputFrame";
 import { HandLine, PaperLogo, Sheet } from "../paper";
-import { ACTIVITIES, OUTPUT_INFO, bingoBoards, missingLetters, nameList, plural, practicePlan, weekOf, wordsearch, type Activity, type PracticePage } from "../printData";
+import { ACTIVITIES, OUTPUT_INFO, bingoBoards, missingLetters, nameList, plural, practicePlan, seeded, shuffled, weekOf, wordsearch, type Activity, type PracticePage } from "../printData";
 import { WordRows, type OutputProps } from "./shared";
 
 export function PracticeSheets({ ctx, onChange }: OutputProps) {
@@ -51,7 +51,7 @@ export function PracticeSheets({ ctx, onChange }: OutputProps) {
                 </div>
                 <div className="pr-box pr-box--wide">
                   <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
-                  <div className="pr-hw" /><div className="pr-hw" />
+                  <HandLine /><HandLine />
                 </div>
               </div>
             </>
@@ -77,11 +77,15 @@ function ActivityBody({ activity, page }: { activity: Exclude<Activity, "">; pag
   if (activity === "missing") {
     return (
       <>
-        <p className="pr-act-how">Fill in the missing letters. Then write the whole word.</p>
+        <p className="pr-act-how">Fill in the missing letters. Then write the whole word. The word bank will help you.</p>
         <div className="pr-miss">
           {words.map((w) => (
             <div className="pr-miss-row" key={w}><span className="pr-missing w">{missingLetters(w)}</span><HandLine /></div>
           ))}
+        </div>
+        <div className="pr-bank">
+          <h2 className="h">Word bank</h2>
+          <ul>{shuffled(words, seeded(seed)).map((w) => <li className="w" key={w}>{w}</li>)}</ul>
         </div>
       </>
     );
@@ -106,7 +110,7 @@ function ActivityBody({ activity, page }: { activity: Exclude<Activity, "">; pag
         <p className="pr-act-how">Write a sentence for each word. Start with a capital letter and end with a full stop.</p>
         <div className="pr-sent">
           {words.map((w) => (
-            <div className="pr-sent-item" key={w}><span className="pr-sent-word w">{w}</span><div className="pr-hw" /><div className="pr-hw" /></div>
+            <div className="pr-sent-item" key={w}><span className="pr-sent-word w">{w}</span><HandLine /><HandLine /></div>
           ))}
         </div>
       </>

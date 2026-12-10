@@ -12,11 +12,12 @@
 .pr-doc-title p { margin-top: 1mm; font-size: 11.5pt; }
 
 /* ---- shared: look / write / write / write / check rows (S-PrintPractice) ------ */
-.pr-rows-head, .pr-row { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr 10.6mm; gap: 3.2mm; }
+.pr-rows-head, .pr-row { --hw-x: 5mm; display: grid; gap: 4mm; }
+.pr-row .pr-hw { --hw-x: inherit; }
 .pr-rows-head { font-size: 10.5pt; font-weight: 700; color: var(--pr-ink-muted); }
-.pr-rows { display: flex; flex-direction: column; gap: 3.2mm; }
-.pr-row { align-items: end; }
-.pr-tick { width: 8.5mm; height: 8.5mm; box-sizing: border-box; border: 0.53mm solid var(--pr-hw-base); border-radius: 2.1mm; margin-bottom: 2.1mm; }
+.pr-rows { display: flex; flex-direction: column; gap: 5.4mm; }
+.pr-row { align-items: center; }
+.pr-tick { width: 8.5mm; height: 8.5mm; box-sizing: border-box; border: 0.53mm solid var(--pr-hw-base); border-radius: 2.1mm; }
 
 /* ---- 1. answer sheets --------------------------------------------------------- */
 .pr-ans-page { display: flex; flex-direction: column; }
@@ -65,8 +66,8 @@
 .pr-chk-title p { margin-top: 0.8mm; font-size: 11.5pt; }
 .pr-chk[data-half="true"] .pr-chk-title h1 { font-size: 18pt; }
 .pr-chk[data-half="true"] .pr-chk-title p { font-size: 10.5pt; }
-.pr-chk[data-half="true"] .pr-hw { height: 14.4mm; }
-.pr-chk[data-half="true"] .pr-rows { gap: 2.4mm; }
+.pr-chk[data-half="true"] .pr-rows-head, .pr-chk[data-half="true"] .pr-row { --hw-x: 4.4mm; }
+.pr-chk[data-half="true"] .pr-rows { gap: 4mm; }
 
 /* ---- 4. practice sheets (S-PrintPractice) ---------------------------------------- */
 .pr-prac { padding: 14.8mm 15.9mm; display: flex; flex-direction: column; gap: 4.8mm; }
@@ -80,7 +81,7 @@
 .pr-steps > [data-step="3"] { background: var(--correct-tint); }
 .pr-prac-boxes { display: flex; gap: 5.3mm; margin-top: 1.6mm; }
 .pr-box { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 4.8mm; border-radius: 4.2mm; border: 0.53mm solid var(--line); display: flex; flex-direction: column; gap: 2.6mm; }
-.pr-box--wide { flex-grow: 1.3; gap: 1.6mm; }
+.pr-box--wide { flex-grow: 1.3; gap: 4mm; }
 .pr-box h2 { font-size: 15pt; line-height: 1.2; }
 .pr-missing { font-size: 22.5pt; line-height: 1.35; letter-spacing: 0.08em; }
 .pr-prac-foot { margin-top: auto; font-size: 9.75pt; }
@@ -127,19 +128,21 @@
 /* ---- 4b. practice activities: missing letters, wordsearch, sentences, bingo ---- */
 .pr-prac[data-activity] { gap: 4mm; }
 .pr-act-how { font-size: 13pt; font-weight: 700; }
-.pr-miss { display: flex; flex-direction: column; gap: 2.2mm; }
+.pr-miss { display: flex; flex-direction: column; gap: 4.6mm; }
 .pr-miss-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: end; }
-.pr-miss-row .pr-missing { font-size: 22pt; line-height: 1; padding-bottom: 2.4mm; white-space: nowrap; }
-.pr-miss-row .pr-hw { height: 15.4mm; }
-.pr-ws { align-self: center; width: 132mm; display: grid; border: 0.8mm solid var(--paper-ink); border-radius: 3mm; padding: 2mm; box-sizing: border-box; }
-.pr-ws > span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 19pt; line-height: 1; }
+.pr-miss-row .pr-missing { font-size: 22pt; line-height: 1; padding-bottom: 1.6mm; white-space: nowrap; }
+.pr-bank { margin-top: 2mm; padding: 3.4mm 4.8mm; border: 0.53mm solid var(--line); border-radius: 4.2mm; display: flex; flex-direction: column; gap: 1.6mm; }
+.pr-bank h2 { font-size: 12pt; }
+.pr-bank ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1mm 8mm; font-size: 17pt; line-height: 1.3; }
+.pr-ws { align-self: center; width: 150mm; display: grid; border: 0.8mm solid var(--paper-ink); border-radius: 3mm; padding: 2mm; box-sizing: border-box; }
+.pr-ws > span { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 17.5pt; line-height: 1; }
 .pr-ws-words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.6mm 6mm; }
 .pr-ws-words li { display: flex; align-items: center; gap: 2.6mm; font-size: 17pt; white-space: nowrap; }
 .pr-tick--sm { flex: 0 0 auto; width: 6.5mm; height: 6.5mm; margin: 0; }
-.pr-sent { display: flex; flex-direction: column; gap: 3mm; }
+.pr-sent { display: flex; flex-direction: column; gap: 5mm; }
 .pr-sent-item { display: flex; flex-direction: column; }
 .pr-sent-word { font-size: 20pt; line-height: 1.1; }
-.pr-sent-item .pr-hw { height: 14.8mm; }
+.pr-sent-item .pr-hw { --hw-x: 5.4mm; margin-top: 3.6mm; }
 .pr-bingo { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .pr-bingo-board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 2mm; padding: 3mm 0; }
 .pr-bingo-board + .pr-bingo-board { border-top: 0.4mm dashed var(--pr-cut); padding-top: 5mm; }
@@ -147,3 +150,6 @@
 .pr-bingo-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-auto-rows: 1fr; border: 0.8mm solid var(--paper-ink); border-radius: 3mm; overflow: hidden; }
 .pr-bingo-grid > span { display: flex; align-items: center; justify-content: center; font-size: 24pt; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 0.26mm var(--paper-ink); }
 .pr-bingo-grid > span[data-long] { font-size: 18pt; }
+/* A full practice page has room for bigger writing lines, unless the words are long. */
+.pr-prac .pr-rows-head:not([data-long]), .pr-prac .pr-row:not([data-long]) { --hw-x: 6mm; }
+.pr-prac .pr-rows { gap: 6mm; }

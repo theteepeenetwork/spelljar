@@ -75,11 +75,18 @@
 .pr-logo-body > i:nth-child(3) { bottom: 0.611em; height: 0.167em; background: var(--band-first100); }
 .pr-logo-word { font-size: 1em; }
 
-/* Handwriting lines (64px tall on the artboard). */
-.pr-hw { position: relative; width: 100%; height: 16.9mm; box-sizing: border-box; border-bottom: 0.4mm solid var(--pr-hw-base); }
-.pr-hw::before { content: ""; position: absolute; left: 0; right: 0; bottom: 4.75mm; border-top: 0.4mm dashed var(--pr-hw-mid); }
-.pr-hw::after { content: ""; position: absolute; left: 0; right: 0; top: 2.65mm; border-top: 0.26mm solid var(--pr-hw-top); }
-.pr-hw-word { position: absolute; left: 2.6mm; bottom: 2.4mm; z-index: 1; font-size: 25.5pt; line-height: 1; white-space: nowrap; color: var(--paper-ink); }
+/* Handwriting lines, drawn to Andika's own proportions so a printed word sits on them the way a child
+   should write it: small letters fill the space between the base line and the dashed line, tall letters
+   reach the top line, tails reach the bottom line. --hw-x is the height of a small letter (x).
+   Andika: x-height 0.498em, ascender 0.781em, descender 0.239em. */
+.pr-hw { --hw-x: 5mm; position: relative; width: 100%; height: calc(var(--hw-x) * 2.049); box-sizing: border-box; }
+.pr-hw > i { position: absolute; left: 0; right: 0; height: 0; }
+.pr-hw-top { top: 0; border-top: 0.26mm solid var(--pr-hw-top); }
+.pr-hw-mid { bottom: calc(var(--hw-x) * 1.48); border-top: 0.3mm dashed var(--pr-hw-mid); }
+.pr-hw-base { bottom: calc(var(--hw-x) * 0.48); border-top: 0.45mm solid var(--pr-hw-base); }
+.pr-hw-tail { bottom: 0; border-top: 0.26mm solid var(--pr-hw-top); }
+/* font-size makes the x-height equal --hw-x; bottom puts the font's baseline on the base line. */
+.pr-hw-word { position: absolute; left: 1.5mm; bottom: 0.154em; z-index: 1; font-size: calc(var(--hw-x) / 0.498); line-height: 1; white-space: nowrap; color: var(--paper-ink); }
 
 /* A band pill on paper. */
 .pr-ppill { display: inline-flex; align-items: center; padding: 1.3mm 3.2mm; border-radius: 99mm; font-size: 11.25pt; font-weight: 700; white-space: nowrap; }
