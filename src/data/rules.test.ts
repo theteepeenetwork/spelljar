@@ -72,6 +72,32 @@ describe("secure after", () => {
   });
 });
 
+describe("1:1 checks and class tests share one record", () => {
+  const rules2: RulesConfig = { secureAfter: 2, moveUp: { kind: "allTen" } };
+  const tests = [test("2026-12-03", [1])];
+  it("a word wrong in the class test shows as not yet in the 1:1 check, and right there makes it correct", () => {
+    const classTest = sheet("2026-12-03", { the: "wrong" });
+    expect(snapshotChild("c1", [classTest], tests, rules2).states.get("the")).toBe("notyet");
+    const check = sheet("2026-12-04", { the: "right" }, "check-2026-12-04");
+    expect(snapshotChild("c1", [classTest, check], tests, rules2).states.get("the")).toBe("correct");
+  });
+  it("right in a 1:1 check and right again in a class test makes a word secure, in either order", () => {
+    const check = sheet("2026-12-02", { the: "right" }, "check-2026-12-02");
+    const classTest = sheet("2026-12-03", { the: "right" });
+    expect(snapshotChild("c1", [check, classTest], tests, rules2).states.get("the")).toBe("secure");
+    const later = sheet("2026-12-04", { and: "right" }, "check-2026-12-04");
+    expect(snapshotChild("c1", [sheet("2026-12-03", { and: "right" }), later], tests, rules2).states.get("and")).toBe("secure");
+  });
+  it("a set finished in 1:1 checks moves the child on, so the next class test plans from the new set", () => {
+    const a = sheet("2026-12-02", all(1, "right"), "check-2026-12-02"), b = sheet("2026-12-04", all(1, "right"), "check-2026-12-04");
+    expect(snapshotChild("c1", [a, b], [], rules2).currentSet).toBe(2);
+  });
+  it("a word secure from class tests slips when it is wrong in a 1:1 check", () => {
+    const s = [sheet("2026-12-01", { the: "right" }), sheet("2026-12-03", { the: "right" }), sheet("2026-12-05", { the: "wrong" }, "check-2026-12-05")];
+    expect(snapshotChild("c1", s, tests, rules2).states.get("the")).toBe("slipped");
+  });
+});
+
 describe("buildHistory", () => {
   it("orders marks oldest to newest whatever order they were saved in", () => {
     const h = buildHistory([sheet("2026-11-26", { the: W }), sheet("2026-11-19", { the: R })]);
