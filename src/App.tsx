@@ -1,8 +1,9 @@
 import { useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import { useAppState } from "./data/app";
 import { useChildPanel } from "./lib/childPanel";
+import { rememberScreen } from "./lib/printReturn";
 import { useTheme } from "./lib/theme";
 import { Check11 } from "./screens/check/Check11";
 import { ChildPanel } from "./screens/child/ChildPanel";
@@ -22,6 +23,8 @@ export function App() {
   const state = useAppState();
   const panel = useChildPanel();
   const added = useWelcome();
+  const location = useLocation();
+  rememberScreen(location.pathname + location.search); // so Back on a printed page returns here
   useTheme(state.klass?.theme ?? "light", state.klass?.reduceMotion ?? false);
 
   const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;

@@ -1,5 +1,6 @@
 // The screen around a printed output: a toolbar (hidden in print) above a
 // preview of the real A4 pages.
+import { printReturn } from "../../lib/printReturn";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { BackIcon, PrintIcon } from "../../components/Icon";
@@ -35,6 +36,7 @@ export function OutputFrame({ title, description, choices, note, problem, land =
   children?: ReactNode;
 }) {
   const ref = useFitZoom(land);
+  const back = printReturn();
   const before = useRef(onBeforePrint);
   before.current = onBeforePrint;
   const ready = canPrint && !problem;
@@ -52,7 +54,7 @@ export function OutputFrame({ title, description, choices, note, problem, land =
       <style>{`@page { size: A4 ${land ? "landscape" : "portrait"}; margin: 0; }`}</style>
       <header className="pr-bar no-print">
         <div className="pr-bar-in">
-          <Link className="pr-back" to="/print"><BackIcon size={20} /><span>Back<span className="sr-only"> to Print</span></span></Link>
+          <Link className="pr-back" to={back.to}><BackIcon size={20} /><span>Back<span className="sr-only"> to {back.name}</span></span></Link>
           <div className="pr-bar-title">
             <h1 className="h">{title}</h1>
             <p className="muted">{description}</p>
