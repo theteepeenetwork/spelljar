@@ -71,6 +71,7 @@ export function PracticePageSheet({ activity, page: p, top }: { activity: Activi
 
 const FOOT: Record<Activity, string> = {
   "": "Grown-ups: say each word, then let your child write it without looking. Thank you!",
+  trace: "Grown-ups: ask your child to say each letter sound as they trace it. Thank you!",
   missing: "Grown-ups: say each word aloud if your child gets stuck. Thank you!",
   wordsearch: "Grown-ups: ask your child to say each word, and spell it aloud, as they find it. Thank you!",
   sentences: "Grown-ups: ask your child to say the sentence aloud before writing it. Thank you!",
@@ -80,6 +81,21 @@ const FOOT: Record<Activity, string> = {
 function ActivityBody({ activity, page }: { activity: Exclude<Activity, "">; page: PracticePage }) {
   const words = page.words.map((w) => w.word);
   const seed = `${page.childId}:${words.join(",")}`;
+  if (activity === "trace") {
+    // Long words get one word to trace and a wider line to write on.
+    const long = Math.max(0, ...words.map((w) => w.length)) > 8;
+    return (
+      <>
+        <p className="pr-act-how">Trace over each word{long ? "" : " twice"}. Then write it yourself on the last line.</p>
+        <div className="pr-trace" data-long={long || undefined}>
+          <div className="pr-trace-head" aria-hidden="true"><span>Trace</span>{long ? null : <span>Trace</span>}<span>Write</span></div>
+          {words.map((w) => (
+            <div className="pr-trace-row" key={w}><HandLine word={w} trace />{long ? null : <HandLine word={w} trace />}<HandLine /></div>
+          ))}
+        </div>
+      </>
+    );
+  }
   if (activity === "missing") {
     return (
       <>

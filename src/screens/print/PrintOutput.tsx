@@ -35,7 +35,7 @@ export function PrintOutput() {
     case "answer": return <AnswerSheets ctx={ctx} onChange={onChange} />;
     case "script": return <DictationScript ctx={ctx} onChange={onChange} />;
     case "check": return <CheckSheets ctx={ctx} onChange={onChange} />;
-    case "practice": case "missing": case "wordsearch": case "sentences": case "bingo": return <PracticeSheets ctx={ctx} onChange={onChange} output={output} />;
+    case "practice": case "trace": case "missing": case "wordsearch": case "sentences": case "bingo": return <PracticeSheets ctx={ctx} onChange={onChange} output={output} />;
     case "booklet": return <BookletBuilder ctx={ctx} onChange={onChange} />;
     case "cards": return <FlashCards ctx={ctx} onChange={onChange} />;
     case "wotd": return <WordOfDay ctx={ctx} onChange={onChange} />;

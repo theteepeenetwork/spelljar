@@ -171,3 +171,11 @@
 .pr-cover-inside { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm 10mm; font-size: 13pt; font-weight: 700; }
 .pr-cover-inside li { display: flex; align-items: center; gap: 3mm; }
 .pr-booklet { display: contents; }
+
+/* ---- 4d. trace and write ---------------------------------------------------------- */
+.pr-trace { display: flex; flex-direction: column; gap: 5mm; }
+.pr-trace-head, .pr-trace-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5mm; }
+.pr-trace[data-long] .pr-trace-head, .pr-trace[data-long] .pr-trace-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-trace-head { font-size: 10.5pt; font-weight: 700; color: var(--pr-ink-muted); margin-bottom: -2.4mm; }
+.pr-trace-row .pr-hw { --hw-x: 5.6mm; }
+[data-hand="joined"] .pr-trace { gap: 3mm; }

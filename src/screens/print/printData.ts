@@ -8,7 +8,7 @@ import type { Band, Test, TestGroup } from "../../data/types";
 import { getSet, listOfSet, sentenceFor, wordsOfSet } from "../../data/wordLists";
 import { addDays, fromISO, longDate } from "../../lib/dates";
 
-export const OUTPUTS = ["answer", "script", "check", "practice", "missing", "wordsearch", "sentences", "bingo", "cards", "booklet", "wotd", "record"] as const;
+export const OUTPUTS = ["answer", "script", "check", "practice", "trace", "missing", "wordsearch", "sentences", "bingo", "cards", "booklet", "wotd", "record"] as const;
 export type OutputId = (typeof OUTPUTS)[number];
 export function isOutput(x: string | undefined): x is OutputId { return !!x && (OUTPUTS as readonly string[]).includes(x); }
 
@@ -17,6 +17,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   script: { title: "Dictation script", blurb: "Words and sentences to read aloud" },
   check: { title: "Targeted check sheets", blurb: "Only the words a child got wrong" },
   practice: { title: "Look, say, cover, write, check", blurb: "Handwriting lines, three goes at each word" },
+  trace: { title: "Trace and write", blurb: "Go over each word twice, then write it" },
   missing: { title: "Missing letters", blurb: "Fill the gaps, with a word bank to help" },
   wordsearch: { title: "Wordsearch", blurb: "Find each word, across or down" },
   sentences: { title: "Sentences", blurb: "Write a sentence for each word" },
@@ -28,7 +29,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
 };
 export const OUTPUT_GROUPS: { title: string; ids: OutputId[] }[] = [
   { title: "For a test", ids: ["answer", "script", "check"] },
-  { title: "For practice", ids: ["practice", "missing", "wordsearch", "sentences", "bingo", "cards"] },
+  { title: "For practice", ids: ["practice", "trace", "missing", "wordsearch", "sentences", "bingo", "cards"] },
   { title: "Booklets", ids: ["booklet"] },
   { title: "For the wall and records", ids: ["wotd", "record"] },
 ];
@@ -221,6 +222,7 @@ export type PracticePlan = Plan<{ pages: PracticePage[]; children: number; skipp
 /** The kinds of practice sheet. "" is look, say, cover, write, check. */
 export const ACTIVITIES = [
   { id: "", label: "Look, say, cover, write, check", detail: "look, cover, write, check, then missing letters and a sentence" },
+  { id: "trace", label: "Trace and write", detail: "go over each pale word twice, then write it on the lines" },
   { id: "missing", label: "Missing letters", detail: "fill the gaps, then write the whole word" },
   { id: "wordsearch", label: "Wordsearch", detail: "find each word, across or down" },
   { id: "sentences", label: "Sentences", detail: "write a sentence for each word" },
@@ -232,7 +234,7 @@ export function activityOf(params: URLSearchParams): Activity {
   return (ACTIVITIES.find((a) => a.id === raw)?.id ?? "") as Activity;
 }
 /** The practice outputs: each activity has its own card on Print. */
-export const PRACTICE_OUTPUTS = ["practice", "missing", "wordsearch", "sentences", "bingo"] as const;
+export const PRACTICE_OUTPUTS = ["practice", "trace", "missing", "wordsearch", "sentences", "bingo"] as const;
 export type PracticeOutput = (typeof PRACTICE_OUTPUTS)[number];
 export function isPracticeOutput(o: OutputId): o is PracticeOutput { return (PRACTICE_OUTPUTS as readonly string[]).includes(o); }
 /** /print/practice keeps working for older links that carry ?sheet=. */
@@ -245,7 +247,7 @@ export function handFor(ctx: Pick<PrintCtx, "state" | "params">): "print" | "joi
   return ctx.params.get("hand") === "swap" ? (usual === "joined" ? "print" : "joined") : usual;
 }
 /** Words on one page for each kind of sheet. */
-const PER_PAGE: Record<Activity, number> = { "": 6, missing: 10, wordsearch: 10, sentences: 5, bingo: 12 };
+const PER_PAGE: Record<Activity, number> = { "": 6, trace: 10, missing: 10, wordsearch: 10, sentences: 5, bingo: 12 };
 /** Most words a child gets across the other activities: a whole set. */
 const ACTIVITY_WORDS = 10;
 

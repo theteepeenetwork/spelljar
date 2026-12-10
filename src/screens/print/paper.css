@@ -6,7 +6,8 @@
   --pr-cut: #9AA6B6;            /* dashed cut lines */
   --pr-hw-base: #6F8BA8;        /* handwriting: the line you write on */
   --pr-hw-mid: #A9BCD0;         /* handwriting: dashed mid line */
-  --pr-hw-top: #D5DFEA;         /* handwriting: faint top line */
+  --pr-hw-top: #D5DFEA;
+  --pr-trace: #B4BDC9;          /* a word to trace: pale enough to write over, dark enough to follow */         /* handwriting: faint top line */
   --pr-thumb-line: #C9D7E6;     /* picker thumbnails: ruled lines */
   --pr-thumb-rule: #9DB3CC;     /* picker preview: answer lines */
   --pr-thumb-dot: #E6DFD2;      /* picker thumbnails: not-started stones */
@@ -18,6 +19,7 @@
   --pr-hw-base: #6F8BA8;
   --pr-hw-mid: #A9BCD0;
   --pr-hw-top: #D5DFEA;
+  --pr-trace: #B4BDC9;          /* a word to trace: pale enough to write over, dark enough to follow */
   --pr-thumb-line: #C9D7E6;
   --pr-thumb-rule: #9DB3CC;
   --pr-thumb-dot: #E6DFD2;
@@ -91,6 +93,8 @@
 .pr-hw-tail { bottom: 0; border-top: 0.26mm solid var(--pr-hw-top); }
 /* font-size makes the x-height equal --hw-x; bottom puts the font's baseline on the base line. */
 .pr-hw-word { position: absolute; left: 1.5mm; bottom: var(--hw-drop); z-index: 1; font-size: calc(var(--hw-x) / var(--hw-xh)); line-height: 1; white-space: nowrap; color: var(--paper-ink); }
+
+.pr-hw-word--trace { color: var(--pr-trace); font-weight: 400; }
 
 /* A band pill on paper. */
 .pr-ppill { display: inline-flex; align-items: center; padding: 1.3mm 3.2mm; border-radius: 99mm; font-size: 11.25pt; font-weight: 700; white-space: nowrap; }

@@ -22,11 +22,11 @@ export function PaperLogo({ className = "" }: { className?: string }) {
 }
 
 /** Handwriting lines: top line, dashed mid line, base line, tail line. An optional word sits on them as it should be written. */
-export function HandLine({ word, className = "" }: { word?: string; className?: string }) {
+export function HandLine({ word, trace = false, className = "" }: { word?: string; /** Pale, to write over. */ trace?: boolean; className?: string }) {
   return (
     <div className={`pr-hw ${className}`}>
       <i className="pr-hw-top" /><i className="pr-hw-mid" /><i className="pr-hw-base" /><i className="pr-hw-tail" />
-      {word ? <span className="pr-hw-word w">{word}</span> : null}
+      {word ? <span className={`pr-hw-word w ${trace ? "pr-hw-word--trace" : ""}`}>{word}</span> : null}
     </div>
   );
 }

@@ -132,7 +132,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
           {hand}
         </>
       ) : null;
-    case "practice": case "missing": case "wordsearch": case "sentences": case "bingo":
+    case "practice": case "trace": case "missing": case "wordsearch": case "sentences": case "bingo":
       return (
         <>
           <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
