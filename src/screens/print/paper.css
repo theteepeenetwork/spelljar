@@ -104,13 +104,13 @@
 
 /* Print: each sheet is exactly one page; nothing else is on it. */
 @page pr-landscape { size: A4 landscape; margin: 0; }
-@media screen { .pr-page { display: contents; } }
+@media screen { .pr-leaf { display: contents; } }
 @media print {
   html, body { background: var(--paper); }
   /* overflow must stay visible: clipping this box makes Safari add pages. */
-  .pr-page { display: block; break-after: page; break-inside: avoid; page-break-after: always; }
-  .pr-page:last-of-type { break-after: auto; page-break-after: auto; }
-  .pr-page[data-land="true"] { page: pr-landscape; }
+  .pr-leaf { display: block; break-after: page; break-inside: avoid; page-break-after: always; }
+  .pr-leaf:last-of-type { break-after: auto; page-break-after: auto; }
+  .pr-leaf[data-land="true"] { page: pr-landscape; }
   .pr-sheet { border-radius: 0; box-shadow: none; }
 }
 /* Safari, printing to a real printer, keeps the printer's own margins whatever @page says, so the space for a
@@ -124,8 +124,8 @@
    "margin: 0" and print at full size. The @supports test matches WebKit only. */
 @media print {
   @supports (font: -apple-system-body) {
-    .pr-page { width: 210mm; height: 279.18mm; }
-    .pr-page[data-land="true"] { width: 297mm; height: 197.4mm; }
-    .pr-page > .pr-sheet { transform: scale(0.94); transform-origin: top center; }
+    .pr-leaf { width: 210mm; height: 279.18mm; }
+    .pr-leaf[data-land="true"] { width: 297mm; height: 197.4mm; }
+    .pr-leaf > .pr-sheet { transform: scale(0.94); transform-origin: top center; }
   }
 }
