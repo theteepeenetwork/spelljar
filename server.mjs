@@ -44,10 +44,12 @@ async function fileAt(path) {
 
 createServer(async (req, res) => {
   for (const [name, value] of Object.entries(SECURITY)) res.setHeader(name, value);
-  const url = new URL(req.url ?? "/", "http://x");
-  let path = decodeURIComponent(url.pathname);
+  // A malformed address (a bad % escape, say) is the visitor's mistake: answer 400, never crash.
+  let path, search = "";
+  try { const u = new URL(req.url ?? "/", "http://x"); path = decodeURIComponent(u.pathname); search = u.search; }
+  catch { res.writeHead(400, { "content-type": "text/plain" }); return res.end("Bad request"); }
   if (path === "/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
-  if (path === "/" || path === BASE) { res.writeHead(302, { location: BASE + "/" }); return res.end(); }
+  if (path === "/" || path === BASE) { res.writeHead(302, { location: BASE + "/" + search }); return res.end(); }
   if (!path.startsWith(BASE + "/")) { res.writeHead(404, { "content-type": "text/plain" }); return res.end("Not found"); }
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
 
@@ -69,4 +71,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(500, { "content-type": "text/plain" }); res.end("Server error");
   }
-}).listen(PORT, () => console.log(`Spelljar on http://localhost:${PORT}${BASE}/`));
+}).on("clientError", (_err, socket) => { if (socket.writable) socket.end("HTTP/1.1 400 Bad Request\r\n\r\n"); }).listen(PORT, () => console.log(`Spelljar on http://localhost:${PORT}${BASE}/`));
