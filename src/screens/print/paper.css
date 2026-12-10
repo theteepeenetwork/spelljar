@@ -110,3 +110,12 @@
   .pr-preview > .pr-sheet:last-of-type { break-after: auto; page-break-after: auto; }
   .pr-sheet[data-land="true"] { page: pr-landscape; }
 }
+/* Safari, printing to a real printer, keeps the printer's own margins whatever @page says, so the space for a
+   page is a little under A4 and a full-size sheet spills onto a second, blank page. There the sheet is drawn at
+   94% (197 by 279mm), which fits inside the margins of ordinary office printers. Other browsers honour
+   "margin: 0" and print at full size. The @supports test matches WebKit only. */
+@media print {
+  @supports (font: -apple-system-body) and (-webkit-appearance: none) {
+    .pr-sheet { zoom: 0.94; margin: 0 auto; }
+  }
+}
