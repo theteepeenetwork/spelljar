@@ -22,6 +22,8 @@ export interface ClassInfo {
   secureAfter: SecureAfter;
   theme: Theme;
   reduceMotion: boolean;
+  /** Letters on printed sheets for children. Missing on older records: print letters. */
+  handwriting?: Handwriting;
   moveUp: MoveUpRule;
   createdAt: string;
 }
@@ -93,3 +95,6 @@ export const STATE_LABEL: Record<WordState, string> = {
 export const STATE_LABEL_GENTLE: Record<WordState, string> = {
   secure: "Secure", correct: "Right last time", notyet: "Still learning", slipped: "Needs another look", unchecked: "Not tried yet",
 };
+
+/** How spelling words are written on printed sheets: print letters (Andika) or joined handwriting (Playwrite England Joined). */
+export type Handwriting = "print" | "joined";

@@ -10,7 +10,7 @@ import { importHubClass, parseHubBackup, type HubClass, type HubImportReport } f
 import { classProgress } from "../../data/selectors";
 import { MemoryStore } from "../../data/storage";
 import { SpelljarStore, type SpelljarBackup } from "../../data/store";
-import type { Band, MoveUpRule, SecureAfter, TestDay, Theme, WordsPerTest } from "../../data/types";
+import type { Band, MoveUpRule, SecureAfter, TestDay, Theme, WordsPerTest, Handwriting } from "../../data/types";
 import { LISTS, setRangeLabel } from "../../data/wordLists";
 import { DAYS, todayISO } from "../../lib/dates";
 import "./settings.css";
@@ -324,6 +324,8 @@ function ListsSection() {
 // ---- Appearance -------------------------------------------------------------
 const THEMES: Option<Theme>[] = [{ value: "light", label: "Light" }, { value: "dark", label: "Dark" }, { value: "device", label: "Match my device" }];
 
+const HANDS: Option<Handwriting>[] = [{ value: "print", label: "Print letters" }, { value: "joined", label: "Joined handwriting" }];
+
 function LookSection() {
   const { klass } = useAppState();
   if (!klass) return null;
@@ -334,6 +336,9 @@ function LookSection() {
       <label className="st-toggle">Reduce motion (celebrations become a simple tick)
         <input type="checkbox" className="st-check" checked={klass.reduceMotion} onChange={(e) => store.updateClass({ reduceMotion: e.target.checked })} />
       </label>
+      <Choice<Handwriting> label="Letters on printed sheets" value={klass.handwriting === "joined" ? "joined" : "print"} options={HANDS} onChange={(handwriting) => store.updateClass({ handwriting })} />
+      <p className="st-hand" aria-hidden="true"><span className="w" data-hand={klass.handwriting === "joined" ? "joined" : "print"}>because</span></p>
+      <p className="muted st-small">For the sheets children write on and read: practice sheets, check sheets, flash cards, bingo and the word of the day. The writing lines are redrawn to fit. Wordsearch grids, the dictation script and everything on screen stay in print letters.</p>
     </section>
   );
 }
@@ -383,7 +388,7 @@ function DataSection() {
   const hubTooBig = !!report && report.pupils > MAX_PUPILS;
   const doHub = () => {
     if (!hub || !hubResult) return;
-    const keep = { theme: klass.theme, reduceMotion: klass.reduceMotion }; // how this device looks is not the Hub's to change
+    const keep = { theme: klass.theme, reduceMotion: klass.reduceMotion, ...(klass.handwriting ? { handwriting: klass.handwriting } : {}) }; // how this device looks is not the Hub's to change
     try {
       store.restore(hubResult.backup);
       store.updateClass(keep);

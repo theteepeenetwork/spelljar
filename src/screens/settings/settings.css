@@ -124,3 +124,6 @@
   .st-opt { padding: 0 14px; }
   .st-more-name { font-size: 24px; }
 }
+.st-hand { margin: 0; padding: 6px 16px 10px; border-radius: var(--radius-md); background: var(--surface); border: 2px solid var(--line); align-self: flex-start; }
+.st-hand .w { font-size: 34px; line-height: 1.6; }
+.st-hand .w[data-hand="joined"] { font-family: var(--font-joined); font-weight: 400; font-variant-ligatures: normal; font-feature-settings: normal; }

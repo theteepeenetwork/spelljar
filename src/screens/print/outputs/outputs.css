@@ -153,3 +153,8 @@
 /* A full practice page has room for bigger writing lines, unless the words are long. */
 .pr-prac .pr-rows-head:not([data-long]), .pr-prac .pr-row:not([data-long]) { --hw-x: 6mm; }
 .pr-prac .pr-rows { gap: 6mm; }
+[data-hand="joined"] .pr-sent-item .pr-hw { --hw-x: 4.4mm; }
+[data-hand="joined"] .pr-sent-word { line-height: 1.5; }
+[data-hand="joined"] .pr-sent { gap: 2.4mm; }
+[data-hand="joined"] .pr-sent-item .pr-hw { margin-top: 2.4mm; }
+[data-hand="joined"] .pr-sent-word { line-height: 1.35; }

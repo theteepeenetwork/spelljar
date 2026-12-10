@@ -79,14 +79,18 @@
    should write it: small letters fill the space between the base line and the dashed line, tall letters
    reach the top line, tails reach the bottom line. --hw-x is the height of a small letter (x).
    Andika: x-height 0.498em, ascender 0.781em, descender 0.239em. */
-.pr-hw { --hw-x: 5mm; position: relative; width: 100%; height: calc(var(--hw-x) * 2.049); box-sizing: border-box; }
+.pr-sheet { --hw-xh: 0.498; --hw-asc: 1.569; --hw-desc: 0.48; --hw-drop: 0.154em; }
+/* Playwrite England Joined: x-height 0.519em, ascender 0.890em, descender 0.394em. Taller loops, so taller lines. */
+[data-hand="joined"] .pr-sheet { --hw-xh: 0.519; --hw-asc: 1.715; --hw-desc: 0.759; --hw-drop: 0.344em; }
+[data-hand="joined"] .pr-sheet :is(.pr-hw-word, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-family: var(--font-joined); font-weight: 400; font-feature-settings: normal; font-variant-ligatures: normal; }
+.pr-hw { --hw-x: 5mm; position: relative; width: 100%; height: calc(var(--hw-x) * (var(--hw-asc) + var(--hw-desc))); box-sizing: border-box; }
 .pr-hw > i { position: absolute; left: 0; right: 0; height: 0; }
 .pr-hw-top { top: 0; border-top: 0.26mm solid var(--pr-hw-top); }
-.pr-hw-mid { bottom: calc(var(--hw-x) * 1.48); border-top: 0.3mm dashed var(--pr-hw-mid); }
-.pr-hw-base { bottom: calc(var(--hw-x) * 0.48); border-top: 0.45mm solid var(--pr-hw-base); }
+.pr-hw-mid { bottom: calc(var(--hw-x) * (1 + var(--hw-desc))); border-top: 0.3mm dashed var(--pr-hw-mid); }
+.pr-hw-base { bottom: calc(var(--hw-x) * var(--hw-desc)); border-top: 0.45mm solid var(--pr-hw-base); }
 .pr-hw-tail { bottom: 0; border-top: 0.26mm solid var(--pr-hw-top); }
 /* font-size makes the x-height equal --hw-x; bottom puts the font's baseline on the base line. */
-.pr-hw-word { position: absolute; left: 1.5mm; bottom: 0.154em; z-index: 1; font-size: calc(var(--hw-x) / 0.498); line-height: 1; white-space: nowrap; color: var(--paper-ink); }
+.pr-hw-word { position: absolute; left: 1.5mm; bottom: var(--hw-drop); z-index: 1; font-size: calc(var(--hw-x) / var(--hw-xh)); line-height: 1; white-space: nowrap; color: var(--paper-ink); }
 
 /* A band pill on paper. */
 .pr-ppill { display: inline-flex; align-items: center; padding: 1.3mm 3.2mm; border-radius: 99mm; font-size: 11.25pt; font-weight: 700; white-space: nowrap; }

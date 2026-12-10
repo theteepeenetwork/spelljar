@@ -11,6 +11,7 @@
   /* Type families */
   --font-ui: "Figtree", system-ui, sans-serif;      /* everything a teacher reads */
   --font-heading: "Nunito", system-ui, sans-serif;  /* headings, numbers, buttons */
+  --font-joined: "Playwrite GB J", "Andika", cursive; /* ONLY spelling words on printed sheets, when the class chooses joined handwriting */
   --font-word: "Andika", sans-serif;                /* ONLY spelling words: single-storey a/g, clear l I 1 */
 
   /* Type scale (size / line-height) */

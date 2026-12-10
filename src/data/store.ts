@@ -45,7 +45,7 @@ export function saneClass(k: unknown): ClassInfo | null {
     id: typeof c.id === "string" ? c.id : "class", name: c.name!, yearGroup: typeof c.yearGroup === "string" ? c.yearGroup : "",
     testDay: typeof c.testDay === "string" ? c.testDay : "Thursday", wordsPerTest: [10, 20, 30, 40].includes(c.wordsPerTest as number) ? c.wordsPerTest! : 20,
     secureAfter: [1, 2, 3, 4].includes(c.secureAfter as number) ? c.secureAfter! : 2, theme: typeof c.theme === "string" ? c.theme : "light",
-    reduceMotion: c.reduceMotion === true, moveUp, createdAt: typeof c.createdAt === "string" ? c.createdAt : "",
+    reduceMotion: c.reduceMotion === true, ...(c.handwriting === "joined" ? { handwriting: "joined" as const } : {}), moveUp, createdAt: typeof c.createdAt === "string" ? c.createdAt : "",
   };
 }
 function saneChildren(v: unknown): Child[] {
