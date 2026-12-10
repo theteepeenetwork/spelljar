@@ -13,7 +13,7 @@ import type { Test } from "../../data/types";
 import { dayName, longDate, shortDayDate, todayISO } from "../../lib/dates";
 import { Choices } from "./Choices";
 import {
-  OUTPUT_GROUPS, OUTPUT_INFO, answerPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
+  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, answerPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
   type OutputId, type PrintCtx, type Problem,
 } from "./printData";
 import "./paper.css";
@@ -73,7 +73,7 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
       const p = practicePlan(ctx); if (!p.ok) return bad(p.problem);
       return {
         lead: p.one ? p.one.name : `Everyone · ${plural(p.children, "pupil")}`, pages: p.pages.length,
-        detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · look, cover, write, check, then missing letters and a sentence`,
+        detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · ${ACTIVITIES.find((a) => a.id === p.activity)!.detail}`,
       };
     }
     case "cards": {

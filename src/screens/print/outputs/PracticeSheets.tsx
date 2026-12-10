@@ -1,10 +1,12 @@
 // 4. Practice sheets (S-PrintPractice): look, say, cover, write, check with
 // handwriting lines; missing letters; write a sentence. One per child.
+// The "Activity" choice swaps the body for missing letters, a wordsearch,
+// sentences or bingo boards, on the same header and footer.
 import { useMemo } from "react";
 import { Choices } from "../Choices";
 import { OutputFrame } from "../OutputFrame";
-import { PaperLogo, Sheet } from "../paper";
-import { OUTPUT_INFO, nameList, plural, practicePlan, weekOf } from "../printData";
+import { HandLine, PaperLogo, Sheet } from "../paper";
+import { ACTIVITIES, OUTPUT_INFO, bingoBoards, missingLetters, nameList, plural, practicePlan, weekOf, wordsearch, type Activity, type PracticePage } from "../printData";
 import { WordRows, type OutputProps } from "./shared";
 
 export function PracticeSheets({ ctx, onChange }: OutputProps) {
@@ -25,34 +27,102 @@ export function PracticeSheets({ ctx, onChange }: OutputProps) {
           <p className="muted">{plan.one ? `${plan.one.name} has finished every list and has no word to look at again.` : "Everyone has finished every list."} Choose a set under “Which words” to print it anyway.</p>
         </div>
       ) : pages.map((p) => (
-        <Sheet key={`${p.childId}-${p.part}`} className="pr-prac" label={`Practice sheet for ${p.name}${p.parts > 1 ? `, page ${p.part} of ${p.parts}` : ""}`}>
+        <Sheet key={`${p.childId}-${p.part}`} className="pr-prac" data-activity={plan.activity || undefined} label={`Practice sheet for ${p.name}${p.parts > 1 ? `, page ${p.part} of ${p.parts}` : ""}`}>
           <div className="pr-doc-top"><PaperLogo className="pr-logo--lg" /><span className="muted">{top}{p.parts > 1 ? ` · page ${p.part} of ${p.parts}` : ""}</span></div>
           <div className="pr-prac-title">
             <div>
               <h1 className="h">{p.possessive} spellings</h1>
-              <p>{p.subtitle}</p>
+              <p>{plan.activity === "" ? p.subtitle : `${ACTIVITIES.find((a) => a.id === plan.activity)!.label} · ${p.subtitle}`}</p>
             </div>
             {p.pill ? <span className="pr-ppill" data-band={p.band}>{p.pill}</span> : null}
           </div>
+          {plan.activity === "" ? (
+            <>
           <div className="pr-steps">
-            <span data-step="1">1 Look and say</span><span aria-hidden="true">→</span>
-            <span data-step="2">2 Cover and write</span><span aria-hidden="true">→</span>
-            <span data-step="3">3 Check and tick</span>
-          </div>
-          <WordRows words={p.words.map((w) => w.word)} />
-          <div className="pr-prac-boxes">
-            <div className="pr-box">
-              <h2 className="h">Missing letters</h2>
-              {p.missing.map((m, i) => <span className="pr-missing w" key={i}>{m}</span>)}
-            </div>
-            <div className="pr-box pr-box--wide">
-              <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
-              <div className="pr-hw" /><div className="pr-hw" />
-            </div>
-          </div>
-          <p className="pr-prac-foot muted">Grown-ups: say each word, then let your child write it without looking. Thank you!</p>
+                <span data-step="1">1 Look and say</span><span aria-hidden="true">→</span>
+                <span data-step="2">2 Cover and write</span><span aria-hidden="true">→</span>
+                <span data-step="3">3 Check and tick</span>
+              </div>
+              <WordRows words={p.words.map((w) => w.word)} />
+              <div className="pr-prac-boxes">
+                <div className="pr-box">
+                  <h2 className="h">Missing letters</h2>
+                  {p.missing.map((m, i) => <span className="pr-missing w" key={i}>{m}</span>)}
+                </div>
+                <div className="pr-box pr-box--wide">
+                  <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
+                  <div className="pr-hw" /><div className="pr-hw" />
+                </div>
+              </div>
+            </>
+          ) : <ActivityBody activity={plan.activity} page={p} />}
+          <p className="pr-prac-foot muted">{FOOT[plan.activity]}</p>
         </Sheet>
       ))}
     </OutputFrame>
+  );
+}
+
+const FOOT: Record<Activity, string> = {
+  "": "Grown-ups: say each word, then let your child write it without looking. Thank you!",
+  missing: "Grown-ups: say each word aloud if your child gets stuck. Thank you!",
+  wordsearch: "Grown-ups: ask your child to say each word, and spell it aloud, as they find it. Thank you!",
+  sentences: "Grown-ups: ask your child to say the sentence aloud before writing it. Thank you!",
+  bingo: "To play: a grown-up reads the words in any order. Cover each word you hear. A full line wins!",
+};
+
+function ActivityBody({ activity, page }: { activity: Exclude<Activity, "">; page: PracticePage }) {
+  const words = page.words.map((w) => w.word);
+  const seed = `${page.childId}:${words.join(",")}`;
+  if (activity === "missing") {
+    return (
+      <>
+        <p className="pr-act-how">Fill in the missing letters. Then write the whole word.</p>
+        <div className="pr-miss">
+          {words.map((w) => (
+            <div className="pr-miss-row" key={w}><span className="pr-missing w">{missingLetters(w)}</span><HandLine /></div>
+          ))}
+        </div>
+      </>
+    );
+  }
+  if (activity === "wordsearch") {
+    const ws = wordsearch(words, seed);
+    return (
+      <>
+        <p className="pr-act-how">Find each word. Words go across <span aria-hidden="true">→</span> or down <span aria-hidden="true">↓</span>. Tick each one when you find it.</p>
+        <div className="pr-ws" style={{ gridTemplateColumns: `repeat(${ws.size}, 1fr)` }} role="img" aria-label={`Wordsearch, ${ws.size} by ${ws.size} letters`}>
+          {ws.cells.map((c, i) => <span className="w" key={i}>{c}</span>)}
+        </div>
+        <ul className="pr-ws-words">
+          {ws.placed.map((w) => <li key={w}><span className="pr-tick pr-tick--sm" role="img" aria-label="tick box" /><span className="w">{w}</span></li>)}
+        </ul>
+      </>
+    );
+  }
+  if (activity === "sentences") {
+    return (
+      <>
+        <p className="pr-act-how">Write a sentence for each word. Start with a capital letter and end with a full stop.</p>
+        <div className="pr-sent">
+          {words.map((w) => (
+            <div className="pr-sent-item" key={w}><span className="pr-sent-word w">{w}</span><div className="pr-hw" /><div className="pr-hw" /></div>
+          ))}
+        </div>
+      </>
+    );
+  }
+  const { cols, boards } = bingoBoards(words, seed);
+  return (
+    <div className="pr-bingo">
+      {boards.map((board, i) => (
+        <div className="pr-bingo-board" key={i}>
+          <h2 className="h">Board {i + 1}</h2>
+          <div className="pr-bingo-grid" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+            {board.map((w) => <span className="w" key={w} data-long={w.length > 9 || undefined}>{w}</span>)}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }

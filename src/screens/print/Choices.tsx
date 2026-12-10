@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import type { Test } from "../../data/types";
 import { ALL_SETS, listOfSet } from "../../data/wordLists";
 import { longDate } from "../../lib/dates";
-import { plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
+import { ACTIVITIES, activityOf, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
 
 export type ChangeParams = (next: URLSearchParams) => void;
 
@@ -126,6 +126,13 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
     case "practice":
       return (
         <>
+          <Field label="Activity">
+            {(id) => (
+              <select id={id} className="field" value={activityOf(p)} onChange={(e) => onChange(withParam(p, "sheet", e.target.value))}>
+                {ACTIVITIES.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}
+              </select>
+            )}
+          </Field>
           <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
           <SetSelect value={set} ownLabel={pupil ? "Their own words" : "Each child’s own words"} onChange={(v) => onChange(withParam(p, "set", v))} />
         </>

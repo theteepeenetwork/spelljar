@@ -7,6 +7,7 @@ import { SpelljarStore, checkTestId, cleanNames, sheetKey } from "./store";
 import { MemoryStore, type SyncRecord } from "./storage";
 import { LAST_SET, wordsOfSet } from "./wordLists";
 import sample from "../../data/sample-class.json";
+import { bingoBoards, wordsearch } from "../screens/print/printData";
 
 const TODAY = "2026-12-09"; // a Wednesday; the next test is Thursday 10 Dec
 const clock = () => new Date("2026-12-09T09:00:00");
@@ -256,5 +257,26 @@ describe("robustness: what is on the device is never trusted blindly", () => {
     expect(s.tests[0].absent).toEqual([]);
     // Reading repairs nothing on the device: the saved record is as it was.
     expect(JSON.parse(kv.get("spelljar/v1/class")!)).toEqual({ id: "k", name: "Year 3 Rowan" });
+  });
+});
+
+describe("practice activities", () => {
+  const words = ["cold", "coming", "couldn't", "cried", "dark", "did", "didn't", "different", "dog", "door"];
+  it("wordsearch: every word is in the grid, across or down, and a reprint is identical", () => {
+    const ws = wordsearch(words, "c01");
+    expect(ws.placed).toEqual(words);
+    expect(ws.cells).toHaveLength(ws.size * ws.size);
+    const rows = Array.from({ length: ws.size }, (_, r) => ws.cells.slice(r * ws.size, (r + 1) * ws.size).join(""));
+    const cols = Array.from({ length: ws.size }, (_, c) => rows.map((r) => r[c]).join(""));
+    for (const w of words) { const plain = w.replace(/[^a-z]/g, ""); expect([...rows, ...cols].some((line) => line.includes(plain))).toBe(true); }
+    expect(wordsearch(words, "c01").cells).toEqual(ws.cells);
+    expect(wordsearch(["extraordinarily", "cat"], "x").size).toBeGreaterThan(15);
+  });
+  it("bingo: two boards of nine from a set of ten, in different orders", () => {
+    const { cols, boards } = bingoBoards(words, "c01");
+    expect(cols).toBe(3);
+    expect(boards.map((b) => b.length)).toEqual([9, 9]);
+    expect(boards[0]).not.toEqual(boards[1]);
+    expect(bingoBoards(words.slice(0, 6), "c01").boards[0]).toHaveLength(6);
   });
 });

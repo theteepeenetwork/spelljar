@@ -211,7 +211,70 @@ export function checkPlan(ctx: PrintCtx): CheckPlan {
 // ---- 4. practice sheets ------------------------------------------------------
 export interface PracticeWord { word: string; again: boolean; }
 export interface PracticePage { childId: string; name: string; possessive: string; subtitle: string; pill: string; band: Band; words: PracticeWord[]; missing: string[]; sentenceWord: string; part: number; parts: number; }
-export type PracticePlan = Plan<{ pages: PracticePage[]; children: number; skipped: string[]; set: number | null; one: ChildRow | null }>;
+export type PracticePlan = Plan<{ pages: PracticePage[]; children: number; skipped: string[]; set: number | null; one: ChildRow | null; activity: Activity }>;
+/** The kinds of practice sheet. "" is look, say, cover, write, check. */
+export const ACTIVITIES = [
+  { id: "", label: "Look, say, cover, write, check", detail: "look, cover, write, check, then missing letters and a sentence" },
+  { id: "missing", label: "Missing letters", detail: "fill the gaps, then write the whole word" },
+  { id: "wordsearch", label: "Wordsearch", detail: "find each word, across or down" },
+  { id: "sentences", label: "Sentences", detail: "write a sentence for each word" },
+  { id: "bingo", label: "Bingo boards", detail: "two boards each, cut along the dashed line" },
+] as const;
+export type Activity = (typeof ACTIVITIES)[number]["id"];
+export function activityOf(params: URLSearchParams): Activity {
+  const raw = params.get("sheet") ?? "";
+  return (ACTIVITIES.find((a) => a.id === raw)?.id ?? "") as Activity;
+}
+/** Words on one page for each kind of sheet. */
+const PER_PAGE: Record<Activity, number> = { "": 6, missing: 10, wordsearch: 10, sentences: 5, bingo: 12 };
+/** Most words a child gets across the other activities: a whole set. */
+const ACTIVITY_WORDS = 10;
+
+/** The same shuffle every time for the same seed, so a reprint matches the copy already sent home. */
+export function seeded(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export function shuffled<T>(items: T[], rnd: () => number): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+export interface Wordsearch { size: number; cells: string[]; placed: string[]; }
+/** A square grid with each word written across or down (never backwards or diagonal: these are six- to nine-year-olds). */
+export function wordsearch(words: string[], seed: string): Wordsearch {
+  const plain = (w: string) => [...w.toLowerCase()].filter((c) => /\p{L}/u.test(c));
+  const longest = Math.max(0, ...words.map((w) => plain(w).length));
+  for (let size = Math.max(10, longest + 1); ; size++) {
+    const rnd = seeded(`${seed}:${size}`);
+    const grid: string[] = Array(size * size).fill("");
+    const placed: string[] = [];
+    // Longest first: they are the hardest to fit.
+    for (const word of [...words].sort((a, b) => plain(b).length - plain(a).length)) {
+      const letters = plain(word);
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const down = rnd() < 0.5;
+        const r = Math.floor(rnd() * (down ? size - letters.length + 1 : size)), c = Math.floor(rnd() * (down ? size : size - letters.length + 1));
+        const at = (i: number) => (down ? (r + i) * size + c : r * size + c + i);
+        if (!letters.every((ch, i) => grid[at(i)] === "" || grid[at(i)] === ch)) continue;
+        letters.forEach((ch, i) => { grid[at(i)] = ch; });
+        placed.push(word); break;
+      }
+    }
+    if (placed.length < words.length && size < 16) continue; // did not all fit: try a bigger grid
+    const fill = "abcdefghiklmnoprstuwy";
+    return { size, cells: grid.map((ch) => ch || fill[Math.floor(rnd() * fill.length)]), placed: words.filter((w) => placed.includes(w)) };
+  }
+}
+
+/** Two bingo boards for one child: the same words, in a different order on each. */
+export function bingoBoards(words: string[], seed: string): { cols: number; boards: string[][] } {
+  const n = words.length >= 9 ? 9 : words.length >= 6 ? 6 : words.length >= 4 ? 4 : words.length;
+  const cols = n === 9 || n === 6 ? 3 : n === 4 ? 2 : Math.max(1, n);
+  return { cols, boards: [0, 1].map((i) => shuffled(words, seeded(`${seed}:${i}`)).slice(0, n)) };
+}
 /** The artboard's sheet: six words, three with missing letters, one sentence. */
 export const PRACTICE_WORDS = 6;
 
@@ -219,7 +282,7 @@ const COUNT_WORD = ["no", "one", "two", "three", "four", "five", "six", "seven",
 function againPhrase(n: number): string { return `${COUNT_WORD[n] ?? n} ${n === 1 ? "word" : "words"} to look at again`; }
 export function possessive(name: string): string { return /s$/i.test(name) ? `${name}’` : `${name}’s`; }
 
-function practiceFor(row: ChildRow, forced: number | null): { words: PracticeWord[]; subtitle: string; set: number | null } | null {
+function practiceFor(row: ChildRow, forced: number | null, max: number = PRACTICE_WORDS): { words: PracticeWord[]; subtitle: string; set: number | null } | null {
   const p = row.progress;
   if (forced !== null) {
     return { words: wordsOfSet(forced).map((word) => ({ word, again: p.states.get(word) === "slipped" })), subtitle: `Set ${forced}`, set: forced };
@@ -228,12 +291,12 @@ function practiceFor(row: ChildRow, forced: number | null): { words: PracticeWor
   const inSet = new Set(cur?.words.map((w) => w.word) ?? []);
   // One page per child: up to two words to look at again, then focus words in set order.
   const again = p.slippedWords.map((s) => s.word).filter((w) => !inSet.has(w)).slice(0, MAX_SLIPPED);
-  const chosen = new Set(p.focusWords.slice(0, PRACTICE_WORDS - again.length));
+  const chosen = new Set(p.focusWords.slice(0, max - again.length));
   if (cur) {
     // Top up from the current set: words still to learn first, secure words last.
     const order = ["slipped", "notyet", "unchecked", "correct", "secure"];
     const rest = cur.words.filter((w) => !chosen.has(w.word)).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
-    for (const w of rest) { if (chosen.size + again.length >= PRACTICE_WORDS) break; chosen.add(w.word); }
+    for (const w of rest) { if (chosen.size + again.length >= max) break; chosen.add(w.word); }
   }
   const fromSet = cur ? cur.words.filter((w) => chosen.has(w.word)).map((w) => ({ word: w.word, again: w.state === "slipped" })) : [];
   const words = [...fromSet, ...again.map((word) => ({ word, again: true }))];
@@ -264,12 +327,13 @@ function chunkEvenly<T>(items: T[], max: number): T[][] {
 export function practicePlan(ctx: PrintCtx): PracticePlan {
   const p = pickPupil(ctx); if (!p.ok) return p;
   const s = pickSet(ctx); if (!s.ok) return s;
+  const activity = activityOf(ctx.params);
   const pages: PracticePage[] = []; const skipped: string[] = []; let children = 0;
   for (const row of p.rows) {
-    const made = practiceFor(row, s.set);
+    const made = practiceFor(row, s.set, activity === "" ? PRACTICE_WORDS : ACTIVITY_WORDS);
     if (!made) { skipped.push(row.name); continue; }
     children++;
-    const chunks = chunkEvenly(made.words, PRACTICE_WORDS);
+    const chunks = chunkEvenly(made.words, PER_PAGE[activity]);
     const setForPill = made.set ?? row.progress.slippedWords[0]?.set ?? null;
     chunks.forEach((words, i) => pages.push({
       childId: row.child.id, name: row.name, possessive: possessive(row.name), subtitle: made.subtitle,
@@ -277,7 +341,7 @@ export function practicePlan(ctx: PrintCtx): PracticePlan {
       words, missing: words.slice(0, 3).map((w) => missingLetters(w.word)), sentenceWord: (words[1] ?? words[0]).word, part: i + 1, parts: chunks.length,
     }));
   }
-  return { ok: true, pages, children, skipped, set: s.set, one: p.one };
+  return { ok: true, pages, children, skipped, set: s.set, one: p.one, activity };
 }
 
 /** "week of 14 December": the Monday the sheet goes home for. */
