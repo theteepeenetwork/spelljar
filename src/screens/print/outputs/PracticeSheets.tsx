@@ -16,7 +16,7 @@ export function PracticeSheets({ ctx, onChange }: OutputProps) {
   const nobody = pages.length === 0;
   return (
     <OutputFrame title={title} canPrint={!nobody}
-      description={nobody ? OUTPUT_INFO.practice.blurb : <>{plan.one ? plan.one.name : plural(children, "child", "children")} · {plan.set !== null ? `set ${plan.set}` : "their own words"} · {plural(pages.length, "page")}</>}
+      description={nobody ? OUTPUT_INFO.practice.blurb : <>{plan.one ? plan.one.name : plural(children, "pupil")} · {plan.set !== null ? `set ${plan.set}` : "their own words"} · {plural(pages.length, "page")}</>}
       choices={<Choices output="practice" ctx={ctx} onChange={onChange} />}
       note={skipped.length && !nobody ? `Left out, with every list finished and nothing to look at again: ${nameList(skipped)}.` : null}>
       {nobody ? (

@@ -15,7 +15,7 @@ export function ClassRecord({ ctx }: OutputProps) {
   const klass = ctx.state.klass;
   const latest = ctx.progress.latest;
   return (
-    <OutputFrame title={title} description={<>{plural(children, "child", "children")} · {plural(pages.length, "page")}</>}>
+    <OutputFrame title={title} description={<>{plural(children, "pupil")} · {plural(pages.length, "page")}</>}>
       {pages.map((rows, i) => (
         <Sheet key={i} className="pr-doc pr-rec" label={`Class record, page ${i + 1} of ${pages.length}`}>
           <div className="pr-doc-top"><PaperLogo /><span className="muted">{klass?.name} · {fullDate(ctx.today)} · page {i + 1} of {pages.length}</span></div>
@@ -43,7 +43,7 @@ export function ClassRecord({ ctx }: OutputProps) {
               ))}
             </tbody>
           </table>
-          {i === pages.length - 1 ? <p className="pr-rec-foot muted">Secure: right {klass?.secureAfter ?? 3} times in a row. Right last time: right in the latest check. Slipped: right before, wrong last time.</p> : null}
+          {i === pages.length - 1 ? <p className="pr-rec-foot muted">Secure: right {(klass?.secureAfter ?? 2) === 1 ? "once" : (klass?.secureAfter ?? 2) === 2 ? "twice in a row" : `${klass?.secureAfter} times in a row`}. Right last time: right the last time the word was tested. Slipped: right before, wrong last time.</p> : null}
         </Sheet>
       ))}
     </OutputFrame>

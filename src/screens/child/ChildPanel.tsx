@@ -83,7 +83,7 @@ function Panel({ row, onClose }: { row: ChildRow; onClose: () => void }) {
   else {
     if (nothingYet) steps.push(`Start with a 1:1 check to see which words ${row.name} already knows.`);
     if (p.focusWords.length) steps.push(<>Practise <Words words={p.focusWords} /> this week.</>);
-    if (slipped.length) steps.push(<>Add <Words words={slipped.map((s) => s.word)} /> back into {testDay}’s test.</>);
+    if (slipped.length) steps.push(<><Words words={slipped.map((s) => s.word)} /> will be back in {testDay}’s test.</>);
     if (p.flags.noGain) steps.push(`Same set for ${NO_GAIN_TESTS} tests: try a 1:1 check.`);
     if (curSet && !nothingYet) {
       const need = Math.max(1, curSet.words.length - 1);
@@ -111,7 +111,7 @@ function Panel({ row, onClose }: { row: ChildRow; onClose: () => void }) {
 
         <div className="cp-journey">
           <span className="cp-strip" role="img" aria-label={stripLabel(p)}>
-            {p.sets.map((s) => <span key={s.set} className={LIST_START.has(s.set) ? "cp-dot cp-list-start" : "cp-dot"} data-kind={kindOf(s, s.set === cur)} />)}
+            {p.sets.map((s) => <span key={s.set} className={LIST_START.has(s.set) ? "cp-dot cp-list-start" : "cp-dot"} data-kind={kindOf(s, s.set === cur, cur !== null && s.set > cur)} />)}
           </span>
           <span className="muted cp-strip-note">Sets {FIRST_SET}–{LAST_SET}{p.reviewSets.length ? ` · pink ring: ${setList(p.reviewSets)}` : ""}</span>
         </div>

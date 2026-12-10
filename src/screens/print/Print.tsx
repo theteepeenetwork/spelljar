@@ -66,21 +66,21 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
       const p = checkPlan(ctx); if (!p.ok) return bad(p.problem);
       return {
         lead: `Test on ${longDate(p.test.date)}`, test: p.test, pages: p.pages.length,
-        detail: p.nobody ? "Nobody has a word marked wrong in this test." : `${plural(p.children, "child", "children")} with a word to try again · only their own words, with lines to write on`,
+        detail: p.nobody ? "Nobody has a word marked wrong in this test." : `${plural(p.children, "pupil")} with a word to try again · only their own words, with lines to write on`,
       };
     }
     case "practice": {
       const p = practicePlan(ctx); if (!p.ok) return bad(p.problem);
       return {
-        lead: p.one ? p.one.name : `Everyone · ${plural(p.children, "child", "children")}`, pages: p.pages.length,
+        lead: p.one ? p.one.name : `Everyone · ${plural(p.children, "pupil")}`, pages: p.pages.length,
         detail: `${p.set !== null ? `Set ${p.set}` : "Focus words and slipped words, topped up from their set"} · look, cover, write, check, then missing letters and a sentence`,
       };
     }
     case "cards": {
       const p = flashPlan(ctx); if (!p.ok) return bad(p.problem);
       return {
-        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "child", "children")}`, pages: flashSheetCount(p.pages, isStacked(p, ctx.params)),
-        detail: isStacked(p, ctx.params) ? "Stack and cut: a name card on top of each child’s pile · a pink dot marks a word to look at again" : "Ten cards to a page, one set each · a pink dot marks a word to look at again",
+        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "pupil")}`, pages: flashSheetCount(p.pages, isStacked(p, ctx.params)),
+        detail: isStacked(p, ctx.params) ? "Stack and cut: a name card on top of each child’s pile · a pink ring marks a word to look at again" : "Ten cards to a page, one set each · a pink ring marks a word to look at again",
       };
     }
     case "wotd": {
@@ -93,7 +93,7 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
     }
     case "record": {
       const p = recordPlan(ctx); if (!p.ok) return bad(p.problem);
-      return { lead: ctx.state.klass?.name ?? "", pages: p.pages.length, detail: `${plural(p.children, "child", "children")}, A to Z · current set, word counts and next step` };
+      return { lead: ctx.state.klass?.name ?? "", pages: p.pages.length, detail: `${plural(p.children, "pupil")}, A to Z · current set, word counts and next step` };
     }
   }
 }

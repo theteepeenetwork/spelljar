@@ -1,6 +1,7 @@
 // Progress (SPEC §4.4): view only. Summary, the class journey, most often wrong,
 // and every child's sets. reference/S-Progress-L, S-Progress-P, S-Empty-P.
 // Nothing on this screen calls a store action: selecting things is view state.
+import { planDateFor } from "../plan/planDate";
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { StarIcon } from "../../components/Icon";
@@ -12,13 +13,13 @@ import { mostMissed, shortName, type ChildRow, type ClassProgress } from "../../
 import type { Band } from "../../data/types";
 import { ALL_SETS, FIRST_SET, LAST_SET, LISTS, listOfSet } from "../../data/wordLists";
 import { useChildPanel } from "../../lib/childPanel";
-import { dayName, longDate } from "../../lib/dates";
+import { dayName, longDate, shortDayDate } from "../../lib/dates";
 import { kindOf, listLabel, setSaid, stripLabel, wordsSlipped } from "./sets";
 import "./progress.css";
 
 type FilterId = "all" | "review" | "nogain" | "recheck";
 
-function childCount(n: number): string { return `${n} ${n === 1 ? "child" : "children"}`; }
+function childCount(n: number): string { return `${n} ${n === 1 ? "pupil" : "pupils"}`; }
 
 // ---- earned motion (SPEC §7) ---------------------------------------------------
 const CELEBRATED_KEY = "spelljar/ui/progress-celebrated";
@@ -244,18 +245,23 @@ const ChildLine = memo(function ChildLine({ row, selectedSet, onPick, href }: { 
     <li className="pg-row">
       <Link className="pg-row-name" to={href} aria-label={short === row.name ? undefined : row.name} title={short === row.name ? undefined : row.name}>{short}</Link>
       {/* ≥768: one stone per set, each a button */}
-      <span className="pg-stones">
+      <span className="pg-stones" onKeyDown={(e) => { // one tab stop per row; arrow keys move along the sets
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+        const el = e.target as HTMLElement, all = el.parentElement!.querySelectorAll<HTMLElement>("button");
+        const to = e.key === "Home" ? all[0] : e.key === "End" ? all[all.length - 1] : (e.key === "ArrowLeft" ? el.previousElementSibling : el.nextElementSibling) as HTMLElement | null;
+        if (to && to.tagName === "BUTTON") { e.preventDefault(); all.forEach((b) => { b.tabIndex = -1; }); to.tabIndex = 0; to.focus(); }
+      }}>
         {p.sets.map((s) => {
           const cur = s.set === p.currentSet;
           return (
-            <SetStone key={s.set} size={STONE} kind={kindOf(s, cur)} right={s.ok} of={s.words.length} selected={selectedSet === s.set}
-              className={LIST_START.has(s.set) ? "pg-list-start" : ""} label={`${row.name}, set ${s.set}: ${setSaid(s, cur)}`} onClick={() => onPick(row.child.id, s.set)} />
+            <SetStone key={s.set} size={STONE} kind={kindOf(s, cur, p.currentSet !== null && s.set > p.currentSet)} right={s.ok} of={s.words.length} selected={selectedSet === s.set} tabIndex={cur || (p.currentSet === null && s.set === p.sets[0].set) ? 0 : -1}
+              className={LIST_START.has(s.set) ? "pg-list-start" : ""} label={`${row.name}, set ${s.set}: ${setSaid(s, cur, p.currentSet !== null && s.set > p.currentSet)}`} onClick={() => onPick(row.child.id, s.set)} />
           );
         })}
       </span>
       {/* <768: the same sets as a strip of dots (S-Progress-P) */}
       <span className="pg-dots" role="img" aria-label={stripLabel(p)}>
-        {p.sets.map((s) => <span key={s.set} className={LIST_START.has(s.set) ? "pg-dot pg-list-start" : "pg-dot"} data-kind={kindOf(s, s.set === p.currentSet)} />)}
+        {p.sets.map((s) => <span key={s.set} className={LIST_START.has(s.set) ? "pg-dot pg-list-start" : "pg-dot"} data-kind={kindOf(s, s.set === p.currentSet, p.currentSet !== null && s.set > p.currentSet)} />)}
       </span>
       <span className="pg-row-step"><Pill tone={step.tone} className="pg-step">{step.text}</Pill></span>
     </li>
@@ -281,6 +287,7 @@ function Jar() {
 function EmptyProgress() {
   const state = useAppState();
   const day = state.tests.length ? dayName(state.tests[state.tests.length - 1].date) : null;
+  const checked = state.sheets.size > 0; // marks from 1:1 checks, but no class test marked yet
   return (
     <Page className="pg">
       <div className="pg-head">
@@ -289,12 +296,14 @@ function EmptyProgress() {
       </div>
       <div className="card pg-empty">
         <Jar />
-        <h2 className="h pg-empty-title">Nothing to show yet</h2>
-        <p className="muted pg-empty-text">Mark your first test and this fills up: who moved up, who needs a review, and the words most children find tricky.</p>
+        <h2 className="h pg-empty-title">{checked ? "No class test marked yet" : "Nothing to show yet"}</h2>
+        <p className="muted pg-empty-text">{checked
+          ? "Your 1:1 check marks are saved and show on each child. Mark a class test and this page fills up: who moved up, who needs a review, and the words most children find tricky."
+          : "Mark your first test and this fills up: who moved up, who needs a review, and the words most children find tricky."}</p>
         {day
           ? <ButtonLink to="/">Go to {day}’s test</ButtonLink>
           : <ButtonLink to="/plan">Plan your first test</ButtonLink>}
-        {day ? null : <Link className="qlink" to="/?mode=check">Start with 1:1 checks</Link>}
+        {day ? null : <Link className="qlink" to="/?mode=check">{checked ? "Carry on with 1:1 checks" : "Start with 1:1 checks"}</Link>}
       </div>
     </Page>
   );
@@ -310,6 +319,9 @@ function ProgressView({ cp }: { cp: ClassProgress }) {
   const state = useAppState();
   const panel = useChildPanel();
   const latest = cp.latest!;
+  const toMark = latest.of - latest.marked - latest.absent;
+  const planDate = planDateFor(state);
+  const nextPlanned = state.tests.some((t) => t.date === planDate);
   const [filter, setFilter] = useState<FilterId>("all");
   const [sel, setSel] = useState<Sel | null>(null);
   const pick = useRef((childId: string, set: number) => setSel({ childId, set })).current;
@@ -352,6 +364,16 @@ function ProgressView({ cp }: { cp: ClassProgress }) {
         <p className="pg-since">Since the test on {longDate(latest.test.date)}</p>
         <ViewOnlyPill />
       </div>
+      {toMark > 0 ? (
+        <p className="pg-next pg-next--todo" role="status"><b>{toMark} of {latest.of} {latest.of === 1 ? "pupil" : "pupils"} still to mark</b> for {dayName(latest.test.date)}’s {latest.groups.length === 1 ? "test" : "tests"}. <Link className="qlink" to={`/mark/${latest.test.id}/${(latest.groups.find((g) => !g.complete) ?? latest.groups[0]).group.id}`}>Carry on marking</Link></p>
+      ) : (
+        <nav className="pg-next" aria-label="What next">
+          <span className="h pg-next-h">What next</span>
+          <Link className="qlink" to="/plan">{nextPlanned ? `See the plan for ${shortDayDate(planDate)}` : `Plan ${shortDayDate(planDate)}`}</Link>
+          <Link className="qlink" to={`/print/check?test=${latest.test.id}`}>Print targeted check sheets</Link>
+          <Link className="qlink" to="/print/wotd">Print word of the day</Link>
+        </nav>
+      )}
 
       <section className="pg-sum" aria-label="Summary">
         <SummaryTile good className="pg-tile pg-tile-up" n={celebration ? celebration.count : cp.movedUp.length} label="moved up a set"

@@ -12,11 +12,13 @@
   --paper-ink: #263043;
   --paper-line: #C8BFB0;
   --focus: 3px solid var(--action);
+  --field-border: #948B7B;       /* text boxes and selects: 3:1 against the surface */
   --text-word-fluid: clamp(20px, 1.2vw + 14px, 23px);
 }
 [data-theme="dark"] {
   --notyet-text: #F5DDA0;
   --line-strong: #4A5468;
+  --field-border: #6B7690;
   --logo-green: #4CB86A;
   --logo-green-press: #2F7D45;
   --good-ink-soft: #A8E2B8;

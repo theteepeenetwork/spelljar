@@ -113,7 +113,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
       return test ? (
         <>
           <TestSelect ctx={ctx} test={test} onChange={onChange} />
-          <GroupChecks ctx={ctx} test={test} unit="child" onChange={(n) => onChange(n)} />
+          <GroupChecks ctx={ctx} test={test} unit="pupil" onChange={(n) => onChange(n)} />
         </>
       ) : null;
     case "check":
@@ -126,7 +126,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
     case "practice":
       return (
         <>
-          <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "child", "children")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
+          <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
           <SetSelect value={set} ownLabel={pupil ? "Their own words" : "Each child’s own words"} onChange={(v) => onChange(withParam(p, "set", v))} />
         </>
       );
@@ -134,7 +134,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
       const plain = !pupil && !!set;
       return (
         <>
-          <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "child", "children")}`} extra={[{ value: PLAIN, label: "No names: one plain set" }]}
+          <PupilSelect ctx={ctx} allLabel={`Everyone · ${plural(ctx.progress.rows.length, "pupil")}`} extra={[{ value: PLAIN, label: "No names: one plain set" }]}
             value={plain ? PLAIN : pupil}
             onChange={(v) => {
               if (v === PLAIN) onChange(withParam(withParam(p, "pupil", null), "set", set || String(ALL_SETS[0].set)));

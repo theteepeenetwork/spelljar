@@ -79,7 +79,7 @@ function pickSet(ctx: PrintCtx): Plan<{ set: number | null }> {
 }
 
 const NO_PLANNED = fail("No test planned yet", "Plan a test first. Then you can print the answer sheets and the dictation script for it.", "/plan", "Plan a test");
-const NO_MARKED = fail("No marked test yet", "Mark a test first. Then Spelljar knows which words each child needs to try again.", "/", "Go to Check");
+const NO_MARKED = fail("No marked test yet", "Mark a test first. Then Spelljar knows which words each child needs to try again.", "/", "Go to Tests");
 
 // ---- 1. answer sheets ------------------------------------------------------
 export interface AnswerSheet { childId: string; name: string; lines: number; }
@@ -145,8 +145,8 @@ function scriptSections(ctx: PrintCtx, group: TestGroup): ScriptSection[] {
     };
   };
   return [
-    section(apart.length ? `${group.title}: ${nameList(mainIds.map(nameOf))}` : group.title, main.words, mainIds, true),
-    ...apart.map((c) => section(`${group.title}: ${nameList(c.ids.map(nameOf))}`, c.words, c.ids, false)),
+    section(apart.length ? `${group.title} · ${nameList(mainIds.map(nameOf))}` : group.title, main.words, mainIds, true),
+    ...apart.map((c) => section(`${group.title} · ${nameList(c.ids.map(nameOf))}`, c.words, c.ids, false)),
   ];
 }
 
@@ -307,9 +307,8 @@ export function flashPlan(ctx: PrintCtx): FlashPlan {
     if (set === null) { skipped.push(row.name); continue; }
     // Their own set: up to two slipped words take the place of the set's last words, as in their test.
     const words = s.set !== null ? wordsOfSet(set) : wordsForChild([set], pr, wordsOfSet(set).length);
-    const inSet = new Set(wordsOfSet(set));
     pages.push({ key: row.child.id, cards: words.map((word) => ({
-      label: `${row.name} · set ${inSet.has(word) ? set : pr.slippedWords.find((x) => x.word === word)?.set ?? set}`,
+      label: row.name,
       word, again: pr.states.get(word) === "slipped",
     })) });
   }

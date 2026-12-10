@@ -31,7 +31,7 @@ export function DictationScript({ ctx, onChange }: OutputProps) {
           {i === 0 ? (
             <div className="pr-doc-title">
               <h1 className="h">Dictation script</h1>
-              <p>Say the word, read the sentence, then say the word again.</p>
+              <p>Say the word, read the sentence, then say the word again.{pages.some((pg) => pg.some((x) => x.kind === "row" && x.row.swaps.length > 0)) ? " A named word underneath is for the named child only: it replaces that number on their sheet, because it is a word that slipped." : ""}</p>
             </div>
           ) : null}
           {blocks.map((b, k) => b.kind === "head" ? (
@@ -51,7 +51,7 @@ export function DictationScript({ ctx, onChange }: OutputProps) {
                   <span className="pr-scr-n" />
                   <span className="pr-scr-w w">{s.word}</span>
                   <span className="pr-scr-s"><SentenceWithWord sentence={s.sentence} word={s.word} /></span>
-                  <span className="pr-scr-for">for {s.names}</span>
+                  <span className="pr-scr-for">word {b.row.n} for {s.names}</span>
                 </div>
               ))}
             </div>

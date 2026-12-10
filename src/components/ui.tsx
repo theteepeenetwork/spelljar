@@ -65,14 +65,14 @@ export function nextTileMark(m: TileMark): TileMark { return m === "unmarked" ? 
 export type StoneKind = "secure" | "partial" | "slipped" | "empty";
 
 /** One stone = one set of ten. Fill shows how many are right; a pink ring = a passed set with a slipped word. */
-export function SetStone({ kind, right = 0, of = 10, size = 32, selected = false, label, onClick, className = "" }: {
-  kind: StoneKind; right?: number; of?: number; size?: number; selected?: boolean; label?: string; onClick?: () => void; className?: string;
+export function SetStone({ kind, right = 0, of = 10, size = 32, selected = false, label, onClick, className = "", tabIndex }: {
+  kind: StoneKind; right?: number; of?: number; size?: number; selected?: boolean; label?: string; onClick?: () => void; className?: string; tabIndex?: number;
 }) {
   const border = Math.max(2, Math.round(size / (kind === "slipped" ? 6.4 : 10.7)));
   const style = { width: size, height: size, borderWidth: border, ...(kind === "partial" ? { "--stone-fill": `${Math.round((right / Math.max(1, of)) * 100)}%` } : null) } as CSSProperties;
   const inner = null;
   if (onClick) {
-    return <button type="button" className={`stone ${className}`} data-kind={kind} data-selected={selected} aria-pressed={selected} aria-label={label} style={style} onClick={onClick}>{inner}</button>;
+    return <button type="button" className={`stone ${className}`} data-kind={kind} data-selected={selected} aria-pressed={selected} aria-label={label} style={style} tabIndex={tabIndex} onClick={onClick}>{inner}</button>;
   }
   return <span className={`stone ${className}`} data-kind={kind} data-selected={selected} role={label ? "img" : undefined} aria-label={label} style={style}>{inner}</span>;
 }

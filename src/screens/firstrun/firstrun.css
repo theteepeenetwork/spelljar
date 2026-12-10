@@ -59,7 +59,7 @@
 .fr-field--name { flex: 1 1 auto; }
 .fr-field--year { flex: 0 0 148px; }
 .fr-label { font-weight: 700; font-size: 15px; }
-.fr-input { height: 48px; width: 100%; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; }
+.fr-input { height: 48px; width: 100%; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--field-border); background: var(--surface); color: var(--ink); font-size: 16px; }
 .fr-input::placeholder { color: var(--ink-muted); opacity: 0.75; }
 .fr-input:focus-visible { border-color: var(--action); }
 .fr-input[aria-invalid="true"] { border-color: var(--slipped); }

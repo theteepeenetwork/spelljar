@@ -35,7 +35,7 @@
   --ink-soft: #3F4757;
 
   /* Action */
-  --action: #3D8BD9;          --action-press: #2B6BAA;
+  --action: #2B74C0;          --action-press: #1F578F;
   --action-tint: #DCEEFB;     --action-ink: #1F4E80;
 
   /* Word states (never colour alone: each pairs with an icon and fill style) */
@@ -43,7 +43,7 @@
   --correct-tint: #E2F3E6;    --correct-ink: #1E6634;                              /* pale + tick */
   --notyet: #F5B83D;          --notyet-tint: #FFF1CC;    --notyet-ink: #7A5410;  --notyet-border: #D99A16; /* bright + ring */
   --slipped: #D9536A;         --slipped-tint: #FBE0E5;   --slipped-ink: #8A2236; /* hatched + down arrow; solid tint + cross for "not yet" */
-  --unchecked-border: #C8BFB0;                                                     /* dashed + dash */
+  --unchecked-border: #948B7B;                                                     /* dashed + dash */
   --slip-ring: #E4566F;
 
   /* Word-list bands */
@@ -88,7 +88,7 @@
   --correct-tint: #1F3A29; --correct-ink: #A8E2B8;
   --notyet: #F5C55D; --notyet-tint: #3D3320; --notyet-ink: #F5DDA0; --notyet-border: #C9993A;
   --slipped: #EF7A8E; --slipped-tint: #432532; --slipped-ink: #F7B6C2;
-  --unchecked-border: #5A6478; --slip-ring: #EF7A8E;
+  --unchecked-border: #6B7690; --slip-ring: #EF7A8E;
   --band-first100: #F5C55D; --band-first100-tint: #3D3320; --band-first100-ink: #F5DDA0;
   --band-next200: #6AAEF0;  --band-next200-tint: #24384F; --band-next200-ink: #B9DAF7;
   --band-y34: #A58BE6;      --band-y34-tint: #2F2747;     --band-y34-ink: #D6C8F7;

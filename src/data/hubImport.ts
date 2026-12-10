@@ -139,7 +139,7 @@ export function importHubClass(hub: HubClass, now: Date = new Date()): { backup:
   if (report.skippedUnsure) report.notes.push(`${report.skippedUnsure} marks saved as “not sure” in the Hub were left out.`);
   if (report.skippedUnknownPupil) report.notes.push(`${report.skippedUnknownPupil} sets of marks belonged to pupils no longer on the class list and were left out.`);
   if (report.skippedUnknownWord) report.notes.push(`${report.skippedUnknownWord} marks were for words Spelljar does not have and were left out.`);
-  report.notes.push("Spelljar’s sets of ten are in a different order from the Hub’s, so a child’s set number may not match the Hub. Every mark is on the right word.");
+  report.notes.push("Set numbers match Classroom Hub, and every mark is on the right word.");
 
   return { backup: { app: "Spelljar", version: 1, exportedAt: at, class: klass, children, tests, sheets, wordOfDay: [] }, report };
 }

@@ -3,7 +3,8 @@
 // red for not yet as it is tapped, with a star once the word is secure. Each state keeps
 // its own icon and fill, so nothing depends on colour alone.
 // A child may be sitting beside the teacher, so the words here are the gentler ones.
-import { useMemo, useState } from "react";
+import { checkReturn } from "../../lib/printReturn";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { BackIcon } from "../../components/Icon";
 import { ButtonLink, Initials, LivePill, QuietLink, StateIcon } from "../../components/ui";
@@ -43,6 +44,12 @@ export function Check11() {
     [childId, !!row, state.sheets, state.tests, rules.secureAfter, JSON.stringify(rules.moveUp)],
   );
 
+  // Open at the set the child is working on, not at set 1.
+  const listShown = params.get("list") ?? "";
+  useEffect(() => {
+    document.querySelector('.c11-set[data-current="true"]')?.scrollIntoView({ block: "start" });
+  }, [childId, listShown]);
+
   if (!row || !before || !now) {
     return (
       <main className="c11-missing">
@@ -53,19 +60,27 @@ export function Check11() {
     );
   }
 
+  const back = checkReturn();
   const wanted = params.get("list");
   const list = LISTS.find((l) => l.id === (wanted as ListId)) ?? listOfSet(setRank(before.currentSet));
   const todayMarks = state.sheets.get(sheetKey(testId, childId))?.words ?? {};
   const stateOf = (w: string): WordState => now.states.get(w) ?? "unchecked";
 
   const secure = list.sets.reduce((n, s) => n + s.words.filter((w) => before.states.get(w) === "secure").length, 0);
-  const lead = `${secure > 0 ? `${secure} ${secure === 1 ? "word" : "words"} secure already. ` : ""}${before.currentSet === null ? "All lists secure." : `Working on set ${before.currentSet}.`}`;
+  const listWords = list.sets.reduce((n, s) => n + s.words.length, 0);
+  const lead = `${secure > 0 ? `${secure} of these ${listWords} words secure already. ` : ""}${before.currentSet === null ? "All lists secure." : `Working on set ${before.currentSet}.`}`;
   const todayAll = Object.values(todayMarks);
   const rightToday = todayAll.filter((r) => r === "right").length;
   const notToday = todayAll.length - rightToday;
   const longest = list.sets.reduce((n, s) => Math.max(n, ...s.words.map((w) => w.length)), 0);
   const fit = longest <= 8 ? "short" : longest <= 9 ? "medium" : "long";
 
+  // A whole set at once, for placing a child quickly: marks every word right today; again clears today's marks.
+  const setAll = (set: number, words: string[]) => {
+    const allRight = words.every((w) => todayMarks[w] === "right");
+    for (const w of words) store.setMark(testId, childId, w, allRight ? null : "right", today);
+    setSaid(allRight ? `Set ${set}: today’s marks cleared` : `Set ${set}: all ${words.length} marked right today`);
+  };
   const tap = (word: string) => {
     const had: Result | undefined = todayMarks[word];
     const to: Result | null = !had ? "right" : had === "right" ? "wrong" : null;
@@ -77,7 +92,7 @@ export function Check11() {
     <div className="c11" data-band={list.band} data-fit={fit}>
       <header className="c11-head">
         <div className="c11-top">
-          <Link className="c11-back" to="/?mode=check" aria-label="Back to 1:1 checks"><BackIcon size={24} /></Link>
+          <Link className="c11-back" to={back.to} aria-label={`Back to ${back.name}`}><BackIcon size={24} /></Link>
           <Initials initials={row.initials} band={row.band} size={40} className="c11-avatar" />
           <div className="c11-who">
             <h1 className="h c11-name">{row.name}<span className="c11-name-list"> · {shortList(list.name)}</span></h1>
@@ -87,14 +102,14 @@ export function Check11() {
           <div className="c11-right">
             <span className="c11-today">Today: {rightToday} right · {notToday} still learning</span>
             <span className="c11-pill"><LivePill>1:1 check</LivePill></span>
-            <ButtonLink className="c11-finish" to={`/progress?child=${encodeURIComponent(childId)}`}>Finish</ButtonLink>
+            <ButtonLink className="c11-finish" to={back.to} aria-label={`Finish and go back to ${back.name}`}>Finish</ButtonLink>
           </div>
         </div>
         <p className="c11-lead c11-lead-p">{lead}</p>
-        <span className="c11-hint">Tap a word: once for right, twice for still learning, three times to clear.</span>
+        <span className="c11-hint">Tap a word: once for right, twice for still learning, three times to clear. “All right” marks a whole set.</span>
       </header>
 
-      <div className="c11-body">
+      <main className="c11-body">
         <div className="c11-tools">
           <ul className="c11-legend" aria-label="What the colours mean">
             {LEGEND.map((s) => <li key={s}><span className="c11-sw" data-state={s} aria-hidden="true"><StateIcon state={s} size={11} /></span>{STATE_LABEL_GENTLE[s]}</li>)}
@@ -109,8 +124,13 @@ export function Check11() {
 
         <div className="c11-sets">
           {list.sets.map((s) => (
-            <section className="c11-set" key={s.set} aria-labelledby={`c11-set-${s.set}`}>
-              <h2 className="h c11-set-h" id={`c11-set-${s.set}`}>Set {s.set}</h2>
+            <section className="c11-set" key={s.set} data-current={s.set === before.currentSet ? "true" : undefined} aria-labelledby={`c11-set-${s.set}`}>
+              <div className="c11-set-head">
+                <h2 className="h c11-set-h" id={`c11-set-${s.set}`}>Set {s.set}</h2>
+                <button type="button" className="c11-all" onClick={() => setAll(s.set, s.words)} aria-label={s.words.every((w) => todayMarks[w] === "right") ? `Set ${s.set}: clear today’s marks` : `Set ${s.set}: mark all right`}>
+                  {s.words.every((w) => todayMarks[w] === "right") ? "Clear" : "All right"}
+                </button>
+              </div>
               <div className="c11-grid">
                 {s.words.map((w) => {
                   const st = stateOf(w); const t = todayMarks[w];
@@ -126,7 +146,7 @@ export function Check11() {
             </section>
           ))}
         </div>
-      </div>
+      </main>
       <div className="sr-only" aria-live="polite">{said}</div>
     </div>
   );

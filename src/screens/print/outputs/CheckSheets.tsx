@@ -17,7 +17,7 @@ export function CheckSheets({ ctx, onChange }: OutputProps) {
   const who = ctx.params.get("pupil") ? ctx.progress.byId.get(ctx.params.get("pupil")!)?.name : null;
   return (
     <OutputFrame title={title} canPrint={!nobody}
-      description={nobody ? <>Test on {longDate(test.date)}</> : <>Test on {longDate(test.date)} · {plural(children, "child", "children")} · {plural(pages.length, "page")}</>}
+      description={nobody ? <>Test on {longDate(test.date)}</> : <>Test on {longDate(test.date)} · {plural(children, "pupil")} · {plural(pages.length, "page")}</>}
       choices={<Choices output="check" ctx={ctx} test={test} onChange={onChange} />}
       note={nobody ? null : "Children with five words or fewer get a half-page slip. Children with nothing wrong are left out."}>
       {nobody ? (

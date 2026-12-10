@@ -73,7 +73,7 @@ export function FlashCards({ ctx, onChange }: OutputProps) {
   const sheetCount = stacked ? sheets.length : pages.length;
   const skippedNote = skipped.length && !nobody ? `Left out, with every list finished: ${nameList(skipped)}.` : null;
   const stackNote = stacked ? `${plural(stacks, "stack")} of ${sheets[0]?.of ?? 0} sheets: a name card, then the words. Print, keep each stack in order, square it and cut along the dashed lines. Each pile is one child’s cards with their name on top.` : null;
-  const what = plain && set !== null ? `Set ${set} · ${listOfSet(set).name.replace(" words", "")}` : one ? `${one.name} · ${set !== null ? `set ${set}` : "their current set"}` : `${plural(pages.length, "child", "children")} · their current set`;
+  const what = plain && set !== null ? `Set ${set} · ${listOfSet(set).name.replace(" words", "")}` : one ? `${one.name} · ${set !== null ? `set ${set}` : "their current set"}` : `${plural(pages.length, "pupil")} · their current set`;
   return (
     <OutputFrame title={title} canPrint={!nobody}
       description={nobody ? OUTPUT_INFO.cards.blurb : <>{what} · {plural(sheetCount, "page")}</>}

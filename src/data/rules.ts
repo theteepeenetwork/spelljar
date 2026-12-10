@@ -232,6 +232,8 @@ export function nextStep(p: ChildProgress): { text: string; tone: "berry" | "sun
   if (p.flags.reviewDue) return { text: `Review set ${p.reviewSets[0]}: a word slipped`, tone: "berry" };
   if (p.flags.noGain) return { text: `Same set ${NO_GAIN_TESTS} tests: try a 1:1`, tone: "sun" };
   if (p.flags.readyToRecheck) return { text: `Re-check set ${p.currentSet}`, tone: "sky" };
-  const size = p.sets.find((s) => s.set === p.currentSet)!.words.length;
+  const cur = p.sets.find((s) => s.set === p.currentSet)!;
+  const size = cur.words.length;
+  if (cur.ok + cur.notyet + cur.slipped === 0) return { text: `Set ${p.currentSet} · not tested yet`, tone: "quiet" };
   return { text: `Set ${p.currentSet} · ${p.rightOnCurrentSet} of ${size} right`, tone: "quiet" };
 }

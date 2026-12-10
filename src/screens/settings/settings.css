@@ -22,7 +22,7 @@
 .st-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .st-grow { flex: 1 1 200px; }
 .st-label { font-weight: 700; font-size: 15px; }
-.st-input { height: 48px; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font-ui); font-size: 16px; width: 100%; min-width: 0; }
+.st-input { height: 48px; padding: 0 14px; border-radius: var(--radius-md); border: 2px solid var(--field-border); background: var(--surface); color: var(--ink); font-family: var(--font-ui); font-size: 16px; width: 100%; min-width: 0; }
 .st-area { height: auto; min-height: 140px; padding: 10px 14px; line-height: 1.5; resize: vertical; }
 
 .st-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

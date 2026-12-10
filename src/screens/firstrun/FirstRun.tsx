@@ -10,6 +10,7 @@
 //
 // A teacher whose account already keeps a Spelljar class goes straight in.
 // No Shell here: there is nowhere to navigate to until a class exists.
+import { tidyName } from "../settings/Settings";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "../../components/ui";
@@ -43,7 +44,7 @@ function guessYear(className: string): string | null {
   return /\breception\b/i.test(className) ? "Reception" : null;
 }
 
-const childCount = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "child" : "children"}`;
+const childCount = (n: number) => `${n.toLocaleString("en-GB")} ${n === 1 ? "pupil" : "pupils"}`;
 
 /** Makes the class, keeps it in the teacher's account, and shows "{Class} is in". */
 function addClass(input: { name: string; yearGroup: string; firstNames: string[] }) {
@@ -256,7 +257,7 @@ function AddClass({ problem, onBack }: { problem?: string; onBack?: () => void }
           </label>
         ))}
       </div>
-      {tooMany ? <p className="fr-error" role="alert">A Spelljar class can have up to {MAX_PUPILS} children. {chosen.name} has {chosen.pupils.length}.</p> : null}
+      {tooMany ? <p className="fr-error" role="alert">A Spelljar class can have up to {MAX_PUPILS} pupils. {chosen.name} has {chosen.pupils.length}.</p> : null}
       <Button className="fr-wide" disabled={tooMany} onClick={() => addClass({ name: chosen.name, yearGroup: chosen.yearGroup, firstNames: chosen.pupils })}>Add {chosen.name}</Button>
       <Rule>not on StoryJar?</Rule>
       {sheetError ? <p className="fr-error" role="alert">{sheetError}</p> : null}
@@ -276,7 +277,9 @@ function PasteForm({ initialNames, note, error, children }: { initialNames: stri
   const [yearChosen, setYearChosen] = useState(false);
   const [namesText, setNamesText] = useState(initialNames.join("\n"));
   const [errors, setErrors] = useState<{ name?: string; names?: string }>({});
-  const firstNames = cleanNames(namesText.split("\n"));
+  const tidied = cleanNames(namesText.split("\n")).map(tidyName);
+  const firstNames = tidied.map((t) => t.name).filter(Boolean);
+  const shortened = tidied.some((t) => t.trimmed);
   const count = firstNames.length;
 
   function onName(v: string) {
@@ -289,7 +292,7 @@ function PasteForm({ initialNames, note, error, children }: { initialNames: stri
     const next: typeof errors = {};
     if (!name.trim()) next.name = "Give your class a name, such as Year 3 Rowan.";
     if (count === 0) next.names = "Add at least one first name, one per line.";
-    else if (count > MAX_PUPILS) next.names = `A Spelljar class can have up to ${MAX_PUPILS} children. This list has ${count}.`;
+    else if (count > MAX_PUPILS) next.names = `A Spelljar class can have up to ${MAX_PUPILS} pupils. This list has ${count}.`;
     setErrors(next);
     if (next.name || next.names) { document.getElementById(next.name ? "fr-name" : "fr-names")?.focus(); return; }
     addClass({ name: name.trim(), yearGroup: year, firstNames });
@@ -316,7 +319,7 @@ function PasteForm({ initialNames, note, error, children }: { initialNames: stri
         <textarea id="fr-names" className="fr-input fr-names" rows={6} value={namesText} onChange={(e) => { setNamesText(e.target.value); if (errors.names) setErrors((x) => ({ ...x, names: undefined })); }}
           placeholder={"Maya\nOliver\nAmelia\n…"} spellCheck={false} autoCapitalize="words"
           aria-invalid={errors.names ? true : undefined} aria-describedby={`fr-names-hint${errors.names ? " fr-names-err" : ""}`} />
-        <span className="muted fr-hint" id="fr-names-hint">First names only. No photos needed.</span>
+        <span className="muted fr-hint" id="fr-names-hint">{shortened ? "First names only: surnames will be shortened to one initial." : "First names only. Spelljar never asks for surnames or photos."}</span>
       </label>
       {errors.names ? <p className="fr-error" id="fr-names-err" role="alert">{errors.names}</p> : null}
       {note ? <p className="fr-note" role="status">{note}</p> : null}
