@@ -5,7 +5,8 @@ import "./paper.css";
 
 /** One A4 page. On screen it is scaled to fit; in print it is exactly one page. */
 export function Sheet({ land = false, className = "", label, children }: { land?: boolean; className?: string; label?: string; children: ReactNode }) {
-  return <section className={`pr-sheet pr-paper ${className}`} data-land={land} aria-label={label}>{children}</section>;
+  // .pr-page is the box that breaks to a printed page; on screen it has no box of its own (paper.css).
+  return <div className="pr-page" data-land={land}><section className={`pr-sheet pr-paper ${className}`} data-land={land} aria-label={label}>{children}</section></div>;
 }
 
 /**

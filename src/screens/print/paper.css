@@ -104,18 +104,28 @@
 
 /* Print: each sheet is exactly one page; nothing else is on it. */
 @page pr-landscape { size: A4 landscape; margin: 0; }
+@media screen { .pr-page { display: contents; } }
 @media print {
   html, body { background: var(--paper); }
-  .pr-sheet { break-after: page; break-inside: avoid; page-break-after: always; border-radius: 0; box-shadow: none; }
-  .pr-preview > .pr-sheet:last-of-type { break-after: auto; page-break-after: auto; }
-  .pr-sheet[data-land="true"] { page: pr-landscape; }
+  /* overflow must stay visible: clipping this box makes Safari add pages. */
+  .pr-page { display: block; break-after: page; break-inside: avoid; page-break-after: always; }
+  .pr-page:last-of-type { break-after: auto; page-break-after: auto; }
+  .pr-page[data-land="true"] { page: pr-landscape; }
+  .pr-sheet { border-radius: 0; box-shadow: none; }
 }
 /* Safari, printing to a real printer, keeps the printer's own margins whatever @page says, so the space for a
-   page is a little under A4 and a full-size sheet spills onto a second, blank page. There the sheet is drawn at
-   94% (197 by 279mm), which fits inside the margins of ordinary office printers. Other browsers honour
+   page is shorter than A4 and a full-height sheet spills onto a second, blank page. What Safari does, found
+   by printing through WebKit itself (.review/wk/wkprint):
+     - it fits the widest thing on the page to the paper's width, so anything that narrows the sheet (zoom, a
+       narrower box) is scaled straight back up and changes nothing;
+     - it breaks pages by the laid-out height of the page box.
+   So in Safari the page box keeps its full width but is 6% shorter (279.18mm), and the sheet is drawn inside
+   it at 94%, centred. That leaves up to 17mm for a printer's top and bottom margins. Other browsers honour
    "margin: 0" and print at full size. The @supports test matches WebKit only. */
 @media print {
-  @supports (font: -apple-system-body) and (-webkit-appearance: none) {
-    .pr-sheet { zoom: 0.94; margin: 0 auto; }
+  @supports (font: -apple-system-body) {
+    .pr-page { width: 210mm; height: 279.18mm; }
+    .pr-page[data-land="true"] { width: 297mm; height: 197.4mm; }
+    .pr-page > .pr-sheet { transform: scale(0.94); transform-origin: top center; }
   }
 }
