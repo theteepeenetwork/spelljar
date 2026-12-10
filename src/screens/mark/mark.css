@@ -34,7 +34,7 @@
 .mk-counts { grid-area: counts; min-width: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 15px; line-height: 1.2; }
 .mk-c-right, .mk-c-not { display: flex; align-items: center; gap: 4px; font-weight: 700; }
 .mk-c-right { color: var(--correct-ink); }
-.mk-c-not { color: var(--notyet-text); }
+.mk-c-not { color: var(--slipped-ink); }
 .mk-c-blank { color: var(--ink-muted); }
 .mk-head-right { grid-area: right; display: none; }
 

@@ -85,6 +85,7 @@ Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler
 - Live indicator: green "Marking" pill. Marking screens are the only screens with this pill.
 
 ### 4.3 1:1 check
+- **Wrong is red everywhere (decided 10 December 2026):** a "not yet" word is a red tile or chip with a cross on every screen (marking a test, the child panel, the 1:1 check). Slipped stays red, hatched, with a down arrow. Amber is no longer a word state.
 - **Marking as on Classroom Hub (decided 10 December 2026):** the tile itself shows the mark as it is tapped: green with a tick for right, red with a cross for not yet, solid green with a star once secure, and a firm outline on anything marked today. This replaces the small "today" badge in the artboards. Icons and fill styles stay, so nothing depends on colour alone.
 - One child, one whole list (e.g. First 100 = 100 words), grouped by set, every word coloured by its current state.
 - Tap a word to set **today's** mark: right → still learning → clear. Today's mark shows as a small badge on the tile; the underlying state updates when the check is finished.

@@ -42,7 +42,7 @@
   --secure: #2A7F44;          --secure-press: #1D5C31;   --on-secure: #FFFFFF;   /* solid + star */
   --correct-tint: #E2F3E6;    --correct-ink: #1E6634;                              /* pale + tick */
   --notyet: #F5B83D;          --notyet-tint: #FFF1CC;    --notyet-ink: #7A5410;  --notyet-border: #D99A16; /* bright + ring */
-  --slipped: #D9536A;         --slipped-tint: #FBE0E5;   --slipped-ink: #8A2236; /* hatched + down arrow */
+  --slipped: #D9536A;         --slipped-tint: #FBE0E5;   --slipped-ink: #8A2236; /* hatched + down arrow; solid tint + cross for "not yet" */
   --unchecked-border: #C8BFB0;                                                     /* dashed + dash */
   --slip-ring: #E4566F;
 

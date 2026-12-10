@@ -68,7 +68,7 @@ a:hover { color: var(--ink); }
 .chip svg { flex: 0 0 auto; }
 .c-secure { background: var(--secure); color: var(--on-secure); }
 .c-correct { background: var(--correct-tint); color: var(--correct-ink); }
-.c-notyet { background: var(--notyet); color: var(--chip-notyet-ink, var(--ink)); }
+.c-notyet { border: 2px solid var(--slipped); background: var(--slipped-tint); color: var(--slipped-ink); } /* red + cross; slipped is hatched + down arrow */
 .c-slipped { border: 2px solid var(--slipped); background-color: var(--surface); background-image: repeating-linear-gradient(135deg, var(--slipped-tint) 0 5px, var(--surface) 5px 10px); color: var(--slipped-ink); }
 .c-unchecked { border: 2px dashed var(--unchecked-border); background: var(--surface); color: var(--ink-muted); }
 [data-theme="dark"] { --chip-notyet-ink: var(--bg); }
@@ -84,8 +84,8 @@ a:hover { color: var(--ink); }
 .mtile .mtile-w { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); }
 .mtile .mtile-i { flex: 0 0 auto; display: flex; width: 22px; justify-content: center; }
 .mtile[data-mark="right"] { background: var(--secure); border-color: var(--secure); color: var(--on-secure); box-shadow: 0 4px 0 var(--secure-press); }
-.mtile[data-mark="notyet"] { background: var(--notyet-tint); border-color: var(--notyet-border); box-shadow: 0 4px 0 var(--notyet-border); }
-.mtile[data-mark="notyet"] .mtile-i { color: var(--notyet-text); }
+.mtile[data-mark="notyet"] { background: var(--slipped-tint); border-color: var(--slipped); box-shadow: 0 4px 0 var(--slipped); color: var(--slipped-ink); }
+.mtile[data-mark="notyet"] .mtile-i { color: var(--slipped-ink); }
 
 /* Set stone */
 .stone { position: relative; display: inline-block; width: 32px; height: 32px; border-radius: 50%; flex: 0 0 auto; padding: 0; background: var(--surface); border: 3px solid var(--line-strong); }

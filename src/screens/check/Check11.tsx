@@ -5,8 +5,8 @@
 // A child may be sitting beside the teacher, so the words here are the gentler ones.
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { BackIcon, CrossIcon, DashIcon, DownIcon, StarIcon, TickIcon } from "../../components/Icon";
-import { ButtonLink, Initials, LivePill, QuietLink } from "../../components/ui";
+import { BackIcon } from "../../components/Icon";
+import { ButtonLink, Initials, LivePill, QuietLink, StateIcon } from "../../components/ui";
 import { store, useAppState } from "../../data/app";
 import { setRank, snapshotChild } from "../../data/rules";
 import { classProgress, rulesOf, sheetsByChild } from "../../data/selectors";
@@ -18,17 +18,6 @@ import "./check11.css";
 
 const LEGEND: WordState[] = ["secure", "correct", "notyet", "slipped", "unchecked"];
 const shortList = (name: string) => name.replace(" words", "");
-
-/** On this screen "not yet" is a cross, as on the Hub; secure is a star. */
-function TileIcon({ state, size }: { state: WordState; size: number }) {
-  switch (state) {
-    case "secure": return <StarIcon size={size} />;
-    case "correct": return <TickIcon size={size} />;
-    case "notyet": return <CrossIcon size={size} />;
-    case "slipped": return <DownIcon size={size} />;
-    default: return <DashIcon size={size} />;
-  }
-}
 
 export function Check11() {
   const { childId = "" } = useParams();
@@ -108,7 +97,7 @@ export function Check11() {
       <div className="c11-body">
         <div className="c11-tools">
           <ul className="c11-legend" aria-label="What the colours mean">
-            {LEGEND.map((s) => <li key={s}><span className="c11-sw" data-state={s} aria-hidden="true"><TileIcon state={s} size={11} /></span>{STATE_LABEL_GENTLE[s]}</li>)}
+            {LEGEND.map((s) => <li key={s}><span className="c11-sw" data-state={s} aria-hidden="true"><StateIcon state={s} size={11} /></span>{STATE_LABEL_GENTLE[s]}</li>)}
             <li><span className="c11-sw" data-state="today" aria-hidden="true" />Marked today</li>
           </ul>
           <nav className="c11-lists" aria-label="Word list">
@@ -128,7 +117,7 @@ export function Check11() {
                   const label = `${w}, ${STATE_LABEL_GENTLE[st].toLowerCase()}${t === "right" ? ", right today" : t === "wrong" ? ", still learning today" : ""}. Tap to mark today.`;
                   return (
                     <button type="button" key={w} className="c11-tile" data-state={st} data-today={t ? "true" : undefined} onClick={() => tap(w)} aria-label={label}>
-                      <span className="c11-ico" aria-hidden="true"><TileIcon state={st} size={st === "secure" ? 15 : 13} /></span>
+                      <span className="c11-ico" aria-hidden="true"><StateIcon state={st} size={st === "secure" ? 15 : 13} /></span>
                       <span className="w c11-word" aria-hidden="true">{w}</span>
                     </button>
                   );

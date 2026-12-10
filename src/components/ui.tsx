@@ -2,7 +2,7 @@
 import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { STATE_LABEL, type Band, type WordState } from "../data/types";
-import { CrossIcon, DashIcon, DownIcon, EyeIcon, RingIcon, StarIcon, TickIcon } from "./Icon";
+import { CrossIcon, DashIcon, DownIcon, EyeIcon, StarIcon, TickIcon } from "./Icon";
 
 // ---- Button ----------------------------------------------------------------
 export type ButtonVariant = "primary" | "secure" | "plain" | "icon";
@@ -24,7 +24,7 @@ export function StateIcon({ state, size = 18 }: { state: WordState; size?: numbe
   switch (state) {
     case "secure": return <StarIcon size={size} />;
     case "correct": return <TickIcon size={size} />;
-    case "notyet": return <RingIcon size={size} />;
+    case "notyet": return <CrossIcon size={size} />;
     case "slipped": return <DownIcon size={size} />;
     default: return <DashIcon size={size} />;
   }
