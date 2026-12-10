@@ -186,12 +186,12 @@ describe("planner: suggested groups", () => {
   });
   it("tests the whole-class window on its middle two sets", () => {
     const whole = plan[0];
-    expect(whole).toMatchObject({ key: "whole", title: "Whole class", whole: true, setFrom: 14, setTo: 15, label: "Next 200 · sets 14–15", ownSets: false });
+    expect(whole).toMatchObject({ key: "whole", title: "Main group", whole: true, setFrom: 14, setTo: 15, label: "Next 200 · sets 14–15", ownSets: false });
     expect(whole.childIds.length).toBe(16);
     expect(whole.words[whole.childIds[0]].length).toBe(20);
   });
   it("groups everyone else by list and by side of the window; every child is in exactly one test", () => {
-    expect(plan.map((p) => p.title)).toEqual(["Whole class", "Group: First 100", "Group: sets 18–29", "Group: Year 3/4"]);
+    expect(plan.map((p) => p.title)).toEqual(["Main group", "Group: First 100", "Group: sets 18–29", "Group: Year 3/4"]);
     expect(names("sun-below")).toEqual(["Kacper", "Tyler", "Reuben", "Alfie", "Charlie"]);
     expect(names("sky-above")).toEqual(["Freya", "Sophie", "Lily", "Zainab", "Aisha", "Isla"]);
     expect(names("plum-above")).toEqual(["Esme", "Arjun", "Amelia"]);
@@ -228,5 +228,33 @@ describe("planner: suggested groups", () => {
     const p = suggestTests(r, { wordsPerTest: 20 });
     expect(p.length).toBe(1);
     expect(p[0]).toMatchObject({ title: "Whole class", setFrom: 1, setTo: 2, why: "The class is working on set 1." });
+  });
+});
+
+describe("robustness: what is on the device is never trusted blindly", () => {
+  it("pasted names: one line splits on commas; several lines keep one pupil per line", () => {
+    expect(cleanNames(["Ada, Ben; Cal\tDee"])).toEqual(["Ada", "Ben", "Cal", "Dee"]);
+    expect(cleanNames(["1. Ada", "2) Ben", "3 - Cal", "4.Dee", "• eve"])).toEqual(["Ada", "Ben", "Cal", "Dee", "Eve"]);
+    expect(cleanNames(["Mary\tSmith", "Tom\tJones"])).toEqual(["Mary Smith", "Tom Jones"]);
+    expect(cleanNames(["Smith, Mary", "Jones, Tom"])).toEqual(["Mary Smith", "Tom Jones"]);
+  });
+
+  it("an older or damaged record opens with defaults instead of blanking the app", () => {
+    const kv = new MemoryStore();
+    kv.set("spelljar/v1/class", JSON.stringify({ id: "k", name: "Year 3 Rowan" }));
+    kv.set("spelljar/v1/children", JSON.stringify([null, { id: "c1", firstName: "Ada" }, 7]));
+    kv.set("spelljar/v1/tests", JSON.stringify([
+      { id: "t1", date: "2026-12-10", groups: [{ id: "g1", title: "Whole class", childIds: ["c1"], words: { c1: ["cold"] } }] },
+      { id: "t2", date: "2026-12-17", groups: [{ id: "g2", childIds: ["c1"] }] },
+      { id: "t3", date: "soon", groups: [] },
+    ]));
+    kv.set("spelljar/v1/dirty", "{}");
+    const s = new SpelljarStore(kv).getState();
+    expect(s.klass).toMatchObject({ testDay: "Thursday", wordsPerTest: 20, secureAfter: 2, moveUp: { kind: "allTen" } });
+    expect(s.children.map((c) => c.firstName)).toEqual(["Ada"]);
+    expect(s.tests.map((t) => t.id)).toEqual(["t1"]);
+    expect(s.tests[0].absent).toEqual([]);
+    // Reading repairs nothing on the device: the saved record is as it was.
+    expect(JSON.parse(kv.get("spelljar/v1/class")!)).toEqual({ id: "k", name: "Year 3 Rowan" });
   });
 });

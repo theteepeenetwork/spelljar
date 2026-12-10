@@ -9,11 +9,24 @@ import { appSync } from "./sync";
 import { LocalStorageStore, MemoryStore, type KeyValueStore } from "./storage";
 
 function deviceStore(): KeyValueStore {
-  try { const k = "spelljar/probe"; localStorage.setItem(k, "1"); localStorage.removeItem(k); return new LocalStorageStore(); }
+  // Readable storage is used even when it is full, so a class already on the device still opens.
+  try { void localStorage.length; localStorage.getItem("spelljar/probe"); return new LocalStorageStore(); }
   catch { return new MemoryStore(); } // private mode with storage blocked: still usable for the session
 }
 
-export const store = new SpelljarStore(deviceStore());
+const device = deviceStore();
+/** True while a save to this device is failing (storage full). */
+export const saveFailing = () => device instanceof LocalStorageStore && device.failing;
+export const store = new SpelljarStore(device);
+// Two tabs open on one device: each picks up what the other saves, so neither overwrites the other's marks.
+if (typeof window !== "undefined") {
+  let queued = false;
+  window.addEventListener("storage", (e) => {
+    if (e.key !== null && !e.key.startsWith("spelljar/")) return;
+    if (queued) return; queued = true;
+    queueMicrotask(() => { queued = false; store.reload(); });
+  });
+}
 /** Sign-in and sync with the teacher's StoryJar account. Does nothing off StoryJar (local development, tests). */
 export const sync = appSync(store);
 

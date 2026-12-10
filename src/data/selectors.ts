@@ -105,7 +105,8 @@ export interface TestSummary { test: Test; groups: GroupSummary[]; marked: numbe
 export function summariseTest(state: AppState, test: Test): TestSummary {
   const groups = test.groups.map((g) => summariseGroup(state, test, g));
   const marked = groups.reduce((n, g) => n + g.marked, 0), absent = groups.reduce((n, g) => n + g.absent, 0), of = groups.reduce((n, g) => n + g.of, 0);
-  const started = groups.some((g) => g.started);
+  const started = groups.some((g) => g.started)
+    || test.groups.some((g) => g.childIds.some((id) => Object.keys(state.sheets.get(sheetKey(test.id, id))?.words ?? {}).length > 0)); // marks tapped before "absent" count too
   const status: TestStatus = of > 0 && marked + absent === of && marked > 0 ? "marked" : started ? "marking" : test.dictatedAt ? "dictated" : "planned";
   return { test, groups, marked, absent, of, status, started };
 }

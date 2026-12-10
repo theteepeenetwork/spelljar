@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { STORAGE_FAILED } from "./data/storage";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
-import { useAppState } from "./data/app";
+import { saveFailing, useAppState } from "./data/app";
 import { useChildPanel } from "./lib/childPanel";
 import { rememberScreen } from "./lib/printReturn";
 import { useTheme } from "./lib/theme";
@@ -19,12 +20,29 @@ import { More } from "./screens/settings/More";
 import { Settings } from "./screens/settings/Settings";
 import { System } from "./screens/system/System";
 
+/** Says so, plainly, while a save to the device is failing. Fixed over the page, so nothing moves under a tap. */
+function SaveFailed() {
+  const [failed, setFailed] = useState(saveFailing);
+  useEffect(() => {
+    const on = () => setFailed(saveFailing());
+    on();
+    window.addEventListener(STORAGE_FAILED, on);
+    return () => window.removeEventListener(STORAGE_FAILED, on);
+  }, []);
+  return failed ? <p className="savefail no-print" role="alert"><b>This device’s storage is full.</b> New marks are not saved yet. Keep this page open and free some space; Spelljar keeps trying.</p> : null;
+}
+
 export function App() {
   const state = useAppState();
   const panel = useChildPanel();
   const added = useWelcome();
   const location = useLocation();
   rememberScreen(location.pathname + location.search); // so Back on a printed page returns here
+  const path = location.pathname, klassName = state.klass?.name;
+  const screen = !state.klass ? "Get started" : path.startsWith("/plan") ? "Plan a test" : path.startsWith("/progress") ? "Progress" : path === "/print" ? "Print"
+    : path.startsWith("/settings") ? "Settings" : path.startsWith("/more") ? "More" : path.startsWith("/mark") ? "Marking" : path.startsWith("/check") ? "1:1 check"
+    : path === "/" ? (location.search.includes("mode=check") ? "1:1 checks" : "Tests") : null;
+  useEffect(() => { if (screen) document.title = `${screen}${klassName ? ` · ${klassName}` : ""} · Spelljar`; }, [screen, klassName]); // printed pages set their own
   useTheme(state.klass?.theme ?? "light", state.klass?.reduceMotion ?? false);
 
   const child = panel.childId ? state.children.find((c) => c.id === panel.childId) : null;
@@ -34,16 +52,20 @@ export function App() {
   // First run: "Add your class to begin".
   if (!state.klass) {
     return (
-      <Routes>
-        <Route path="/system" element={<System />} />
-        <Route path="*" element={<FirstRun />} />
-      </Routes>
+      <>
+        <SaveFailed />
+        <Routes>
+          <Route path="/system" element={<System />} />
+          <Route path="*" element={<FirstRun />} />
+        </Routes>
+      </>
     );
   }
   // Straight after adding a class: "{Class} is in".
-  if (added) return <Welcome added={added} />;
+  if (added) return <><SaveFailed /><Welcome added={added} /></>;
   return (
     <>
+      <SaveFailed />
       <Routes>
         {/* Marking and 1:1 checks are full-screen: they draw their own header. */}
         <Route path="/mark/:testId/:groupId" element={<Mark />} />

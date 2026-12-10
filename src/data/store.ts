@@ -32,6 +32,36 @@ function parse<T>(raw: string | null, fallback: T): T {
   try { return JSON.parse(raw) as T; } catch { return fallback; }
 }
 
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+/** A class record with every setting present. Missing ones (an older record) take the defaults; nothing saved is changed. */
+export function saneClass(k: unknown): ClassInfo | null {
+  if (!isObj(k) || typeof k.name !== "string") return null;
+  const c = k as Partial<ClassInfo>;
+  const moveUp = isObj(c.moveUp) && typeof c.moveUp.kind === "string" ? c.moveUp as ClassInfo["moveUp"] : { kind: "allTen" as const };
+  const full = typeof c.testDay === "string" && [10, 20, 30, 40].includes(c.wordsPerTest as number) && [1, 2, 3, 4].includes(c.secureAfter as number)
+    && typeof c.theme === "string" && typeof c.reduceMotion === "boolean" && moveUp === c.moveUp && typeof c.id === "string" && typeof c.yearGroup === "string";
+  if (full) return k as unknown as ClassInfo;
+  return {
+    id: typeof c.id === "string" ? c.id : "class", name: c.name!, yearGroup: typeof c.yearGroup === "string" ? c.yearGroup : "",
+    testDay: typeof c.testDay === "string" ? c.testDay : "Thursday", wordsPerTest: [10, 20, 30, 40].includes(c.wordsPerTest as number) ? c.wordsPerTest! : 20,
+    secureAfter: [1, 2, 3, 4].includes(c.secureAfter as number) ? c.secureAfter! : 2, theme: typeof c.theme === "string" ? c.theme : "light",
+    reduceMotion: c.reduceMotion === true, moveUp, createdAt: typeof c.createdAt === "string" ? c.createdAt : "",
+  };
+}
+function saneChildren(v: unknown): Child[] {
+  return Array.isArray(v) ? v.filter((c): c is Child => isObj(c) && typeof c.id === "string" && typeof c.firstName === "string") : [];
+}
+function saneTests(v: unknown): Test[] {
+  if (!Array.isArray(v)) return [];
+  return v.filter((t) => isObj(t) && typeof t.id === "string" && typeof t.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && Array.isArray(t.groups)).map((t) => {
+    const groups = (t.groups as unknown[]).filter((g) => isObj(g) && typeof g.id === "string" && Array.isArray(g.childIds) && isObj(g.words));
+    return Array.isArray(t.absent) && groups.length === t.groups.length ? t as Test : { ...t, absent: Array.isArray(t.absent) ? t.absent : [], groups } as Test;
+  }).filter((t) => t.groups.length > 0); // a test with no readable group cannot be shown, printed or marked
+}
+function saneSheet(v: unknown): MarkSheet | null {
+  return isObj(v) && typeof v.childId === "string" && typeof v.testId === "string" && typeof v.date === "string" && isObj(v.words) ? v as unknown as MarkSheet : null;
+}
+
 export interface NewClass { name: string; yearGroup: string; firstNames: string[]; }
 export interface NewGroup { title: string; whole: boolean; childIds: string[]; words: Record<string, string[]>; }
 
@@ -47,18 +77,27 @@ export class SpelljarStore {
     const sheets = new Map<string, MarkSheet>();
     for (const key of kv.keys()) {
       if (!key.startsWith(K.sheet)) continue;
-      const sh = parse<MarkSheet | null>(kv.get(key), null);
-      if (sh && sh.childId && sh.testId) sheets.set(sheetKey(sh.testId, sh.childId), sh);
+      const sh = saneSheet(parse<unknown>(kv.get(key), null));
+      if (sh) sheets.set(sheetKey(sh.testId, sh.childId), sh);
     }
-    this.dirty = new Set(parse<string[]>(kv.get(K.dirty), []));
+    const dirty = parse<unknown>(kv.get(K.dirty), []);
+    this.dirty = new Set(Array.isArray(dirty) ? dirty.filter((k): k is string => typeof k === "string") : []);
     this.state = {
-      klass: parse<ClassInfo | null>(kv.get(K.klass), null),
-      children: parse<Child[]>(kv.get(K.children), []),
-      tests: parse<Test[]>(kv.get(K.tests), []),
+      klass: saneClass(parse<unknown>(kv.get(K.klass), null)),
+      children: saneChildren(parse<unknown>(kv.get(K.children), [])),
+      tests: saneTests(parse<unknown>(kv.get(K.tests), [])),
       sheets,
-      wordOfDay: parse<WordOfDay[]>(kv.get(K.wotd), []),
+      wordOfDay: ((w) => (Array.isArray(w) ? w.filter(isObj) as unknown as WordOfDay[] : []))(parse<unknown>(kv.get(K.wotd), [])),
       sync: { status: "local", pending: this.dirty.size },
     };
+  }
+
+  /** Reads the device again: another tab of Spelljar has saved something, so this one must not overwrite it. */
+  reload() {
+    const fresh = new SpelljarStore(this.kv, this.now);
+    this.dirty = fresh.dirty;
+    this.state = { ...fresh.state, sync: { ...this.state.sync, pending: this.dirty.size } };
+    for (const fn of this.listeners) fn();
   }
 
   // ---- reading -----------------------------------------------------------
@@ -70,6 +109,10 @@ export class SpelljarStore {
   private commit(patch: Partial<AppState>, dirtyKeys: string[]) {
     for (const k of dirtyKeys) this.dirty.add(k);
     if (dirtyKeys.length) this.kv.set(K.dirty, JSON.stringify([...this.dirty]));
+    // Whatever arrives (a restored download, a record from the account) is held to the same shape as on load.
+    if (patch.klass !== undefined) patch = { ...patch, klass: saneClass(patch.klass) };
+    if (patch.children) patch = { ...patch, children: saneChildren(patch.children) };
+    if (patch.tests) patch = { ...patch, tests: saneTests(patch.tests) };
     this.state = { ...this.state, ...patch, sync: { status: !this.adapter ? "local" : this.dirty.size ? "pending" : "synced", pending: this.dirty.size } };
     for (const fn of this.listeners) fn();
     if (this.adapter && dirtyKeys.length) void this.flush();
@@ -344,5 +387,13 @@ export interface SpelljarBackup {
 
 /** One first name per line. Trims, drops blanks, keeps the order typed. */
 export function cleanNames(names: string[]): string[] {
-  return names.map((n) => n.replace(/\s+/g, " ").trim()).filter((n) => n.length > 0);
+  const lines = names.filter((l) => l.trim());
+  // One line: commas, semicolons and tabs separate pupils. Several lines: each line is one pupil, so a second
+  // column or "Surname, First" is a surname, which is cut to an initial later and never kept as a pupil.
+  const parts = lines.length === 1 ? lines[0].split(/[,;\t]/)
+    : lines.map((l) => { const m = l.match(/^([^,;\t]+),([^,;\t]+)$/); return m ? `${m[2]} ${m[1]}` : l.replace(/[,;\t]/g, " "); });
+  return parts
+    .map((n) => n.replace(/^\s*(?:\d+\s*[.):\-]\s*|\d+\s+|[-*•]\s+)/, "").replace(/\s+/g, " ").trim())
+    .filter((n) => n.length > 0)
+    .map((n) => (n === n.toLowerCase() ? n.charAt(0).toUpperCase() + n.slice(1) : n));
 }

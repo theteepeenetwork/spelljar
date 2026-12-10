@@ -22,11 +22,38 @@ export class MemoryStore implements KeyValueStore {
   keys() { return [...this.m.keys()]; }
 }
 
+/** Fired on window whenever saving to the device starts or stops failing (storage full or blocked). */
+export const STORAGE_FAILED = "spelljar:storage-failed";
+
 export class LocalStorageStore implements KeyValueStore {
-  get(key: string) { return localStorage.getItem(key); }
-  set(key: string, value: string) { localStorage.setItem(key, value); }
-  remove(key: string) { localStorage.removeItem(key); }
-  keys() { const out: string[] = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) out.push(k); } return out; }
+  /** Saves the device refused. They stay here, are read back as if saved, and are retried until they go in. */
+  private pending = new Map<string, string>();
+  private timer: ReturnType<typeof setInterval> | null = null;
+  /** True while anything on screen is newer than what is on the device. */
+  get failing() { return this.pending.size > 0; }
+  get(key: string) { return this.pending.get(key) ?? localStorage.getItem(key); }
+  set(key: string, value: string) {
+    // A full device must not drop the tap or blank the app: keep going in memory, say so, and keep trying.
+    const was = this.failing;
+    try { localStorage.setItem(key, value); this.pending.delete(key); }
+    catch { this.pending.set(key, value); }
+    if (was) this.flush(); else this.told(was);
+  }
+  remove(key: string) { this.pending.delete(key); try { localStorage.removeItem(key); } catch { /* nothing to remove */ } }
+  keys() { const out = new Set<string>(this.pending.keys()); for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k) out.add(k); } return [...out]; }
+  /** Tries the refused saves again; called after every save and on a timer while any are waiting. */
+  flush() {
+    const was = this.failing;
+    for (const [key, value] of [...this.pending]) {
+      try { localStorage.setItem(key, value); this.pending.delete(key); } catch { /* still full */ }
+    }
+    this.told(was);
+  }
+  private told(was: boolean) {
+    if (this.failing && !this.timer) this.timer = setInterval(() => this.flush(), 4000);
+    if (!this.failing && this.timer) { clearInterval(this.timer); this.timer = null; }
+    if (was !== this.failing && typeof window !== "undefined") window.dispatchEvent(new Event(STORAGE_FAILED));
+  }
 }
 
 /**
