@@ -6,7 +6,7 @@ You are building Spelljar, a spelling app for UK primary teachers. Read `docs/SP
 - **Teachers only in v1.** No pupil practice mode, no board mode. Children see printed pages only.
 - **Three fonts, three jobs.** Figtree for the interface, Nunito for headings/numbers/buttons, Andika ONLY for spelling words (on screen and in print). Never Inter, Roboto, Arial or Space Grotesk.
 - **Use tokens from `design/tokens.css`.** No raw hex in components.
-- **Word states never rely on colour alone.** Each has an icon and a fill style (solid, pale, bright, hatched, dashed).
+- **Word states never rely on colour alone.** Each has an icon and a fill style (solid green + star, pale green + tick, pale red + cross, red hatched + down arrow, dashed + dash).
 - **Marking is instant.** No animation, no spinner, no confirm dialog. Save every tap locally first.
 - **Read-only screens stay read-only.** Progress, Child panel and Print never change marks.
 - **Privacy:** first names only, initials avatars, never photos.

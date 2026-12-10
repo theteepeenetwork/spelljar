@@ -15,12 +15,12 @@ test("Plan shows what is planned; replacing it is a deliberate second step", asy
   await page.goto("./plan");
   await expect(page.getByRole("heading", { name: /tests? (is|are) planned/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Replace with/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Go to Check" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Print answer sheets" })).toBeVisible();
 
   await page.getByRole("button", { name: "Change the plan…" }).click();
   await expect(page.getByRole("button", { name: /^Replace with/ })).toBeVisible();
   await page.getByRole("button", { name: "Keep the plan as it is" }).click();
-  await page.getByRole("link", { name: "Go to Check" }).click();
+  await page.getByRole("link", { name: "Back to Tests", exact: true }).last().click();
   await expect(page).toHaveURL(/\/spelljar\/?$/);
 });
 
@@ -29,7 +29,7 @@ test("Back on a printed page returns to the screen it was opened from", async ({
   // From Check.
   await page.getByRole("link", { name: /^Print answer sheets/ }).first().click();
   await expect(page).toHaveURL(/\/print\/answer/);
-  await page.getByRole("link", { name: "Back to Check" }).click();
+  await page.getByRole("link", { name: "Back to Tests" }).click();
   await expect(page).toHaveURL(/\/spelljar\/?$/);
   // From the Print tab.
   await page.goto("./print");
@@ -50,7 +50,7 @@ test("1:1 check: a tap turns the tile green, a second turns it red, a third clea
   await page.reload();
   await page.getByRole("textbox", { name: "Class name" }).fill("Year 3 Rowan");
   await page.getByRole("textbox", { name: /first names/i }).fill("Maya");
-  await page.getByRole("button", { name: "Add 1 child" }).click();
+  await page.getByRole("button", { name: "Add 1 pupil" }).click();
   await page.getByRole("link", { name: "Start with 1:1 checks" }).click();
   await page.getByRole("link", { name: /Maya/ }).click();
 

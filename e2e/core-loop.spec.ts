@@ -17,7 +17,7 @@ async function freshStart(page: Page) {
 async function addClass(page: Page, names: string[]) {
   await page.getByRole("textbox", { name: "Class name" }).fill("Year 3 Rowan");
   await page.getByRole("textbox", { name: /first names/i }).fill(names.join("\n"));
-  await page.getByRole("button", { name: `Add ${names.length} children` }).click();
+  await page.getByRole("button", { name: `Add ${names.length} pupils` }).click();
 }
 
 const tile = (page: Page, n: number) => page.getByRole("button", { name: new RegExp(`^${n}, `) });
@@ -36,12 +36,12 @@ test("plan a test, mark three children, Progress updates", async ({ page }) => {
 
   // "{Class} is in", then straight to planning.
   await expect(page.getByRole("heading", { name: "Year 3 Rowan is in" })).toBeVisible();
-  await expect(page.getByText("3 children added.")).toBeVisible();
+  await expect(page.getByText("3 pupils added.")).toBeVisible();
   await page.getByRole("link", { name: "Plan your first test" }).click();
 
   // Plan: one suggested whole-class test on sets 1–2, 20 words each. One Create action.
   await expect(page).toHaveURL(/\/spelljar\/plan$/);
-  const whole = page.getByRole("checkbox", { name: /^Whole class, 3 children/ });
+  const whole = page.getByRole("checkbox", { name: /^Whole class, 3 pupils/ });
   await expect(whole).toBeChecked();
   await expect(whole).toHaveAccessibleName(/First 100 · sets 1–2/);
   await page.getByRole("button", { name: "Create 1 test" }).click();
@@ -116,7 +116,7 @@ test("plan a test, mark three children, Progress updates", async ({ page }) => {
   // Nothing is lost on reload, and Home lists the test as marked.
   await page.reload();
   await expect(page.getByRole("button", { name: "Noah, set 1: 9 of 10 right" })).toBeVisible();
-  await page.getByRole("link", { name: "Check", exact: true }).first().click();
+  await page.getByRole("link", { name: "Tests", exact: true }).first().click();
   await expect(page.getByText("Last test")).toBeVisible();
   await expect(page.getByRole("region", { name: /Thursday.s tests/ })).toContainText("All marked");
   await expect(page.getByRole("list", { name: "Test week" }).locator('[aria-current="step"]')).toContainText("See progress");
@@ -143,7 +143,7 @@ test("marking on a phone: 20 tiles fit, taps do not move the layout", async ({ p
   await page.setViewportSize({ width: 390, height: 844 });
   await freshStart(page);
   await seedSampleClass(page);
-  await page.getByRole("link", { name: "Mark Whole class" }).click();
+  await page.getByRole("link", { name: "Mark Main group" }).click();
   await expect(page.getByRole("button", { name: /Tap to change\.$/ })).toHaveCount(20);
   const before = await tile(page, 20).boundingBox();
   expect(before!.height).toBeGreaterThanOrEqual(48);

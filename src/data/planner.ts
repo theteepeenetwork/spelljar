@@ -82,7 +82,7 @@ export function suggestTests(children: PlanChild[], opts: PlanOptions): Suggeste
   const mid = Math.floor((win.from + win.to) / 2);
   const wholeSets = setsFrom(opts.wholeStart ?? Math.max(win.from, mid - Math.floor((nSets - 1) / 2)), nSets);
   const inWindow = kids.filter((c) => cur(c) >= win.from && cur(c) <= win.to);
-  out.push(build("whole", "Whole class", true, `${inWindow.length === kids.length ? "The class" : "Most of the class"} is working on ${win.from === win.to ? `set ${win.from}` : `sets ${win.from}–${win.to}`}.`, inWindow, () => wholeSets, false, opts));
+  out.push(build("whole", inWindow.length === children.length ? "Whole class" : "Main group", true, `${inWindow.length === kids.length ? "The class" : "Most of the class"} is working on ${win.from === win.to ? `set ${win.from}` : `sets ${win.from}–${win.to}`}.`, inWindow, () => wholeSets, false, opts));
 
   // Everyone else: group tests by list band and by side of the window.
   const rest = kids.filter((c) => !inWindow.includes(c));
@@ -101,7 +101,8 @@ export function suggestTests(children: PlanChild[], opts: PlanOptions): Suggeste
     const why = list.id === "first100" && otherBand ? "Still on the first 100 words."
       : list.id === "y34" && otherBand ? "Finished the high-frequency lists."
       : below ? "Behind the whole-class sets." : "Ahead of the whole-class sets.";
-    out.push(build(key, title, false, why, group, (c) => setsFrom(own ? cur(c) : from, nSets), own, opts));
+    const whyOwn = own && group.length > 1 ? `${why} Each child has their own list, so dictate these one at a time.` : why;
+    out.push(build(key, title, false, whyOwn, group, (c) => setsFrom(own ? cur(c) : from, nSets), own, opts));
   }
   return out;
 }

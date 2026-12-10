@@ -115,6 +115,8 @@ function MarkGroup({ test, group }: { test: Test; group: TestGroup }) {
     store.setAbsent(test.id, cur.id, on);
     setSaid(on ? `${cur.name} marked absent` : `${cur.name} is no longer absent`);
   };
+  // The day's other tests that still have someone to mark.
+  const othersLeft = test.groups.filter((g) => g.id !== group.id && !summariseGroup(state, test, g).complete).length;
   const finish = () => {
     if (finished) return;
     const now = store.getState();
@@ -123,9 +125,10 @@ function MarkGroup({ test, group }: { test: Test; group: TestGroup }) {
     const g = fresh?.groups.find((x) => x.id === group.id);
     const left = fresh && g ? g.childIds.length - summariseGroup(now, fresh, g).marked - summariseGroup(now, fresh, g).absent : 0;
     const ms = celebrateMs();
-    if (ms <= 0) { navigate("/progress"); return; }
-    setFinished(left > 0 ? `Saved. ${left} still to mark` : "All marked");
-    window.setTimeout(() => navigate("/progress"), ms);
+    const to = othersLeft > 0 ? "/" : "/progress"; // other tests still to mark today: back to them
+    if (ms <= 0) { navigate(to); return; }
+    setFinished(left > 0 ? `Saved. ${left} still to mark` : othersLeft > 0 ? `Saved. ${othersLeft} more ${othersLeft === 1 ? "test" : "tests"} to mark` : "All marked");
+    window.setTimeout(() => navigate(to), ms);
   };
   const onNext = () => { if (next) goTo(next.id); else finish(); };
   const onPrev = () => { if (prev) goTo(prev.id); };
@@ -146,7 +149,7 @@ function MarkGroup({ test, group }: { test: Test; group: TestGroup }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const nextLabel = next ? `Next: ${shortName(next.name)}` : "Finish and see progress";
+  const nextLabel = next ? `Next: ${shortName(next.name)}` : othersLeft > 0 ? "Finish this test" : "Finish and see progress";
   const backLabel = `Back to ${dayName(test.date)}’s tests`;
   const gridStyle = { "--mk-rows": Math.max(1, Math.ceil(words.length / 2)) } as CSSProperties;
 
@@ -160,10 +163,10 @@ function MarkGroup({ test, group }: { test: Test; group: TestGroup }) {
           <span className="mk-pill-p"><LivePill>Marking</LivePill></span>
         </div>
         <div className="mk-prog">
-          <div className="mk-bar" role="progressbar" aria-label="Children marked" aria-valuemin={0} aria-valuemax={kids.length} aria-valuenow={done} aria-valuetext={`${done} of ${kids.length} children`}>
+          <div className="mk-bar" role="progressbar" aria-label="Children marked" aria-valuemin={0} aria-valuemax={kids.length} aria-valuenow={done} aria-valuetext={`${done} of ${kids.length} marked`}>
             <span style={{ width: `${pct}%` }} />
           </div>
-          <span className="mk-prog-text"><span className="mk-prog-p">{done} of {kids.length} children</span><span className="mk-prog-l">{done} of {kids.length} marked{summary.absent ? ` · ${summary.absent} absent` : ""}</span></span>
+          <span className="mk-prog-text"><span className="mk-prog-p">{done} of {kids.length} marked</span><span className="mk-prog-l">{done} of {kids.length} marked{summary.absent ? ` · ${summary.absent} absent` : ""}</span></span>
         </div>
         <ul className="mk-list" aria-label="Children" ref={listRef}>
           {kids.map((k) => (
@@ -190,7 +193,7 @@ function MarkGroup({ test, group }: { test: Test; group: TestGroup }) {
               <>
                 <span className="mk-c-right"><TickIcon size={16} />{nRight} right</span>
                 <span className="mk-c-not"><CrossIcon size={16} />{nNot} not yet</span>
-                <span className="mk-c-blank">{nBlank} to mark</span>
+                <span className="mk-c-blank" data-part={nBlank > 0 && nBlank < words.length}>{nBlank} to mark</span>
               </>
             )}
           </div>

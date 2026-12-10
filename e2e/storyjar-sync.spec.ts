@@ -45,14 +45,14 @@ test("step 2: StoryJar classes come first; the chosen one is added and kept in t
   await open(page);
   await expect(page.getByText("Signed in with StoryJar")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Your StoryJar classes" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: /Year 3 Rowan\s*3 children/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /Year 3 Rowan\s*3 pupils/ })).toBeChecked();
   await expect(page.getByRole("button", { name: "Type or paste names" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Import a spreadsheet" })).toBeVisible();
 
   await page.getByRole("radio", { name: /Year 3 Willow/ }).check();
   await page.getByRole("button", { name: "Add Year 3 Willow" }).click();
   await expect(page.getByRole("heading", { name: "Year 3 Willow is in" })).toBeVisible();
-  await expect(page.getByText("2 children added.")).toBeVisible();
+  await expect(page.getByText("2 pupils added.")).toBeVisible();
   await expect.poll(() => [...(account.classes.get("sj1")?.records.keys() ?? [])].filter((k) => k.startsWith("child:")).length).toBe(2);
   expect(JSON.stringify([...account.classes.get("sj1")!.records.values()])).not.toMatch(/surname|photo/i);
   await page.getByRole("link", { name: "Start with 1:1 checks" }).click();
@@ -64,7 +64,7 @@ test("signed in: a typed class is kept in the account, marks follow each tap, re
   await open(page);
   await page.getByRole("textbox", { name: "Class name" }).fill("Year 3 Rowan");
   await page.getByRole("textbox", { name: /first names/i }).fill("Maya\nNoah\nOliver");
-  await page.getByRole("button", { name: "Add 3 children" }).click();
+  await page.getByRole("button", { name: "Add 3 pupils" }).click();
   await page.getByRole("link", { name: "Plan your first test" }).click();
   await page.getByRole("button", { name: "Create 1 test" }).click();
 

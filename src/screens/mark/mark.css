@@ -124,9 +124,10 @@
   .mk-head-right { display: flex; align-items: center; gap: 12px; }
   .mk-head-right .mk-absent-btn { font-size: 16px; }
 
-  .mk-scroll { margin: -6px; padding: 6px; }
+  .mk-scroll { margin: -6px; padding: 6px; display: flex; flex-direction: column; }
   .mk-grid { --mk-word-room: calc((100vw - 330px) / 3 - 92px); }
-  .mk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-rows: 64px; grid-auto-flow: row; gap: 12px; align-content: start; }
+  .mk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--mk-rows, 10), minmax(48px, 64px)); grid-auto-flow: column; gap: 8px 16px; align-content: start; flex: 1 1 auto; min-height: calc(var(--mk-rows, 10) * 48px + (var(--mk-rows, 10) - 1) * 8px); --mk-word-room: calc((100vw - 330px) / 2 - 92px); }
+  .mk-grid .mtile { height: 100%; }
 
   .mk-foot { flex-wrap: nowrap; column-gap: 12px; padding: 0 0 4px; }
   .mk-foot-row { display: none; }
@@ -139,11 +140,16 @@
 /* ---- laptop (S-Mark-L): 4 columns of 80px tiles ---- */
 @media (min-width: 1280px) {
   .mk-side { width: 280px; }
-  .mk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 80px; --mk-word-room: calc((100vw - 372px) / 4 - 92px); }
-  .mk-grid .mtile { height: 80px; }
+  .mk-grid { --mk-word-room: calc((100vw - 372px) / 2 - 92px); }
 }
 
 /* Small phones: the footer row keeps Back and Mark as absent; the quiet note goes. */
 @media (max-width: 379px) {
   .mk-foot-row .mk-saved { display: none; }
 }
+
+/* Marked some but not all: the count still to mark stands out before moving on. No layout change. */
+.mk-c-blank[data-part="true"] { color: var(--slipped-ink); font-weight: 800; }
+.mk-counts, .c11-today { font-variant-numeric: tabular-nums; }
+/* Short or zoomed viewports: the page scrolls rather than squeezing the tiles out of view. */
+@media (max-height: 520px) { .mk { height: auto; min-height: 100dvh; overflow: visible; } }

@@ -24,7 +24,7 @@ A spelling app for UK primary classrooms, spun out of the spellings tab in Class
 ## 2. Domain model
 
 ```
-Class      { id, name ("Year 3 Rowan"), yearGroup, testDay (Mon–Fri), wordsPerTest (10|20|30|40), secureAfter (2|3|4), theme }
+Class      { id, name ("Year 3 Rowan"), yearGroup, testDay (Mon–Fri), wordsPerTest (10|20|30|40), secureAfter (1|2|3|4, default 2), theme }
 Child      { id, firstName, classId, createdAt }          // first names only. No photos, ever.
 WordList   { id: first100|next200|y34, name, band, sets: [{ set: number, words: string[10] }] }
 Test       { id, classId, date, groups: TestGroup[], status: planned|dictated|marking|marked }
@@ -47,8 +47,8 @@ Every child × word has exactly one state, derived from that child's mark histor
 |---|---|---|
 | **Not checked** | no marks | dashed outline, dash icon |
 | **Correct** | latest mark right, fewer than `secureAfter` rights in a row | pale green, tick icon |
-| **Secure** | latest `secureAfter` marks (default 3) all right, across different tests | solid green, star icon |
-| **Not yet** | latest mark wrong, never right before | bright yellow, ring icon |
+| **Secure** | latest `secureAfter` marks (default 2) all right, across different tests | solid green, star icon |
+| **Not yet** | latest mark wrong, never right before | pale red, solid, cross icon (red everywhere since 10 December 2026) |
 | **Slipped** | latest mark wrong, but right at some earlier point | hatched pink outline, down-arrow icon |
 
 Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler labels: Secure, Right last time, Still learning (not yet), Needs another look (slipped), Not tried yet.
@@ -88,7 +88,7 @@ Teacher-facing words on the 1:1 check screen (sat next to the child) use gentler
 - **Wrong is red everywhere (decided 10 December 2026):** a "not yet" word is a red tile or chip with a cross on every screen (marking a test, the child panel, the 1:1 check). Slipped stays red, hatched, with a down arrow. Amber is no longer a word state.
 - **Marking as on Classroom Hub (decided 10 December 2026):** the tile itself shows the mark as it is tapped: green with a tick for right, red with a cross for not yet, solid green with a star once secure, and a firm outline on anything marked today. This replaces the small "today" badge in the artboards. Icons and fill styles stay, so nothing depends on colour alone.
 - One child, one whole list (e.g. First 100 = 100 words), grouped by set, every word coloured by its current state.
-- Tap a word to set **today's** mark: right → still learning → clear. Today's mark shows as a small badge on the tile; the underlying state updates when the check is finished.
+- Tap a word to set **today's** mark: right → still learning → clear. The tile itself shows the mark at once, with a firm outline on anything marked today (see below). Each set has an **All right** button for placing a child quickly, and the screen opens at the child's current set.
 - Tone is encouraging: lead with "{n} words secure already".
 
 ### 4.4 Progress (view only)
@@ -106,14 +106,19 @@ Opens from any name. Shows: initials avatar, current set and list, journey strip
 - **Back** on a printed page returns to the screen it was opened from (Check, Print, a child's panel); a page opened directly goes back to Print.
 Seven outputs in three groups:
 - **For a test:** Answer sheets (one per child, name + date + numbered lines, 2 per A4), Dictation script (word + example sentence, in test order), Targeted check sheets (only words a child got wrong).
-- **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink dot marks a slipped word). **For several children the sheets stack and cut, as on Classroom Hub (decided 10 December 2026):** the first sheet is a name card per child and each child keeps the same place on every sheet, so one cut gives a pile per child with their name on top. "A page per child" stays as a layout choice; one child or a plain set prints as a single page.
+- **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink ring marks a slipped word). **For several children the sheets stack and cut, as on Classroom Hub (decided 10 December 2026):** the first sheet is a name card per child and each child keeps the same place on every sheet, so one cut gives a pile per child with their name on top. "A page per child" stays as a layout choice; one child or a plain set prints as a single page.
 - **For the wall and records:** Word of the day, Class record.
 
 ### 4.7 Word of the day (printed poster)
 - **One word for the whole class**, chosen as the best fit from the cohort's most commonly misspelled words in the latest marked test (rank by number of children who got it wrong). Skip words used in the last 4 weeks. Teacher can swap before printing.
 - Poster: A4 landscape, thick rounded **blue** border, "Word of the day" and the **day only** ("Thursday") at the top, the word very large in Andika, one example sentence below, Spelljar logo centred at the bottom. No syllable boxes, no highlighting, no class/list footer.
 
-### 4.8 Home / Check
+### 4.8 Home / Tests
+- **Navigation (decided 10 December 2026, after a team review of the tab journey):** three tabs, **Tests · Progress · Print** (plus More on a phone). Plan is no longer a tab: it is step 1 of the test week and opens from Tests (the tracker's "Planned" step, "Plan <date>", "Change the plan"). The Tests tab stays highlighted while planning, marking and in a 1:1 check. The home tab was called "Check"; every heading on it said "test", and "check" also means the 1:1 check and the targeted check sheets.
+- **Next steps are always on screen:** the tracker's one "do this next" button; "Dictation script" beside "Print answer sheets"; "Finish this test" returns to Tests while other tests that day are unmarked; Progress has a "What next" row (plan the next test, targeted check sheets, word of the day) and says how many pupils are still to mark.
+- The largest group is titled "Main group" unless it is every pupil ("Whole class").
+- **Robustness (10 December 2026):** a wrong-shaped saved record is repaired in memory or ignored, never a blank page; a full device keeps working and says marks are not being saved; two open tabs pick up each other's saves; an error screen replaces a blank page.
+
 - "Next test" with the date, and a five-step test-week tracker: Planned → Print sheets → Dictate → Mark → See progress, with the current step marked "Do this next".
 - Two clear modes: Class tests (default) and 1:1 check.
 - Thursday's tests as cards (colour bar = list band, who, sets, Print / Dictation script / Mark).

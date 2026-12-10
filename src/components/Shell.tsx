@@ -1,19 +1,18 @@
 // App shell: top bar from 768px up, bottom tab bar on phones (SPEC §5).
 import { type ReactNode } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAppState } from "../data/app";
-import { CalendarIcon, GearIcon, JourneyIcon, MoreIcon, PrintIcon, TickIcon } from "./Icon";
+import { GearIcon, JourneyIcon, MoreIcon, PrintIcon, TickIcon } from "./Icon";
 import { Logo } from "./ui";
 
 const NAV = [
-  { to: "/", label: "Check", end: true, icon: <TickIcon size={20} strokeWidth={2.6} /> },
-  { to: "/plan", label: "Plan", icon: <CalendarIcon size={20} /> },
+  { to: "/", label: "Tests", end: true, icon: <TickIcon size={20} strokeWidth={2.6} /> },
   { to: "/progress", label: "Progress", icon: <JourneyIcon size={20} /> },
   { to: "/print", label: "Print", icon: <PrintIcon size={20} /> },
 ];
 
-/** Marking and 1:1 checks belong to Check. */
-function isCheckPath(path: string) { return path === "/" || path.startsWith("/mark") || path.startsWith("/check"); }
+/** Planning, marking and 1:1 checks all belong to Tests. */
+function isCheckPath(path: string) { return path === "/" || path.startsWith("/plan") || path.startsWith("/mark") || path.startsWith("/check"); }
 
 export function TopBar() {
   const { klass, children } = useAppState();
@@ -24,7 +23,7 @@ export function TopBar() {
         <Logo />
         <nav aria-label="Main">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.end} className="navl" aria-current={(n.to === "/" ? isCheckPath(pathname) : pathname.startsWith(n.to)) ? "page" : undefined}>{n.label}</NavLink>
+            <Link key={n.to} to={n.to} className="navl" aria-current={(n.to === "/" ? isCheckPath(pathname) : pathname.startsWith(n.to)) ? "page" : undefined}>{n.label}</Link>
           ))}
         </nav>
         <div className="topbar-right">
@@ -55,6 +54,7 @@ export function TabBar() {
 export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="shell">
+      <a className="skip" href="#main">Skip to content</a>
       <TopBar />
       {children}
       <TabBar />
@@ -62,5 +62,5 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 export function Page({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <main className={`page ${className}`}>{children}</main>;
+  return <main id="main" tabIndex={-1} className={`page ${className}`}>{children}</main>;
 }

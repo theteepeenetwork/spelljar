@@ -44,9 +44,9 @@
 .hm-mode-art { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 20px; }
 .hm-mode-art--tests { background: var(--action-tint); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 12px; }
 .hm-mode-art--tests > i { border-radius: 50%; background: var(--action); }
-.hm-mode-art--check { background: var(--notyet-tint); display: flex; align-items: center; justify-content: center; gap: 6px; }
-.hm-mode-art--check > i { width: 18px; height: 18px; border-radius: 50%; background: var(--notyet); }
-.hm-mode-art--check > i:first-child { background: var(--notyet-border); }
+.hm-mode-art--check { background: var(--action-tint); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.hm-mode-art--check > i { width: 18px; height: 18px; border-radius: 50%; background: var(--action); }
+.hm-mode-art--check > i:first-child { background: var(--secure); }
 .hm-mode-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
 .hm-mode-title { font-size: 22px; }
 .hm-mode-desc { font-size: 15px; line-height: 1.35; color: var(--ink-muted); }
@@ -87,6 +87,7 @@
 .hm-quiet { align-self: flex-start; border: none; background: none; padding: 0 2px; min-height: var(--tap-min); font-size: 15px; font-weight: 700; color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; border-radius: 6px; }
 .hm-quiet:hover { color: var(--ink); }
 .hm-quiet--danger { color: var(--slipped-ink); }
+.hm-confirm .hm-quiet { min-width: var(--tap-min); }
 .hm-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 15px; }
 
 /* ---- earlier tests ---- */
@@ -217,3 +218,12 @@
   .hm-soon { gap: 12px; margin-top: 0; }
   .hm-soon-box { flex: 1 1 100%; padding: 18px 20px; border-radius: 20px; }
 }
+
+/* The tracker's first step links back to the plan */
+.hm-step-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: var(--tap-min); margin: -14px 0; }
+/* Phone: say which step is next, in words as well as the ring */
+@media (max-width: 767px) {
+  .hm-step[data-now="true"] .hm-step-sub { position: static; width: auto; height: auto; overflow: visible; clip: auto; font-size: 12px; white-space: normal; line-height: 1.15; }
+}
+.hm-notin { margin: 0; padding: 12px 16px; border-radius: var(--radius-md); background: var(--notyet-tint); color: var(--notyet-ink); font-size: 15px; line-height: 1.45; }
+.hm-notin a { color: inherit; font-weight: 700; display: inline-flex; align-items: center; min-height: var(--tap-min); margin: -14px 0; }
