@@ -173,10 +173,14 @@ export class SpelljarStore {
 
   /** Removes the class, its pupils, tests and marks from this device. */
   removeClass() {
-    const dirty = ["class", ...this.state.children.map((c) => `child:${c.id}`), ...this.state.tests.map((t) => `test:${t.id}`),
+    this.commit({ klass: null, children: [], tests: [], sheets: new Map(), wordOfDay: [] }, this.wipe());
+  }
+  /** Takes the class off this device's storage and names every record that went. The caller commits. */
+  private wipe(): string[] {
+    const gone = ["class", ...this.state.children.map((c) => `child:${c.id}`), ...this.state.tests.map((t) => `test:${t.id}`),
       ...[...this.state.sheets.values()].map((s) => `sheet:${s.testId}:${s.childId}`), ...this.state.wordOfDay.map((w) => `wotd:${w.date}`)];
     for (const key of this.kv.keys()) if (key.startsWith(NS) && key !== K.dirty && key !== K.cursor) this.kv.remove(key);
-    this.commit({ klass: null, children: [], tests: [], sheets: new Map(), wordOfDay: [] }, dirty);
+    return gone;
   }
 
   // ---- tests -------------------------------------------------------------
@@ -285,7 +289,9 @@ export class SpelljarStore {
   /** Replace this device's data with a Spelljar download. */
   restore(b: SpelljarBackup) {
     if (b.app !== "Spelljar" || !b.class) throw new Error("That does not look like a Spelljar download.");
-    this.removeClass();
+    // One change, not two: were the old class removed first, a linked account would be told the class
+    // record was deleted, and (the send being under way) never told about the new one.
+    const gone = this.wipe();
     this.kv.set(K.klass, JSON.stringify(b.class));
     this.kv.set(K.children, JSON.stringify(b.children ?? []));
     this.kv.set(K.tests, JSON.stringify(b.tests ?? []));
@@ -293,7 +299,7 @@ export class SpelljarStore {
     const sheets = new Map<string, MarkSheet>();
     for (const sh of b.sheets ?? []) { sheets.set(sheetKey(sh.testId, sh.childId), sh); this.kv.set(K.sheet + sh.testId + "/" + sh.childId, JSON.stringify(sh)); }
     this.commit({ klass: b.class, children: b.children ?? [], tests: b.tests ?? [], wordOfDay: b.wordOfDay ?? [], sheets },
-      ["class", ...(b.children ?? []).map((c) => `child:${c.id}`), ...(b.tests ?? []).map((t) => `test:${t.id}`), ...(b.sheets ?? []).map((s) => `sheet:${s.testId}:${s.childId}`)]);
+      [...gone, ...(b.children ?? []).map((c) => `child:${c.id}`), ...(b.tests ?? []).map((t) => `test:${t.id}`), ...(b.sheets ?? []).map((s) => `sheet:${s.testId}:${s.childId}`), ...(b.wordOfDay ?? []).map((w) => `wotd:${w.date}`)]);
   }
 
   // ---- sync (installed by src/data/sync.ts once the teacher is signed in to StoryJar) ----
@@ -363,12 +369,14 @@ export class SpelljarStore {
   async flush(): Promise<void> {
     if (!this.adapter || this.flushing || this.dirty.size === 0) return;
     this.flushing = true;
+    let again = false; // something changed while this send was under way: send once more
     try {
       const sent = this.pendingRecords();
       const acked = await this.adapter.push(sent);
-      const sentAt = new Map(sent.map((r) => [r.key, r.updatedAt]));
-      // A record changed again while it was in flight stays dirty.
-      for (const key of acked) if (this.recordFor(key).updatedAt === sentAt.get(key) || !key.startsWith("sheet:")) this.dirty.delete(key);
+      const sentAs = new Map(sent.map((r) => [r.key, JSON.stringify(r.value)]));
+      // A record changed again while it was in flight stays dirty, whatever kind it is.
+      for (const key of acked) if (JSON.stringify(this.recordFor(key).value) === sentAs.get(key)) this.dirty.delete(key);
+      again = [...this.dirty].some((k) => JSON.stringify(this.recordFor(k).value) !== sentAs.get(k)); // not sent, or changed since
       this.kv.set(K.dirty, JSON.stringify([...this.dirty]));
       this.state = { ...this.state, sync: { status: this.dirty.size ? "pending" : "synced", pending: this.dirty.size } };
     } catch {
@@ -376,6 +384,7 @@ export class SpelljarStore {
     } finally {
       this.flushing = false;
       for (const fn of this.listeners) fn();
+      if (again) void this.flush();
     }
   }
 }

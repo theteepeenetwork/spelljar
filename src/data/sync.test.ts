@@ -44,8 +44,9 @@ const wall = { t: Date.parse("2026-12-10T09:00:00Z") };
 function device(fetcher: (u: string, i?: RequestInit) => Promise<Response>, clock = wall) {
   const store = new SpelljarStore(new MemoryStore(), () => new Date((clock.t += 1000)));
   let link: string | null = null;
-  const sync = new SpelljarSync(store, fetcher, { get: () => link, set: (v) => { link = v; } });
-  return { store, sync, clock };
+  const links = { get: () => link, set: (v: string | null) => { link = v; } };
+  const sync = new SpelljarSync(store, fetcher, links);
+  return { store, sync, clock, links };
 }
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
@@ -167,5 +168,50 @@ describe("sync with a StoryJar account", () => {
     expect(phone.sync.getState()).toMatchObject({ kind: "choose" });
     expect((phone.sync.getState() as { problem?: string }).problem).toMatch(/stay on this device/);
     expect(phone.store.getState().sync.status).toBe("local");
+  });
+
+  it("restoring a download on a linked device keeps the class in the account, so another device can open it", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); classOf3(laptop.store);
+    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+
+    // A second class, as a download: different pupils, same account class.
+    const other = device(fakeStoryJar().fetcher);
+    other.store.createClass({ name: "Class 6", yearGroup: "Year 6", firstNames: ["Ava", "Ben"] });
+    laptop.store.restore(other.store.exportAll());
+    await settle(); await settle();
+
+    const held = server.classes.get("sj1")!.records;
+    expect(held.get("class")?.value).toMatchObject({ name: "Class 6" });
+    expect([...held.values()].filter((r) => r.key.startsWith("child:") && r.value).length).toBe(2);
+    expect(laptop.store.getState().sync.pending).toBe(0);
+
+    const phone = device(fetcher);
+    await phone.sync.start(); await phone.sync.openAccountClass("sj1");
+    expect(phone.sync.getState()).toMatchObject({ kind: "linked" });
+    expect(phone.store.getState().children.map((c) => c.firstName).sort()).toEqual(["Ava", "Ben"]);
+  });
+
+  it("a linked device puts the class back when the account has lost its class record", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); classOf3(laptop.store);
+    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    // A link as the older version wrote it, which has not yet looked at the account's whole copy.
+    const { checked: _checked, ...oldLink } = JSON.parse(laptop.links.get()!); laptop.links.set(JSON.stringify(oldLink));
+    // What the old restore left behind: the class record deleted in the account, the device none the wiser.
+    const klass = server.classes.get("sj1")!;
+    klass.records.set("class", { key: "class", value: null, updatedAt: new Date(wall.t).toISOString(), seq: ++klass.seq });
+
+    const phone = device(fetcher);
+    await phone.sync.start(); await phone.sync.openAccountClass("sj1");
+    expect(phone.sync.getState()).toMatchObject({ kind: "choose" }); // nothing to open yet
+
+    await laptop.sync.refresh(); await settle(); await settle();
+    expect(klass.records.get("class")?.value).toMatchObject({ name: "Year 3 Rowan" });
+    expect(laptop.store.getState().klass?.name).toBe("Year 3 Rowan");
+    expect(laptop.store.getState().children.length).toBe(3);
+
+    await phone.sync.start(); await phone.sync.openAccountClass("sj1");
+    expect(phone.sync.getState()).toMatchObject({ kind: "linked" });
   });
 });
