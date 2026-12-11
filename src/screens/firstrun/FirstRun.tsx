@@ -20,6 +20,7 @@ import { STORYJAR_FORGOTTEN, STORYJAR_REGISTER, STORYJAR_SIGN_IN, fetchStoryJarC
 import { useSyncState, type AccountClass } from "../../data/sync";
 import { dismissWelcome, welcomeClass, type Added } from "./welcome";
 import { AccountClasses } from "../../components/AccountClasses";
+import { SignOut } from "../../components/SignOut";
 import "./firstrun.css";
 
 export const MAX_PUPILS = 40;
@@ -87,7 +88,7 @@ function Holding({ text }: { text: string }) {
 }
 
 function SignedIn() {
-  return <span className="fr-signed"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Signed in with StoryJar</span>;
+  return <span className="fr-signedrow"><span className="fr-signed"><span aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>Signed in with StoryJar</span><SignOut quiet /></span>;
 }
 
 // ---- the gate -------------------------------------------------------------------

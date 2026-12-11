@@ -20,3 +20,4 @@
 .sji-keptname { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 200px; font-size: 16px; }
 .sji-keptname .muted { font-size: 14px; line-height: 1.4; }
 .btn.st-danger:not(:disabled) { color: var(--slipped-ink); }
+.btn.sji-quiet { align-self: flex-start; min-height: 48px; }

@@ -7,15 +7,16 @@ import { readFileSync } from "node:fs";
 import { SEED_FILE } from "./seed-file";
 
 export type Rec = { key: string; value: unknown; updatedAt: string };
-export interface FakeAccount { classes: Map<string, { name: string; records: Map<string, Rec> }>; puts: number; }
+export interface FakeAccount { classes: Map<string, { name: string; records: Map<string, Rec> }>; puts: number; signedOut: boolean; }
 export interface FakeStoryJarClass { id: string; name: string; yearGroup: string; pupils: string[]; }
 
 export async function fakeStoryJar(page: Page, opts: { signedIn: boolean; storyJarClasses?: FakeStoryJarClass[] }): Promise<FakeAccount> {
-  const account: FakeAccount = { classes: new Map(), puts: 0 };
+  const account: FakeAccount = { classes: new Map(), puts: 0, signedOut: false };
   await page.route("**/api/spelljar/v1/**", async (route) => {
     const req = route.request(); const path = new URL(req.url()).pathname.replace("/api/spelljar/v1", "");
     const json = (status: number, body: unknown) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
-    if (!opts.signedIn) return json(401, { error: { type: "unauthorized", message: "Sign in." } });
+    if (path === "/sign-out" && req.method() === "POST") { account.signedOut = true; return json(200, { ok: true }); }
+    if (!opts.signedIn || account.signedOut) return json(401, { error: { type: "unauthorized", message: "Sign in." } });
     if (path === "/me") return json(200, { teacher: { displayName: "Mr Pearson" }, classes: [...account.classes].map(([id, c]) => ({ id, name: c.name })) });
     if (path === "/storyjar-classes") return json(200, { classes: (opts.storyJarClasses ?? []).map((c) => ({ id: c.id, name: c.name, yearGroup: c.yearGroup, students: c.pupils.map((name) => ({ name })) })) });
     if (path === "/classes" && req.method() === "POST") { account.classes.set("sj1", { name: req.postDataJSON().name, records: new Map() }); return json(201, { id: "sj1" }); }

@@ -190,6 +190,28 @@ export class SpelljarSync {
     return true;
   }
 
+  /**
+   * Sign out of StoryJar on this browser (Spelljar has no accounts of its own, so this is the whole
+   * StoryJar session). With `removeClass`, the class is taken off this device too, for a shared
+   * computer: only after StoryJar has confirmed the sign-out, and the copy in the account is untouched.
+   * The device keeps its link, so the same teacher signing in again picks up where they left off.
+   */
+  async signOut(opts: { removeClass?: boolean } = {}): Promise<boolean> {
+    const was = this.state;
+    try { await this.call("/sign-out", { method: "POST", body: "{}" }); }
+    catch (e) {
+      if (!(e instanceof HttpError && e.status === 401)) { // 401: already signed out, which is what was asked for
+        if (was.kind === "linked" || was.kind === "choose") this.set({ ...was, problem: "You couldn’t be signed out just now. Check your connection and try again." });
+        return false;
+      }
+    }
+    this.store.setSyncAdapter(null);
+    if (opts.removeClass) { this.store.removeClass(); this.store.clearDirty(); this.saveLink(null); }
+    this.teacher = "";
+    this.set({ kind: "signedOut" });
+    return true;
+  }
+
   /** Stop keeping the class in the account and delete it there. The device keeps its copy. */
   async removeFromAccount(): Promise<boolean> {
     const link = this.link();

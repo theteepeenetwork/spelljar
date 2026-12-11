@@ -13,6 +13,7 @@ function fakeStoryJar() {
     const method = init.method ?? "GET"; const path = url.replace("/api/spelljar/v1", "");
     server.calls.push(`${method} ${path}`);
     if (server.down) throw new TypeError("offline");
+    if (path === "/sign-out" && method === "POST") { server.signedIn = false; return json(200, { ok: true }); }
     if (!server.signedIn) return json(401, { error: {} });
     if (path === "/me") return json(200, { teacher: { displayName: "Mr Pearson" }, classes: [...classes].map(([id, c]) => ({ id, name: c.name })) });
     if (path === "/classes" && method === "POST") {
@@ -235,5 +236,51 @@ describe("sync with a StoryJar account", () => {
     // A linked device cannot do this by accident: it has its own "stop keeping it" for its own class.
     expect(await laptop.sync.deleteAccountClass("sj1")).toBe(false);
     expect(server.classes.has("sj1")).toBe(true);
+  });
+
+  it("signing out stops syncing and leaves the class on the device, which picks up again on sign-in", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); const { maya, test } = classOf3(laptop.store);
+    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+
+    expect(await laptop.sync.signOut()).toBe(true);
+    expect(laptop.sync.getState()).toEqual({ kind: "signedOut" });
+    expect(laptop.store.getState().klass?.name).toBe("Year 3 Rowan");
+    const puts = server.calls.filter((c) => c.startsWith("PUT")).length;
+    laptop.store.setMark(test.id, maya.id, "the", "right"); await settle();
+    expect(server.calls.filter((c) => c.startsWith("PUT")).length).toBe(puts); // signed out: nothing is sent
+    expect(laptop.store.getState().sync.pending).toBeGreaterThan(0);
+
+    server.signedIn = true; await laptop.sync.start(); await settle(); await settle();
+    expect(laptop.sync.getState()).toMatchObject({ kind: "linked", classId: "sj1" });
+    expect(laptop.store.getState().sync.pending).toBe(0);
+  });
+
+  it("signing out of a shared computer can take the class off it, and the account keeps its copy", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const shared = device(fetcher); classOf3(shared.store);
+    await shared.sync.start(); await shared.sync.keepThisClass(); await settle();
+
+    expect(await shared.sync.signOut({ removeClass: true })).toBe(true);
+    expect(shared.store.getState().klass).toBeNull();
+    expect(shared.store.getState().children.length).toBe(0);
+    expect(shared.store.getState().sync.pending).toBe(0);
+    const held = server.classes.get("sj1")!.records;
+    expect(held.get("class")?.value).toMatchObject({ name: "Year 3 Rowan" });
+    expect([...held.values()].filter((r) => r.key.startsWith("child:") && r.value).length).toBe(3);
+
+    // Signing in again finds the class in the account, whole.
+    server.signedIn = true; await shared.sync.start(); await shared.sync.openAccountClass("sj1");
+    expect(shared.store.getState().children.length).toBe(3);
+  });
+
+  it("when StoryJar cannot be reached, nobody is signed out and nothing is removed", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); classOf3(laptop.store);
+    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    server.down = true;
+    expect(await laptop.sync.signOut({ removeClass: true })).toBe(false);
+    expect(laptop.sync.getState()).toMatchObject({ kind: "linked" });
+    expect(laptop.store.getState().children.length).toBe(3);
   });
 });

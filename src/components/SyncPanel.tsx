@@ -6,6 +6,7 @@ import { store, sync, useAppState } from "../data/app";
 import { STORYJAR_SIGN_IN } from "../data/storyjar";
 import { useSyncState } from "../data/sync";
 import { AccountClasses } from "./AccountClasses";
+import { SignOut } from "./SignOut";
 import { Button } from "./ui";
 import "./storyjar-import.css";
 
@@ -63,6 +64,7 @@ export function SyncPanel({ context }: { context: "settings" | "firstrun" }) {
             </div>
           </div>
         ) : <div className="sji-actions sji-actions--start"><Button variant="plain" aria-expanded={false} onClick={() => setStopping(true)}>Stop keeping it in StoryJar…</Button></div>}
+        <SignOut />
       </div>
     );
   }
@@ -87,6 +89,7 @@ export function SyncPanel({ context }: { context: "settings" | "firstrun" }) {
         </div>
       ) : null}
       {state.problem ? <p className="sji-note" role="alert">{state.problem}</p> : null}
+      <SignOut />
     </div>
   );
 }
