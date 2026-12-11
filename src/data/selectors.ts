@@ -3,6 +3,7 @@
 import { computeChild, setRank, snapshotChild, type ChildProgress, type RulesConfig } from "./rules";
 import { isCheckId, sheetKey, type AppState } from "./store";
 import type { Band, Child, MarkSheet, Test, TestGroup, TestStatus } from "./types";
+import { addDays } from "../lib/dates";
 import { LISTS, bandOfSet, listOfSet, sentenceFor, type WordList } from "./wordLists";
 
 export function rulesOf(state: AppState): RulesConfig {
@@ -185,20 +186,43 @@ export function mostMissed(state: AppState, test: Test, limit = 5): MissedWord[]
 
 // ---- word of the day (SPEC §4.7) ------------------------------------------
 /**
- * One word for the whole class: the most commonly misspelled word in the latest
- * marked test, skipping words used in the last 4 weeks. A word the teacher has
- * already chosen for the date wins.
+ * The class's most commonly misspelled words: the latest marked test's first,
+ * then earlier marked tests', newest first, so there are enough for a week.
  */
-export function wordOfTheDay(state: AppState, date: string): { word: string; sentence: string; chosenFrom: "mostMissed" | "teacher"; candidates: MissedWord[] } | null {
-  const latest = classProgress(state).latest;
-  const candidates = latest ? mostMissed(state, latest.test, 12) : [];
-  const saved = state.wordOfDay.find((w) => w.date === date);
-  if (saved) return { word: saved.word, sentence: saved.sentence, chosenFrom: saved.chosenFrom, candidates };
-  const cutoff = new Date(date + "T00:00:00"); cutoff.setDate(cutoff.getDate() - 28);
-  const cut = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, "0")}-${String(cutoff.getDate()).padStart(2, "0")}`;
-  const recent = new Set(state.wordOfDay.filter((w) => w.date >= cut && w.date < date).map((w) => w.word));
-  const pick = candidates.find((c) => !recent.has(c.word));
-  return pick ? { word: pick.word, sentence: sentenceFor(pick.word), chosenFrom: "mostMissed", candidates } : null;
+export function classMostMissed(state: AppState, limit = 12): MissedWord[] {
+  const out: MissedWord[] = [], seen = new Set<string>();
+  const marked = state.tests.map((t) => summariseTest(state, t)).filter((s) => s.started).reverse();
+  for (const s of marked) {
+    for (const m of mostMissed(state, s.test, limit)) if (!seen.has(m.word)) { seen.add(m.word); out.push(m); }
+    if (out.length >= limit) break;
+  }
+  return out.slice(0, limit);
+}
+
+export interface DayWord { date: string; word: string; sentence: string; chosenFrom: "mostMissed" | "teacher"; saved: boolean; }
+
+/**
+ * A week of words of the day, Monday to Friday: one word a day for the whole
+ * class, from its most commonly misspelled words, skipping words used in the
+ * 4 weeks before. A word already saved for a date wins. A day is null when
+ * there are no words left to suggest.
+ */
+export function wordsOfTheWeek(state: AppState, monday: string): { days: (DayWord | null)[]; candidates: MissedWord[] } {
+  const candidates = classMostMissed(state);
+  const dates = [0, 1, 2, 3, 4].map((i) => addDays(monday, i));
+  const cut = addDays(monday, -28);
+  const savedFor = (d: string) => state.wordOfDay.find((w) => w.date === d);
+  const used = new Set(state.wordOfDay.filter((w) => w.date >= cut && w.date < monday).map((w) => w.word));
+  for (const d of dates) { const s = savedFor(d); if (s) used.add(s.word); }
+  const days = dates.map<DayWord | null>((date) => {
+    const s = savedFor(date);
+    if (s) return { date, word: s.word, sentence: s.sentence, chosenFrom: s.chosenFrom, saved: true };
+    const pick = candidates.find((c) => !used.has(c.word));
+    if (!pick) return null;
+    used.add(pick.word);
+    return { date, word: pick.word, sentence: sentenceFor(pick.word), chosenFrom: "mostMissed", saved: false };
+  });
+  return { days, candidates };
 }
 
 /** Sheets from 1:1 checks are not class tests. */

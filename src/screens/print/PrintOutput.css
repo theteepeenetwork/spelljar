@@ -38,10 +38,14 @@
 .pr-msg .btn { margin-top: 6px; }
 
 /* Word of the day: the swap controls. */
-.pr-wotd-pick { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px; }
-.pr-wotd-pick .pr-field { flex: 1 1 180px; }
-.pr-wotd-pick .pr-field--wide { flex: 3 1 320px; }
-.pr-field .field.w { font-size: var(--text-word); }
+.pr-wotd-pick { flex: 1 1 100%; display: flex; flex-direction: column; gap: 16px; }
+.pr-wotd-pick .pr-wotd-week { flex: 0 0 auto; max-width: 360px; }
+.pr-wotd-days { display: flex; flex-direction: column; gap: 8px; }
+.pr-wotd-day { display: grid; grid-template-columns: 110px minmax(140px, 1fr) minmax(0, 3fr); align-items: center; gap: 12px; }
+.pr-wotd-dayname { font-size: 16px; }
+.pr-wotd-in { min-width: 0; width: 100%; }
+.pr-field .field.w, .pr-wotd-in.field.w { font-size: var(--text-word); }
+.pr-wotd-in.field { height: 50px; padding-top: 0; padding-bottom: 0; }
 
 @media (max-width: 1023px) {
   .pr-bar-in { padding: 10px 24px; }
@@ -55,7 +59,9 @@
   .pr-bar-title h1 { font-size: 24px; }
   .pr-back { margin-right: auto; }
   .pr-bar-choices, .pr-bar-note { padding-left: var(--page-pad-phone); padding-right: var(--page-pad-phone); }
-  .pr-bar-choices .pr-field, .pr-wotd-pick .pr-field { flex: 1 1 100%; }
+  .pr-bar-choices .pr-field { flex: 1 1 100%; }
+  .pr-wotd-pick .pr-wotd-week { max-width: none; }
+  .pr-wotd-day { grid-template-columns: 1fr; gap: 6px; padding-bottom: 8px; }
   .pr-preview { padding: 16px var(--page-pad-phone) 32px; gap: 16px; }
 }
 

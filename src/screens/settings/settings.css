@@ -59,7 +59,7 @@
 .st-confirm-text { margin: 0; font-size: 16px; }
 .btn.st-danger:not(:disabled) { color: var(--slipped-ink); }
 
-/* ---- choices (Test day, Words per child, Secure after, Moving up, Theme) ---- */
+/* ---- choices (Words per child, Secure after, Moving up, Theme) ---- */
 .st-group { display: flex; flex-direction: column; gap: 6px; }
 .st-choice { display: flex; gap: 6px; flex-wrap: wrap; }
 .st-opt { min-height: 48px; padding: 0 16px; border-radius: var(--radius-md); border: 2px solid var(--line); background: var(--surface); color: var(--ink); font-size: 16px; }

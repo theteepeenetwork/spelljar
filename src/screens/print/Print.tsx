@@ -8,9 +8,9 @@ import { ChevronRightIcon, PrintIcon } from "../../components/Icon";
 import { Page } from "../../components/Shell";
 import { ButtonLink } from "../../components/ui";
 import { useAppState, useClassProgress } from "../../data/app";
-import { wordOfTheDay } from "../../data/selectors";
+import { wordsOfTheWeek } from "../../data/selectors";
 import type { Test } from "../../data/types";
-import { dayName, longDate, shortDayDate, todayISO } from "../../lib/dates";
+import { longDate, schoolWeekMonday, shortDayDate, todayISO } from "../../lib/dates";
 import { Choices } from "./Choices";
 import {
   ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
@@ -99,11 +99,11 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
       };
     }
     case "wotd": {
-      const w = wordOfTheDay(ctx.state, ctx.today);
+      const words = wordsOfTheWeek(ctx.state, schoolWeekMonday(ctx.today)).days.filter((d) => d !== null);
       return {
-        lead: w ? <span className="w pr-side-word">{w.word}</span> : "No word yet", pages: 1,
-        detail: w ? `${w.chosenFrom === "mostMissed" ? "The most-missed word in the last marked test" : "Your choice"} · an A4 landscape poster for ${["Saturday", "Sunday"].includes(dayName(ctx.today)) ? "Monday" : dayName(ctx.today)}. You can swap the word, the sentence and the day before you print.`
-          : "No test has been marked yet. Open the poster and type the word you want.",
+        lead: words.length ? <span className="w pr-side-word">{words.map((d) => d.word).join(", ")}</span> : "No words yet", pages: Math.max(1, words.length),
+        detail: words.length ? "A week of the class’s most commonly misspelled words · an A4 landscape poster for each day, Monday to Friday, printed in one go. You can swap any word or sentence before you print."
+          : "No test has been marked yet. Open the posters and type the words you want.",
       };
     }
     case "record": {

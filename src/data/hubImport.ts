@@ -88,7 +88,7 @@ export function importHubClass(hub: HubClass, now: Date = new Date()): { backup:
   const report: HubImportReport = { pupils: 0, marks: 0, testDays: 0, historyOnlySessions: 0, skippedUnsure: 0, skippedUnknownPupil: 0, skippedUnknownWord: 0, notes: [] };
   const wholeN = hub.spellings?.settings?.main?.wholeN;
   const klass: ClassInfo = {
-    id: `class_hub_${hub.id}`, name: hub.name, yearGroup: hub.year, testDay: "Thursday",
+    id: `class_hub_${hub.id}`, name: hub.name, yearGroup: hub.year,
     wordsPerTest: ([10, 20, 30, 40] as number[]).includes(wholeN ?? 0) ? (wholeN as WordsPerTest) : 20,
     secureAfter: 2, theme: "light", reduceMotion: false, moveUp: { kind: "allTen" }, createdAt: at,
   };

@@ -3,7 +3,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fakeStoryJar, seedSampleClass } from "./helpers";
 
-const WEDNESDAY = new Date("2026-12-09T10:00:00"); // the next test day is Thursday 10 Dec
+const WEDNESDAY = new Date("2026-12-09T10:00:00"); // a test planned today is dated today; the sample class has one planned for Thursday 10 Dec
 
 // A signed-in teacher with nothing in their account yet: first run opens at step 2.
 async function freshStart(page: Page) {
@@ -46,9 +46,9 @@ test("plan a test, mark three children, Progress updates", async ({ page }) => {
   await expect(whole).toHaveAccessibleName(/First 100 · sets 1–2/);
   await page.getByRole("button", { name: "Create 1 test" }).click();
 
-  // Home now shows Thursday's test, with printing as the next step.
+  // Home now shows the test, dated the day it was planned, with printing as the next step.
   await expect(page).toHaveURL(/\/spelljar\/?$/);
-  await expect(page.getByRole("heading", { name: /Thursday\s+10 Dec/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Wednesday\s+9 Dec/ })).toBeVisible();
   await expect(page.getByRole("list", { name: "Test week" }).locator('[aria-current="step"]')).toContainText("Print sheets");
   await page.getByRole("link", { name: "Mark Whole class" }).click();
 
@@ -118,7 +118,7 @@ test("plan a test, mark three children, Progress updates", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Noah, set 1: 9 of 10 right" })).toBeVisible();
   await page.getByRole("link", { name: "Tests", exact: true }).first().click();
   await expect(page.getByText("Last test")).toBeVisible();
-  await expect(page.getByRole("region", { name: /Thursday.s tests/ })).toContainText("All marked");
+  await expect(page.getByRole("region", { name: /Wednesday.s tests/ })).toContainText("All marked");
   await expect(page.getByRole("list", { name: "Test week" }).locator('[aria-current="step"]')).toContainText("See progress");
   expect(errors).toEqual([]);
 });

@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { CloseIcon, PrintIcon } from "../../components/Icon";
 import { Button, ButtonLink, Initials, ViewOnlyPill, WordChip } from "../../components/ui";
-import { useAppState, useClassProgress } from "../../data/app";
+import { useClassProgress } from "../../data/app";
 import { NO_GAIN_TESTS } from "../../data/rules";
 import type { ChildRow } from "../../data/selectors";
 import { FIRST_SET, LAST_SET, LISTS } from "../../data/wordLists";
@@ -37,7 +37,6 @@ export function ChildPanel({ childId, onClose }: { childId: string; onClose: () 
 }
 
 function Panel({ row, onClose }: { row: ChildRow; onClose: () => void }) {
-  const state = useAppState();
   const titleId = useId();
   const dialog = useRef<HTMLElement>(null);
   const closeBtn = useRef<HTMLSpanElement>(null);
@@ -67,7 +66,6 @@ function Panel({ row, onClose }: { row: ChildRow; onClose: () => void }) {
   const p = row.progress;
   const cur = p.currentSet;
   const curSet = cur === null ? null : p.sets.find((s) => s.set === cur) ?? null;
-  const testDay = state.klass?.testDay ?? "Thursday";
   const id = row.child.id;
   const nothingYet = p.counts.secure + p.counts.correct + p.counts.slipped + p.counts.notyet === 0;
 
@@ -83,7 +81,7 @@ function Panel({ row, onClose }: { row: ChildRow; onClose: () => void }) {
   else {
     if (nothingYet) steps.push(`Start with a 1:1 check to see which words ${row.name} already knows.`);
     if (p.focusWords.length) steps.push(<>Practise <Words words={p.focusWords} /> this week.</>);
-    if (slipped.length) steps.push(<><Words words={slipped.map((s) => s.word)} /> will be back in {testDay}’s test.</>);
+    if (slipped.length) steps.push(<><Words words={slipped.map((s) => s.word)} /> will be back in the next test.</>);
     if (p.flags.noGain) steps.push(`Same set for ${NO_GAIN_TESTS} tests: try a 1:1 check.`);
     if (curSet && !nothingYet) {
       const need = Math.max(1, curSet.words.length - 1);

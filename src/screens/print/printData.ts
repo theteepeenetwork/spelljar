@@ -25,7 +25,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   bingo: { title: "Bingo boards", blurb: "Two boards each, ready to cut" },
   booklet: { title: "Booklet builder", blurb: "The activities you choose, one booklet per child" },
   cards: { title: "Flash cards", blurb: "Ten to a page: a whole set, ready to cut" },
-  wotd: { title: "Word of the day", blurb: "The class’s most-missed word, as a poster" },
+  wotd: { title: "Word of the day", blurb: "A week of the class’s most-missed words, a poster a day" },
   record: { title: "Class record", blurb: "Every child, set by set, for your files" },
 };
 export const OUTPUT_GROUPS: { title: string; ids: OutputId[] }[] = [

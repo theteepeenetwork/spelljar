@@ -72,7 +72,6 @@ export function Plan() {
         <div className="pl-title">
           <p className="h pl-eyebrow"><Link className="pl-back" to="/" aria-label="Back to Tests"><BackIcon size={24} /></Link><span>{planned ? "Planned test" : existing ? "Change the plan" : "Plan a test"}</span></p>
           <h1 className="h pl-h1" id="pl-h1" tabIndex={-1}>{longDate(date)}</h1>
-          <p className="muted pl-day">Tests are on {klass.testDay}s. <Link to="/settings">Change the test day in Settings</Link>.</p>
         </div>
         {suggestions.length && !planned ? (
           <div className="pl-sizes">
@@ -97,7 +96,7 @@ export function Plan() {
             })}
           </ul>
           {notIn.length ? <p className="pl-notice" role="status"><b>{notIn.length === 1 ? `${notIn[0]} is` : `${notIn.length} pupils are`} not in {existing.groups.length === 1 ? "this test" : "these tests"}</b> (added after it was planned, or finished every list). “Change the plan…” includes anyone new.</p> : null}
-          <p>{existingStarted ? "Marking has started. Carry on from Tests." : existing.printedAt ? `Answer sheets printed. Next: dictate the test on ${klass.testDay}, then mark it.` : "Next: print the answer sheets."}</p>
+          <p>{existingStarted ? "Marking has started. Carry on from Tests." : existing.printedAt ? "Answer sheets printed. Next: dictate the test when you are ready, then mark it." : "Next: print the answer sheets."}</p>
           <div className="pl-planned-actions">
             {existingStarted ? <ButtonLink to={toMarkHref}>Carry on marking</ButtonLink> : existing.printedAt ? <ButtonLink to="/">Back to Tests</ButtonLink> : <ButtonLink to={`/print/answer?test=${existing.id}`}><PrintIcon size={22} strokeWidth={2.4} />Print answer sheets</ButtonLink>}
             {existingStarted ? null : existing.printedAt ? <ButtonLink variant="plain" to={`/print/answer?test=${existing.id}`}>Print answer sheets again</ButtonLink> : <ButtonLink variant="plain" to="/">Back to Tests</ButtonLink>}

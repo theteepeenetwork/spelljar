@@ -38,12 +38,12 @@ export function saneClass(k: unknown): ClassInfo | null {
   if (!isObj(k) || typeof k.name !== "string") return null;
   const c = k as Partial<ClassInfo>;
   const moveUp = isObj(c.moveUp) && typeof c.moveUp.kind === "string" ? c.moveUp as ClassInfo["moveUp"] : { kind: "allTen" as const };
-  const full = typeof c.testDay === "string" && [10, 20, 30, 40].includes(c.wordsPerTest as number) && [1, 2, 3, 4].includes(c.secureAfter as number)
+  const full = [10, 20, 30, 40].includes(c.wordsPerTest as number) && [1, 2, 3, 4].includes(c.secureAfter as number)
     && typeof c.theme === "string" && typeof c.reduceMotion === "boolean" && moveUp === c.moveUp && typeof c.id === "string" && typeof c.yearGroup === "string";
   if (full) return k as unknown as ClassInfo;
   return {
     id: typeof c.id === "string" ? c.id : "class", name: c.name!, yearGroup: typeof c.yearGroup === "string" ? c.yearGroup : "",
-    testDay: typeof c.testDay === "string" ? c.testDay : "Thursday", wordsPerTest: [10, 20, 30, 40].includes(c.wordsPerTest as number) ? c.wordsPerTest! : 20,
+    wordsPerTest: [10, 20, 30, 40].includes(c.wordsPerTest as number) ? c.wordsPerTest! : 20,
     secureAfter: [1, 2, 3, 4].includes(c.secureAfter as number) ? c.secureAfter! : 2, theme: typeof c.theme === "string" ? c.theme : "light",
     reduceMotion: c.reduceMotion === true, ...(c.handwriting === "joined" || c.handwriting === "print" ? { handwriting: c.handwriting } : {}), moveUp, createdAt: typeof c.createdAt === "string" ? c.createdAt : "",
   };
@@ -123,7 +123,7 @@ export class SpelljarStore {
     const at = this.stamp();
     const klass: ClassInfo = {
       id: newId("class"), name: input.name.trim() || "My class", yearGroup: input.yearGroup.trim(),
-      testDay: "Thursday", wordsPerTest: 20, secureAfter: 2, theme: this.state.klass?.theme ?? "light", reduceMotion: false,
+      wordsPerTest: 20, secureAfter: 2, theme: this.state.klass?.theme ?? "light", reduceMotion: false,
       moveUp: { kind: "allTen" }, createdAt: at,
     };
     const children = cleanNames(input.firstNames).map<Child>((firstName) => ({ id: newId("child"), firstName, classId: klass.id, createdAt: at }));

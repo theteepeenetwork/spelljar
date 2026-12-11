@@ -1,6 +1,6 @@
 // The one store the app uses, and the React hooks that read it.
 import { useSyncExternalStore } from "react";
-import { todayISO, nextTestDate } from "../lib/dates";
+import { todayISO, nextWeekday } from "../lib/dates";
 import { suggestTests } from "./planner";
 import { buildSampleBackup } from "./sample";
 import { classProgress, type ClassProgress } from "./selectors";
@@ -40,5 +40,5 @@ export function loadSampleClass(target: SpelljarStore = store, today: string = t
   const state = target.getState();
   const rows = classProgress(state).rows;
   const suggested = suggestTests(rows.map((r) => ({ id: r.child.id, name: r.name, progress: r.progress })), { wordsPerTest: state.klass!.wordsPerTest });
-  target.createTests(nextTestDate(state.klass!.testDay, today), suggested.map((s) => ({ title: s.title, whole: s.whole, childIds: s.childIds, words: s.words })));
+  target.createTests(nextWeekday("Thursday", today), suggested.map((s) => ({ title: s.title, whole: s.whole, childIds: s.childIds, words: s.words })));
 }
