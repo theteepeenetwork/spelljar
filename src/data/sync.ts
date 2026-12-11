@@ -26,7 +26,8 @@ export type SyncState =
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 interface LinkStore { get(): string | null; set(v: string | null): void; }
-interface Link { classId: string; cursor: string | null; }
+/** `checked`: this device has looked at the account's whole copy once, to mend a class record lost by an older version. */
+interface Link { classId: string; cursor: string | null; checked?: boolean; }
 
 const LINK_KEY = "spelljar/sync-link"; // outside the class's own keys, so removing a class does not lose it by accident
 const PUSH_BATCH = 400;
@@ -106,9 +107,13 @@ export class SpelljarSync {
   private async attach(link: Link): Promise<void> {
     const adapter = this.adapter(link.classId);
     try {
-      const { records, cursor } = await adapter.pull(link.cursor);
+      const { records, cursor } = await adapter.pull(link.checked ? link.cursor : null);
       this.store.applyRemote(records);
-      this.saveLink({ classId: link.classId, cursor });
+      // Until 11 December 2026, restoring a download on a linked device deleted the class record in the
+      // account and left the rest, so no other device could open the class. The device still has it:
+      // send everything again. (A deleted class record never empties a device, so nothing was lost here.)
+      if (!link.checked && this.store.getState().klass && !records.some((r) => r.key === "class" && r.value)) this.store.markAllDirty();
+      this.saveLink({ classId: link.classId, cursor, checked: true });
       this.store.setSyncAdapter(adapter);
       this.set({ kind: "linked", teacher: this.teacher, classId: link.classId });
     } catch (e) {
@@ -131,7 +136,7 @@ export class SpelljarSync {
     const choosing = this.state;
     try {
       const made = (await this.call("/classes", { method: "POST", body: JSON.stringify({ name: klass.name.slice(0, 60) }) })) as { id: string };
-      this.saveLink({ classId: made.id, cursor: null });
+      this.saveLink({ classId: made.id, cursor: null, checked: true });
       this.store.markAllDirty();
       this.store.setSyncAdapter(this.adapter(made.id));
       this.set({ kind: "linked", teacher: this.teacher, classId: made.id });
@@ -154,7 +159,7 @@ export class SpelljarSync {
       this.store.removeClass();
       this.store.clearDirty();
       this.store.applyRemote(records, { force: true });
-      this.saveLink({ classId, cursor });
+      this.saveLink({ classId, cursor, checked: true });
       this.store.setSyncAdapter(adapter);
       this.set({ kind: "linked", teacher: this.teacher, classId });
     } catch {
