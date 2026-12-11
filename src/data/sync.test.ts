@@ -214,4 +214,26 @@ describe("sync with a StoryJar account", () => {
     await phone.sync.start(); await phone.sync.openAccountClass("sj1");
     expect(phone.sync.getState()).toMatchObject({ kind: "linked" });
   });
+
+  it("says what a class in the account holds, and removes one from the account without touching the device", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); classOf3(laptop.store);
+    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    server.classes.set("dead", { name: "Year 3 Rowan", seq: 1, records: new Map([["child:x", { key: "child:x", value: { id: "x", firstName: "Ava" }, updatedAt: "2026-12-09T09:00:00.000Z", seq: 1 }]]) });
+
+    const phone = device(fetcher); await phone.sync.start();
+    expect(await phone.sync.describeAccountClass("sj1")).toEqual({ pupils: 3, tests: 1, canOpen: true });
+    expect(await phone.sync.describeAccountClass("dead")).toEqual({ pupils: 1, tests: 0, canOpen: false });
+    expect(await phone.sync.describeAccountClass("nope")).toBeNull();
+
+    expect(await phone.sync.deleteAccountClass("dead")).toBe(true);
+    expect(server.classes.has("dead")).toBe(false);
+    expect(server.classes.has("sj1")).toBe(true);
+    expect(phone.sync.getState()).toMatchObject({ kind: "choose", classes: [{ id: "sj1" }] });
+    expect(phone.store.getState().klass).toBeNull();
+
+    // A linked device cannot do this by accident: it has its own "stop keeping it" for its own class.
+    expect(await laptop.sync.deleteAccountClass("sj1")).toBe(false);
+    expect(server.classes.has("sj1")).toBe(true);
+  });
 });

@@ -16,7 +16,9 @@ import type { SyncAdapter, SyncRecord } from "./storage";
 import type { SpelljarStore } from "./store";
 import { STORYJAR_API } from "./storyjar";
 
-export interface AccountClass { id: string; name: string; }
+export interface AccountClass { id: string; name: string; updatedAt?: string; }
+/** What the account holds for one class, for telling two of the same name apart before opening either. */
+export interface AccountClassSummary { pupils: number; tests: number; canOpen: boolean; }
 export type SyncState =
   | { kind: "checking" }
   | { kind: "unavailable" } // not running on StoryJar, or offline: device only
@@ -77,7 +79,7 @@ export class SpelljarSync {
       return;
     }
     this.teacher = me.teacher?.displayName ?? "";
-    const classes = (me.classes ?? []).filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, name: String(c.name ?? "") }));
+    const classes = (me.classes ?? []).filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, name: String(c.name ?? ""), ...(typeof c.updatedAt === "string" ? { updatedAt: c.updatedAt } : {}) }));
     const link = this.link();
     if (link && classes.some((c) => c.id === link.classId)) { await this.attach(link); return; }
     if (link) { this.saveLink(null); this.store.setSyncAdapter(null); } // the class was removed from the account on another device
@@ -165,6 +167,27 @@ export class SpelljarSync {
     } catch {
       this.set({ ...choosing, problem: "That class couldn’t be opened. Nothing on this device was changed." });
     }
+  }
+
+  /** How many pupils and tests a class in the account has, and whether it can be opened. Null if it could not be read. */
+  async describeAccountClass(classId: string): Promise<AccountClassSummary | null> {
+    try {
+      const { records } = await this.adapter(classId).pull(null);
+      const live = (kind: string) => records.filter((r) => r.key.startsWith(kind) && r.value).length;
+      return { pupils: live("child:"), tests: live("test:"), canOpen: records.some((r) => r.key === "class" && r.value) };
+    } catch { return null; }
+  }
+
+  /** The teacher's choice: delete a class from the account without opening it. Nothing on this device changes. */
+  async deleteAccountClass(classId: string): Promise<boolean> {
+    if (this.state.kind !== "choose") return false;
+    const choosing = this.state;
+    try { await this.call(`/classes/${classId}`, { method: "DELETE" }); }
+    catch (e) {
+      if (!(e instanceof HttpError && e.status === 404)) { this.set({ ...choosing, problem: "That class couldn’t be removed just now. Try again in a moment." }); return false; }
+    }
+    await this.start();
+    return true;
   }
 
   /** Stop keeping the class in the account and delete it there. The device keeps its copy. */

@@ -106,3 +106,35 @@ test("a returning teacher goes straight to the class kept in their account", asy
   await expect(page.getByRole("link", { name: /Maya/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Noah/ })).toBeVisible();
 });
+
+test("two classes of the same name are told apart, and one that cannot be opened can be removed", async ({ page }) => {
+  const account = await fakeStoryJar(page, { signedIn: true });
+  const at = "2026-12-08T09:00:00.000Z";
+  const child = (id: string, firstName: string): [string, Rec] => [`child:${id}`, { key: `child:${id}`, updatedAt: at, value: { id, firstName, classId: "class_1", createdAt: at } }];
+  // The first lost its class record (an older version did this when a class was restored): pupils, but nothing to open.
+  account.classes.set("old", { name: "Class 6 2026-2027", records: new Map<string, Rec>([["class", { key: "class", updatedAt: at, value: null }], child("a1", "Ava")]) });
+  account.classes.set("new", { name: "Class 6 2026-2027", records: new Map<string, Rec>([
+    ["class", { key: "class", updatedAt: at, value: { id: "class_1", name: "Class 6 2026-2027", yearGroup: "Year 6", testDay: 4, wordsPerTest: 20, secureAfter: 2, moveUp: { kind: "allTen" }, theme: "light", reduceMotion: false, createdAt: at } }],
+    child("c1", "Maya"), child("c2", "Noah"),
+  ]) });
+  await open(page);
+  await expect(page.getByRole("heading", { name: "Your Spelljar classes" })).toBeVisible();
+  const rows = page.locator(".sji-keptrow");
+  await expect(rows.nth(0)).toContainText("Can’t be opened");
+  await expect(rows.nth(0)).toContainText("1 pupil");
+  await expect(rows.nth(1)).toContainText("2 pupils");
+  await expect(rows.nth(0).getByRole("button", { name: /^Open/ })).toBeDisabled();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kept-${page.viewportSize()!.width}.png`, fullPage: true });
+
+  await rows.nth(0).getByRole("button", { name: /^Remove/ }).click();
+  await expect(rows.nth(0)).toContainText("can’t be undone");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/kept-confirm-${page.viewportSize()!.width}.png`, fullPage: true });
+  await rows.nth(0).getByRole("button", { name: "Keep it" }).click();
+  expect(account.classes.has("old")).toBe(true);
+  await rows.nth(0).getByRole("button", { name: /^Remove/ }).click();
+  await rows.nth(0).getByRole("button", { name: "Yes, delete it from StoryJar" }).click();
+  // One class left, so it opens by itself.
+  await expect(page.getByText("Class 6 2026-2027 · 2 pupils").first()).toBeVisible();
+  expect(account.classes.has("old")).toBe(false);
+  expect(account.classes.has("new")).toBe(true);
+});

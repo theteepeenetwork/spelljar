@@ -19,6 +19,7 @@ import { cleanNames } from "../../data/store";
 import { STORYJAR_FORGOTTEN, STORYJAR_REGISTER, STORYJAR_SIGN_IN, fetchStoryJarClasses, type StoryJarClass } from "../../data/storyjar";
 import { useSyncState, type AccountClass } from "../../data/sync";
 import { dismissWelcome, welcomeClass, type Added } from "./welcome";
+import { AccountClasses } from "../../components/AccountClasses";
 import "./firstrun.css";
 
 export const MAX_PUPILS = 40;
@@ -165,9 +166,7 @@ function Returning({ classes, problem }: { classes: AccountClass[]; problem?: st
     </>}>
       <h2 className="h fr-h2">Your Spelljar classes</h2>
       {problem ? <p className="fr-error" role="alert">{problem}</p> : null}
-      <div className="fr-open">
-        {classes.map((c) => <Button key={c.id} variant="plain" className="fr-wide" onClick={() => void sync.openAccountClass(c.id)}>Open {c.name}</Button>)}
-      </div>
+      <AccountClasses classes={classes} onOpen={(id) => void sync.openAccountClass(id)} />
       <Rule>or</Rule>
       <Button variant="plain" className="fr-wide" onClick={() => setAnother(true)}>Add another class</Button>
     </Layout>

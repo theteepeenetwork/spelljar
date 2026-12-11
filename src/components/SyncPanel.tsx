@@ -5,6 +5,7 @@ import { useState } from "react";
 import { store, sync, useAppState } from "../data/app";
 import { STORYJAR_SIGN_IN } from "../data/storyjar";
 import { useSyncState } from "../data/sync";
+import { AccountClasses } from "./AccountClasses";
 import { Button } from "./ui";
 import "./storyjar-import.css";
 
@@ -26,9 +27,7 @@ export function SyncPanel({ context }: { context: "settings" | "firstrun" }) {
           <h3 className="sji-title">Open a class from your StoryJar account</h3>
           <p className="muted sji-text">Signed in as {state.teacher}. The class, its tests and every mark come across, and stay in step with your other devices.</p>
         </div>
-        <div className="sji-classes">
-          {state.classes.map((c) => <Button key={c.id} variant="plain" disabled={busy} onClick={() => void run(() => sync.openAccountClass(c.id))}>Open {c.name}</Button>)}
-        </div>
+        <AccountClasses classes={state.classes} disabled={busy} onOpen={(id) => void run(() => sync.openAccountClass(id))} />
         {state.problem ? <p className="sji-note" role="alert">{state.problem}</p> : null}
       </div>
     );
