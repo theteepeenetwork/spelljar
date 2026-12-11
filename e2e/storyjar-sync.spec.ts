@@ -138,3 +138,40 @@ test("two classes of the same name are told apart, and one that cannot be opened
   expect(account.classes.has("old")).toBe(false);
   expect(account.classes.has("new")).toBe(true);
 });
+
+test("signing out: from Settings the class can stay or go; from the welcome screen it is one press", async ({ page }) => {
+  const account = await fakeStoryJar(page, { signedIn: true });
+  const at = "2026-12-08T09:00:00.000Z";
+  account.classes.set("sj1", { name: "Year 3 Rowan", records: new Map<string, Rec>([
+    ["class", { key: "class", updatedAt: at, value: { id: "class_1", name: "Year 3 Rowan", yearGroup: "Year 3", testDay: 4, wordsPerTest: 20, secureAfter: 2, moveUp: { kind: "allTen" }, theme: "light", reduceMotion: false, createdAt: at } }],
+    ["child:c1", { key: "child:c1", updatedAt: at, value: { id: "c1", firstName: "Maya", classId: "class_1", createdAt: at } }],
+  ]) });
+  await open(page);
+  await expect(page.getByText("Year 3 Rowan · 1 pupil").first()).toBeVisible();
+  await page.goto("./settings");
+  await page.getByRole("button", { name: "Sign out…" }).click();
+  const ask = page.getByRole("group", { name: "Sign out" });
+  await expect(ask).toContainText("pupils’ first names and marks");
+  await expect(ask).toContainText("stays in your StoryJar account either way");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-settings.png`, fullPage: true });
+  await ask.getByRole("button", { name: "Stay signed in" }).click();
+  expect(account.signedOut).toBe(false);
+
+  await page.getByRole("button", { name: "Sign out…" }).click();
+  await page.getByRole("group", { name: "Sign out" }).getByRole("button", { name: "Sign out and remove the class from this device" }).click();
+  // Signed out, with no class left on this browser: back at the front door.
+  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  expect(account.signedOut).toBe(true);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /class|children/.test(k) && localStorage.getItem(k) && localStorage.getItem(k) !== "[]"))).toEqual([]);
+  expect(account.classes.get("sj1")!.records.get("class")!.value).toBeTruthy(); // the account's copy is untouched
+
+  // Signed in again with two classes: the welcome screen has its own Sign out.
+  account.signedOut = false;
+  account.classes.set("sj2", { name: "Year 4 Oak", records: new Map(account.classes.get("sj1")!.records) });
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Your Spelljar classes" })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-welcome.png`, fullPage: true });
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  expect(account.signedOut).toBe(true);
+});

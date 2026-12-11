@@ -92,3 +92,5 @@
   .fr-names { min-height: 150px; }
   .fr-done-actions { flex-direction: column; align-self: stretch; }
 }
+.fr-signedrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fr-signedrow .fr-signed { align-self: center; }
