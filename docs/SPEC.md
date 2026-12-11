@@ -24,7 +24,7 @@ A spelling app for UK primary classrooms, spun out of the spellings tab in Class
 ## 2. Domain model
 
 ```
-Class      { id, name ("Year 3 Rowan"), yearGroup, testDay (Mon–Fri), wordsPerTest (10|20|30|40), secureAfter (1|2|3|4, default 2), theme }
+Class      { id, name ("Year 3 Rowan"), yearGroup, wordsPerTest (10|20|30|40), secureAfter (1|2|3|4, default 2), theme }
 Child      { id, firstName, classId, createdAt }          // first names only. No photos, ever.
 WordList   { id: first100|next200|y34, name, band, sets: [{ set: number, words: string[10] }] }
 Test       { id, classId, date, groups: TestGroup[], status: planned|dictated|marking|marked }
@@ -109,8 +109,8 @@ Seven outputs in three groups:
 - **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence). An **Activity** choice (10 December 2026) prints the same words as Missing letters, a Wordsearch (across and down only), Sentences or Bingo boards instead, Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink ring marks a slipped word). **For several children the sheets stack and cut, as on Classroom Hub (decided 10 December 2026):** the first sheet is a name card per child and each child keeps the same place on every sheet, so one cut gives a pile per child with their name on top. "A page per child" stays as a layout choice; one child or a plain set prints as a single page.
 - **For the wall and records:** Word of the day, Class record.
 
-### 4.7 Word of the day (printed poster)
-- **One word for the whole class**, chosen as the best fit from the cohort's most commonly misspelled words in the latest marked test (rank by number of children who got it wrong). Skip words used in the last 4 weeks. Teacher can swap before printing.
+### 4.7 Word of the day (printed posters)
+- **A week at a time (decided 11 December 2026):** one print gives five posters, Monday to Friday, for this week or next. Each day has **one word for the whole class**, a different one each day, taken in order from the cohort's most commonly misspelled words: the latest marked test first (ranked by number of children who got it wrong), then earlier marked tests if more are needed. Skip words used in the last 4 weeks. Teacher can swap any day's word or sentence before printing; printing saves the week.
 - Poster: A4 landscape, thick rounded **blue** border, "Word of the day" and the **day only** ("Thursday") at the top, the word very large in Andika, one example sentence below, Spelljar logo centred at the bottom. No syllable boxes, no highlighting, no class/list footer.
 
 ### 4.7a Letters on printed sheets (10 December 2026)
@@ -140,7 +140,7 @@ Settings → Appearance → "Letters on printed sheets": **Joined handwriting** 
 - **Returning teachers:** Sign in tab (StoryJar or email + password, "Forgotten your password?") → straight to Check. Done screen after adding a class: "{Class} is in" → Plan your first test / Start with 1:1 checks.
 - **As built (decided 9 December 2026):** Spelljar has no accounts of its own (§10). The "or register / sign in with your email" section hands off to StoryJar's own register, sign-in and forgotten-password pages, so no name, email or password is typed into Spelljar. Sign-in is required to add a class; a class already on a device still opens without it. A class added on first run is kept in the teacher's StoryJar account straight away. The StoryJar permission screen is not built: Spelljar is served from StoryJar's own address and uses the teacher's StoryJar session, so there is no hand-over to grant.
 - The whole flow is clickable in `reference/P-Signup.dc.html` (three routes: StoryJar register, email register, sign in).
-- **Settings:** class name and year group; pupils (add, import a list, remove); test day; words per child; "secure after" (1/2/3/4 rights in a row; **2 by default**, decided 10 December 2026); theme (Light / Dark / Match my device); reduce motion; download marks; **Bring a class across from Classroom Hub** (lives only here, under Your data); remove class (confirmation required).
+- **Settings:** class name and year group; pupils (add, import a list, remove); words per child; "secure after" (1/2/3/4 rights in a row; **2 by default**, decided 10 December 2026); theme (Light / Dark / Match my device); reduce motion; download marks; **Bring a class across from Classroom Hub** (lives only here, under Your data); remove class (confirmation required).
 - Empty states: Home "No tests planned yet" → Plan your first test / Start with 1:1 checks; Progress "Nothing to show yet" until the first marked test.
 
 ### 4.10 Public landing page (L-Landing)

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { loadSampleClass } from "./app";
 import { suggestTests, busiestWindow, wordsForChild } from "./planner";
 import { computeChild, DEFAULT_RULES } from "./rules";
-import { classProgress, displayNames, groupLabel, initialsOf, mostMissed, movedUpIn, shortName, summariseTest, wordOfTheDay } from "./selectors";
+import { classProgress, displayNames, groupLabel, initialsOf, mostMissed, movedUpIn, shortName, summariseTest, wordsOfTheWeek } from "./selectors";
 import { SpelljarStore, checkTestId, cleanNames, sheetKey } from "./store";
 import { MemoryStore, type SyncRecord } from "./storage";
 import { LAST_SET, wordsOfSet } from "./wordLists";
@@ -162,13 +162,20 @@ describe("sample class matches the designs", () => {
     expect(missed.length).toBe(5);
     expect(missed[0].wrong).toBeGreaterThanOrEqual(missed[4].wrong);
     expect(missed[0].of).toBeGreaterThanOrEqual(missed[0].wrong);
-    const wotd = wordOfTheDay(state, TODAY)!;
-    expect(wotd.word).toBe(missed[0].word); expect(wotd.chosenFrom).toBe("mostMissed"); expect(wotd.sentence.length).toBeGreaterThan(5);
-    // a word used in the last 4 weeks is skipped; the teacher's own choice wins
+    // a week of posters: five different words, Monday to Friday, the most-missed first
+    const MONDAY = "2026-12-07";
+    const week = wordsOfTheWeek(state, MONDAY).days;
+    expect(week.map((d) => d?.date)).toEqual(["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]);
+    expect(new Set(week.map((d) => d!.word)).size).toBe(5);
+    expect(week.slice(0, 5).map((d) => d!.word)).toEqual(missed.map((m) => m.word));
+    expect(week[0]).toMatchObject({ chosenFrom: "mostMissed", saved: false }); expect(week[0]!.sentence.length).toBeGreaterThan(5);
+    // a word used in the last 4 weeks is skipped; the teacher's own choice for a day wins
     store.setWordOfDay({ classId: "class_sample", date: "2026-12-02", word: missed[0].word, sentence: "", chosenFrom: "mostMissed" });
-    expect(wordOfTheDay(store.getState(), TODAY)!.word).toBe(missed[1].word);
-    store.setWordOfDay({ classId: "class_sample", date: TODAY, word: "because", sentence: "I smiled because I was happy.", chosenFrom: "teacher" });
-    expect(wordOfTheDay(store.getState(), TODAY)).toMatchObject({ word: "because", chosenFrom: "teacher" });
+    expect(wordsOfTheWeek(store.getState(), MONDAY).days[0]!.word).toBe(missed[1].word);
+    store.setWordOfDay({ classId: "class_sample", date: "2026-12-09", word: "because", sentence: "I smiled because I was happy.", chosenFrom: "teacher" });
+    const after = wordsOfTheWeek(store.getState(), MONDAY).days;
+    expect(after[2]).toMatchObject({ word: "because", chosenFrom: "teacher", saved: true });
+    expect(new Set(after.map((d) => d?.word)).size).toBe(5);
   });
 });
 
@@ -251,7 +258,7 @@ describe("robustness: what is on the device is never trusted blindly", () => {
     ]));
     kv.set("spelljar/v1/dirty", "{}");
     const s = new SpelljarStore(kv).getState();
-    expect(s.klass).toMatchObject({ testDay: "Thursday", wordsPerTest: 20, secureAfter: 2, moveUp: { kind: "allTen" } });
+    expect(s.klass).toMatchObject({ wordsPerTest: 20, secureAfter: 2, moveUp: { kind: "allTen" } });
     expect(s.children.map((c) => c.firstName)).toEqual(["Ada"]);
     expect(s.tests.map((t) => t.id)).toEqual(["t1"]);
     expect(s.tests[0].absent).toEqual([]);

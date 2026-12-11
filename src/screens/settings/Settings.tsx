@@ -11,9 +11,9 @@ import { importHubClass, parseHubBackup, type HubClass, type HubImportReport } f
 import { classProgress } from "../../data/selectors";
 import { MemoryStore } from "../../data/storage";
 import { SpelljarStore, type SpelljarBackup } from "../../data/store";
-import type { Band, MoveUpRule, SecureAfter, TestDay, Theme, WordsPerTest, Handwriting } from "../../data/types";
+import type { Band, MoveUpRule, SecureAfter, Theme, WordsPerTest, Handwriting } from "../../data/types";
 import { LISTS, setRangeLabel } from "../../data/wordLists";
-import { DAYS, todayISO } from "../../lib/dates";
+import { todayISO } from "../../lib/dates";
 import "./settings.css";
 
 const MAX_PUPILS = 40; // SPEC §9: a class of 1–40 children
@@ -289,9 +289,6 @@ function TestsSection() {
   return (
     <section id="tests" className="card st-card" aria-labelledby="st-h-tests">
       <h2 id="st-h-tests" className="h st-h2" tabIndex={-1}>Tests and marking</h2>
-      <div className="st-group"><span className="st-strong">Test day</span>
-        <Choice<TestDay> label="Test day" value={klass.testDay} options={DAYS.map((d) => ({ value: d, label: d.slice(0, 3) }))} onChange={(testDay) => store.updateClass({ testDay })} />
-      </div>
       <div className="st-group"><span className="st-strong">Words per child</span>
         <Choice<WordsPerTest> label="Words per child" value={klass.wordsPerTest} options={([10, 20, 30, 40] as WordsPerTest[]).map((n) => ({ value: n, label: String(n) }))} onChange={(wordsPerTest) => store.updateClass({ wordsPerTest })} />
       </div>
@@ -479,7 +476,7 @@ function DataSection() {
             <dl className="st-report">
               <div><dt>Pupils</dt><dd className="h">{report.pupils}</dd></div>
               <div><dt>Marks</dt><dd className="h">{report.marks}</dd></div>
-              <div><dt>Test days</dt><dd className="h">{report.testDays}</dd></div>
+              <div><dt>Tests</dt><dd className="h">{report.testDays}</dd></div>
             </dl>
             {report.notes.length ? <ul className="st-notes">{report.notes.map((n) => <li key={n}>{n}</li>)}</ul> : null}
             {hubTooBig ? <p className="st-problem" role="alert">A Spelljar class can have up to {MAX_PUPILS} pupils, and this one has {report.pupils}. Split it in Classroom Hub first.</p> : null}

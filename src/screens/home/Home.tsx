@@ -82,7 +82,7 @@ export function Home() {
           <CheckList rows={progress.rows} />
         </>
       ) : state.tests.length === 0 ? (
-        <Empty pupils={state.children.length} testDay={klass.testDay} />
+        <Empty pupils={state.children.length} />
       ) : (
         <>
           <section className="hm-top">
@@ -102,7 +102,7 @@ export function Home() {
               {!hero.started ? <DeleteDay testId={hero.test.id} what={`${dayName(hero.test.date)}’s ${hero.groups.length === 1 ? "test" : "tests"}`} /> : null}
             </section>
           ) : null}
-          <OtherTests state={state} summaries={summaries.filter((s) => s !== hero)} names={progress.byId} after={hero?.test.date ?? today} testDay={klass.testDay} />
+          <OtherTests state={state} summaries={summaries.filter((s) => s !== hero)} names={progress.byId} after={hero?.test.date ?? today} />
         </>
       )}
     </Page>
@@ -252,7 +252,7 @@ function DeleteDay({ testId, what }: { testId: string; what: string }) {
 }
 
 // ---- Earlier tests ----------------------------------------------------------
-function OtherTests({ state, summaries, names, after, testDay }: { state: AppState; summaries: TestSummary[]; names: Map<string, ChildRow>; after: string; testDay: string }) {
+function OtherTests({ state, summaries, names, after }: { state: AppState; summaries: TestSummary[]; names: Map<string, ChildRow>; after: string }) {
   const later = summaries.filter((s) => !s.started && s.test.date > after);
   const earlier = summaries.filter((s) => !later.includes(s)).reverse();
   return (
@@ -274,7 +274,7 @@ function OtherTests({ state, summaries, names, after, testDay }: { state: AppSta
       <section className="hm-sec" aria-labelledby="hm-earlier-h">
         <h2 className="h hm-h2" id="hm-earlier-h">Earlier tests</h2>
         {earlier.length === 0 ? (
-          <p className="muted hm-none-earlier">Nothing yet. Each {testDay}’s test will be listed here.</p>
+          <p className="muted hm-none-earlier">Nothing yet. Each test will be listed here.</p>
         ) : (
           <div className="card hm-list">
             {earlier.map((s) => {
@@ -336,7 +336,7 @@ function CheckList({ rows }: { rows: ChildRow[] }) {
 }
 
 // ---- Empty state ------------------------------------------------------------
-function Empty({ pupils, testDay }: { pupils: number; testDay: string }) {
+function Empty({ pupils }: { pupils: number }) {
   return (
     <>
       <div className="card hm-empty">
@@ -356,7 +356,7 @@ function Empty({ pupils, testDay }: { pupils: number; testDay: string }) {
       </div>
       <div className="hm-soon">
         <div className="hm-soon-box"><h2 className="h hm-soon-h">Progress</h2><p className="muted hm-soon-p">Appears after your first marked test. You’ll see where everyone is and what to do next.</p></div>
-        <div className="hm-soon-box"><h2 className="h hm-soon-h">Earlier tests</h2><p className="muted hm-soon-p">Nothing yet. Each {testDay}’s test will be listed here.</p></div>
+        <div className="hm-soon-box"><h2 className="h hm-soon-h">Earlier tests</h2><p className="muted hm-soon-p">Nothing yet. Each test will be listed here.</p></div>
       </div>
     </>
   );

@@ -2,7 +2,6 @@
 
 export type ListId = "first100" | "next200" | "y34";
 export type Band = "sun" | "sky" | "plum";
-export type TestDay = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
 export type WordsPerTest = 10 | 20 | 30 | 40;
 export type SecureAfter = 1 | 2 | 3 | 4;
 export type Theme = "light" | "dark" | "device";
@@ -17,7 +16,8 @@ export interface ClassInfo {
   id: string;
   name: string;
   yearGroup: string;
-  testDay: TestDay;
+  /** No longer used: tests are planned as and when. Older saved classes may still carry it. */
+  testDay?: string;
   wordsPerTest: WordsPerTest;
   secureAfter: SecureAfter;
   theme: Theme;

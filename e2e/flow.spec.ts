@@ -129,3 +129,23 @@ test("A booklet prints one A4 page per sheet, with no cover and no blank pages b
   const pdf = await page.pdf({ preferCSSPageSize: true });
   expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(60);
 });
+
+test("Word of the day prints a week of posters in one go, and there is no test day to choose", async ({ page }) => {
+  await withSample(page);
+  await page.goto("./print/wotd");
+  // Monday to Friday, a different most-missed word on each.
+  await expect(page.locator(".pr-sheet")).toHaveCount(5);
+  for (const day of ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]) await expect(page.getByLabel(`${day}’s word`)).not.toHaveValue("");
+  const words = await page.locator(".pr-wotd-word").allTextContents();
+  expect(new Set(words).size).toBe(5);
+  // Swapping one day's word changes that poster only.
+  await page.getByLabel("Wednesday’s word").fill("because");
+  await expect(page.locator(".pr-wotd-word").nth(2)).toHaveText("because");
+  await expect(page.locator(".pr-wotd-word").nth(1)).toHaveText(words[1]);
+  await page.evaluate(() => document.fonts.ready);
+  const pdf = await page.pdf({ preferCSSPageSize: true });
+  expect((pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(5);
+
+  await page.goto("./settings");
+  await expect(page.getByText("Test day")).toHaveCount(0);
+});

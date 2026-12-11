@@ -117,7 +117,7 @@ function SignIn({ unreachable }: { unreachable: boolean }) {
     <Layout intro={<>
       <Brand />
       <h1 className="h fr-h1">Weekly spellings, sorted in sets of ten</h1>
-      <p className="fr-lead">Plan Thursday’s test, mark the class in minutes, and see who is ready to move up.</p>
+      <p className="fr-lead">Plan a test, mark the class in minutes, and see who is ready to move up.</p>
     </>}>
       <Steps step={1} />
       <div className="fr-tabs" role="tablist" aria-label="Account" ref={tabs} onKeyDown={onKey}>

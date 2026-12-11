@@ -2,7 +2,7 @@
 // real mark history so the screens can be checked against the artboards.
 // Built from data/sample-class.json; nothing here is a real child.
 import sample from "../../data/sample-class.json";
-import { addDays, nextTestDate } from "../lib/dates";
+import { addDays, nextWeekday } from "../lib/dates";
 import type { SpelljarBackup } from "./store";
 import type { Child, ClassInfo, MarkSheet, Result, Test } from "./types";
 import { setsContaining, wordsOfSet } from "./wordLists";
@@ -23,12 +23,12 @@ function firstRight(set: number, right: number): Record<string, Result> {
 }
 
 export function buildSampleBackup(today: string): SpelljarBackup {
-  const next = nextTestDate("Thursday", today);
+  const next = nextWeekday("Thursday", today);
   const T3 = addDays(next, -7), T2 = addDays(next, -14), T1 = addDays(next, -21);
   const B = [addDays(T1, -28), addDays(T1, -21), addDays(T1, -14)]; // earlier 1:1 checks
   const at = `${addDays(next, -30)}T09:00:00.000Z`;
   const klass: ClassInfo = {
-    id: "class_sample", name: sample.class.name, yearGroup: sample.class.yearGroup, testDay: "Thursday", wordsPerTest: 20, secureAfter: 3,
+    id: "class_sample", name: sample.class.name, yearGroup: sample.class.yearGroup, wordsPerTest: 20, secureAfter: 3,
     theme: "light", reduceMotion: false, moveUp: { kind: "allTen" }, createdAt: at,
   };
   const children: Child[] = sample.children.map((c) => ({ id: c.id, firstName: c.firstName, classId: klass.id, createdAt: at }));
