@@ -21,7 +21,7 @@ export async function fakeStoryJar(page: Page, opts: { signedIn: boolean; storyJ
     if (path === "/classes" && req.method() === "POST") { account.classes.set("sj1", { name: req.postDataJSON().name, records: new Map() }); return json(201, { id: "sj1" }); }
     const klass = account.classes.get(path.split("/")[2]);
     if (!klass) return json(404, { error: {} });
-    if (req.method() === "DELETE") { account.classes.clear(); return json(200, { ok: true }); }
+    if (req.method() === "DELETE") { account.classes.delete(path.split("/")[2]); return json(200, { ok: true }); }
     if (req.method() === "PUT") {
       account.puts += 1;
       const records = req.postDataJSON().records as Rec[];

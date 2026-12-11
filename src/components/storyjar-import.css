@@ -12,3 +12,11 @@
 .sji-class[aria-checked="true"] .muted { color: var(--action-ink); }
 .sji-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
 .sji-actions--start { justify-content: flex-start; }
+
+/* Classes kept in the account: name and what it holds on the left, Remove and Open on the right. */
+.sji-kept { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.sji-keptrow { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: var(--radius-tile); border: 2px solid var(--line); background: var(--surface); }
+.sji-kepthead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.sji-keptname { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 200px; font-size: 16px; }
+.sji-keptname .muted { font-size: 14px; line-height: 1.4; }
+.btn.st-danger:not(:disabled) { color: var(--slipped-ink); }
