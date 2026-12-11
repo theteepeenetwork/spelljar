@@ -12,6 +12,9 @@
 /* Storyjar Joined: the handwriting on printed sheets. Every lower-case letter has a lead-in and an
    exit stroke, and the font joins them as the word is set (its own contextual alternates), so a word
    must be ONE run of text to join. The dotted cut is the same letters to trace over, with a red dot
-   where each one starts. Files are StoryJar's own, self-hosted like the rest. */
+   where each one starts. Files are StoryJar's own, self-hosted like the rest.
+   A new cut of either file must go through scripts/fix-font-widths.py before it is committed: as
+   exported they carry a width of zero inside each letter, which Windows reads, piling a word's
+   letters on top of each other in Edge and Chrome there. */
 @font-face { font-family: "Storyjar Joined"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/storyjar-joined-400.woff2") format("woff2"); }
 @font-face { font-family: "Storyjar Joined Dotted"; font-style: normal; font-weight: 400; font-display: swap; src: url("./fonts/storyjar-joined-dotted-400.woff2") format("woff2"); }
