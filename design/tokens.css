@@ -3,7 +3,7 @@
    setting is "Match my device", via prefers-color-scheme. */
 
 /* Fonts are self-hosted by the app (src/styles/fonts.css, @fontsource packages):
-   Andika 400/700, Figtree 400/600/700, Nunito 800/900. StoryJar's
+   Andika 400/700, Figtree 400/600/700, Nunito 800/900, Storyjar Joined 400. StoryJar's
    Content-Security-Policy (font-src 'self') rules out Google Fonts, and
    self-hosting keeps the app working offline. */
 
@@ -11,7 +11,8 @@
   /* Type families */
   --font-ui: "Figtree", system-ui, sans-serif;      /* everything a teacher reads */
   --font-heading: "Nunito", system-ui, sans-serif;  /* headings, numbers, buttons */
-  --font-joined: "Playwrite GB J", "Andika", cursive; /* ONLY spelling words on printed sheets, when the class chooses joined handwriting */
+  --font-joined: "Storyjar Joined", "Andika", cursive; /* ONLY spelling words on printed sheets, unless the class chooses print letters */
+  --font-joined-dotted: "Storyjar Joined Dotted", "Storyjar Joined", "Andika", cursive; /* ONLY a word to trace over, on printed sheets */
   --font-word: "Andika", sans-serif;                /* ONLY spelling words: single-storey a/g, clear l I 1 */
 
   /* Type scale (size / line-height) */

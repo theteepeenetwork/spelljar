@@ -4,7 +4,7 @@ You are building Spelljar, a spelling app for UK primary teachers. Read `docs/SP
 
 ## Rules that are easy to break
 - **Teachers only in v1.** No pupil practice mode, no board mode. Children see printed pages only.
-- **Three fonts, three jobs.** Figtree for the interface, Nunito for headings/numbers/buttons, Andika ONLY for spelling words (on screen and in print). One exception, chosen per class in Settings: joined handwriting (Playwrite England Joined, OFL) for spelling words on the printed sheets children use; never on screen. Never Inter, Roboto, Arial or Space Grotesk.
+- **Three fonts, three jobs.** Figtree for the interface, Nunito for headings/numbers/buttons, Andika ONLY for spelling words (on screen and in print). One exception, and it is the default: joined handwriting (Storyjar Joined, StoryJar's own font, with Storyjar Joined Dotted for a word to trace) for spelling words on the printed sheets children use, unless the class chooses print letters in Settings; never on screen. Never Inter, Roboto, Arial or Space Grotesk.
 - **Use tokens from `design/tokens.css`.** No raw hex in components.
 - **Word states never rely on colour alone.** Each has an icon and a fill style (solid green + star, pale green + tick, pale red + cross, red hatched + down arrow, dashed + dash).
 - **Marking is instant.** No animation, no spinner, no confirm dialog. Save every tap locally first.

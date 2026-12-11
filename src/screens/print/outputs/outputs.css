@@ -83,7 +83,7 @@
 .pr-box { flex: 1 1 0; min-width: 0; box-sizing: border-box; padding: 4.8mm; border-radius: 4.2mm; border: 0.53mm solid var(--line); display: flex; flex-direction: column; gap: 2.6mm; }
 .pr-box--wide { flex-grow: 1.3; gap: 4mm; }
 .pr-box h2 { font-size: 15pt; line-height: 1.2; }
-.pr-missing { font-size: 22.5pt; line-height: 1.35; letter-spacing: 0.08em; }
+.pr-missing { font-size: 22.5pt; line-height: 1.35; }
 .pr-prac-foot { margin-top: auto; font-size: 9.75pt; }
 
 /* ---- 5. flash cards (S-PrintFlash) ------------------------------------------------ */
@@ -128,9 +128,10 @@
 /* ---- 4b. practice activities: missing letters, wordsearch, sentences, bingo ---- */
 .pr-prac[data-activity] { gap: 4mm; }
 .pr-act-how { font-size: 13pt; font-weight: 700; }
+/* One set of writing lines per word, right across the page. The word with its gaps starts the line;
+   the child fills the gaps there, then writes the whole word along the rest. */
 .pr-miss { display: flex; flex-direction: column; gap: 4.6mm; }
-.pr-miss-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: end; }
-.pr-miss-row .pr-missing { font-size: 22pt; line-height: 1; padding-bottom: 1.6mm; white-space: nowrap; }
+.pr-miss .pr-hw { --hw-x: 5.4mm; }
 .pr-bank { margin-top: 2mm; padding: 3.4mm 4.8mm; border: 0.53mm solid var(--line); border-radius: 4.2mm; display: flex; flex-direction: column; gap: 1.6mm; }
 .pr-bank h2 { font-size: 12pt; }
 .pr-bank ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1mm 8mm; font-size: 17pt; line-height: 1.3; }
@@ -169,3 +170,10 @@
 .pr-trace-head { font-size: 10.5pt; font-weight: 700; color: var(--pr-ink-muted); margin-bottom: -2.4mm; }
 .pr-trace-row .pr-hw { --hw-x: 5.6mm; }
 [data-hand="joined"] .pr-trace { gap: 3mm; }
+
+/* ---- joined handwriting: room for the taller lines ---------------------------------- */
+/* Storyjar Joined's lines are three even bands, so a set of them is half as tall again as print
+   letters' at the same small-letter height. These keep each sheet to its page. */
+[data-hand="joined"] .pr-miss { gap: 3.2mm; }
+[data-hand="joined"] .pr-miss .pr-hw { --hw-x: 4.4mm; }
+[data-hand="joined"] .pr-prac .pr-rows-head:not([data-long]), [data-hand="joined"] .pr-prac .pr-row:not([data-long]) { --hw-x: 5.6mm; }

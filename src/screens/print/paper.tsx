@@ -22,12 +22,25 @@ export function PaperLogo({ className = "" }: { className?: string }) {
   );
 }
 
+/**
+ * A word with letters left out ("p l _ _ s e" from missingLetters), each gap a short rule to write
+ * the letter on. The rule is drawn, not typed: the handwriting font has no underscore, and a typed
+ * one would come out in another typeface.
+ */
+export function GapWord({ text }: { text: string }) {
+  return (
+    <span className="pr-gapword">
+      {text.split(" ").map((c, i) => (c === "_" ? <i className="pr-gap" key={i}><span className="sr-only">blank</span></i> : <span key={i}>{c}</span>))}
+    </span>
+  );
+}
+
 /** Handwriting lines: top line, dashed mid line, base line, tail line. An optional word sits on them as it should be written. */
-export function HandLine({ word, trace = false, className = "" }: { word?: string; /** Pale, to write over. */ trace?: boolean; className?: string }) {
+export function HandLine({ word, trace = false, gaps = false, className = "" }: { word?: string; /** Pale, to write over. */ trace?: boolean; /** `word` is from missingLetters: draw its gaps. */ gaps?: boolean; className?: string }) {
   return (
     <div className={`pr-hw ${className}`}>
       <i className="pr-hw-top" /><i className="pr-hw-mid" /><i className="pr-hw-base" /><i className="pr-hw-tail" />
-      {word ? <span className={`pr-hw-word w ${trace ? "pr-hw-word--trace" : ""}`}>{word}</span> : null}
+      {word ? <span className={`pr-hw-word w ${trace ? "pr-hw-word--trace" : ""}`}>{gaps ? <GapWord text={word} /> : word}</span> : null}
     </div>
   );
 }

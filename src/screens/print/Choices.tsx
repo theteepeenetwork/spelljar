@@ -1,6 +1,7 @@
 // The choices each output offers (which test, which children, which set). The
 // same controls sit in the Print picker's panel and in an output's toolbar:
 // both keep the choices as search parameters. Nothing here changes a mark.
+import { usualHand } from "../../lib/hand";
 import { useId, type ReactNode } from "react";
 import type { Test } from "../../data/types";
 import { ALL_SETS, listOfSet } from "../../data/wordLists";
@@ -98,7 +99,7 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
   const p = ctx.params;
   const pupil = p.get("pupil") ?? ""; const set = p.get("set") ?? "";
   // The class's usual letters come from Settings; this tick box prints this one in the other style.
-  const usualJoined = ctx.state.klass?.handwriting === "joined";
+  const usualJoined = usualHand(ctx.state.klass) === "joined";
   const hand = (
     <label className="pr-check pr-check--hand">
       <input type="checkbox" checked={p.get("hand") === "swap"} onChange={(e) => onChange(withParam(p, "hand", e.target.checked ? "swap" : null))} />
