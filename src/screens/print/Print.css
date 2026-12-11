@@ -28,7 +28,6 @@
 .pr-t-n { width: 6px; font-size: 6px; color: var(--pr-ink-muted); }
 .pr-t-rule { flex: 1 1 auto; height: 2px; background: var(--pr-thumb-line); }
 .pr-t-bar { flex: 0 0 auto; height: 3px; border-radius: 2px; background: var(--unchecked-border); }
-.pr-t-flag { flex: 0 0 auto; height: 8px; width: 60%; border-radius: 2px; background: var(--notyet); }
 .pr-t-prac { display: flex; gap: 3px; }
 .pr-t-prac > span:first-child { width: 30%; height: 7px; border-radius: 2px; background: var(--action-tint); }
 .pr-t-prac > span:last-child { flex: 1 1 auto; height: 7px; box-sizing: content-box; border-bottom: 2px solid var(--pr-thumb-line); }

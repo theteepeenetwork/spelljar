@@ -6,7 +6,6 @@ import { useAppState, useClassProgress } from "../../data/app";
 import { todayISO } from "../../lib/dates";
 import { OutputFrame } from "./OutputFrame";
 import { AnswerSheets } from "./outputs/AnswerSheets";
-import { CheckSheets } from "./outputs/CheckSheets";
 import { ClassRecord } from "./outputs/ClassRecord";
 import { DictationScript } from "./outputs/DictationScript";
 import { FlashCards } from "./outputs/FlashCards";
@@ -34,7 +33,6 @@ export function PrintOutput() {
   switch (output) {
     case "answer": return <AnswerSheets ctx={ctx} onChange={onChange} />;
     case "script": return <DictationScript ctx={ctx} onChange={onChange} />;
-    case "check": return <CheckSheets ctx={ctx} onChange={onChange} />;
     case "practice": case "trace": case "missing": case "wordsearch": case "sentences": case "bingo": return <PracticeSheets ctx={ctx} onChange={onChange} output={output} />;
     case "booklet": return <BookletBuilder ctx={ctx} onChange={onChange} />;
     case "cards": return <FlashCards ctx={ctx} onChange={onChange} />;

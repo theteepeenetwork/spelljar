@@ -13,7 +13,7 @@ import type { Test } from "../../data/types";
 import { longDate, schoolWeekMonday, shortDayDate, todayISO } from "../../lib/dates";
 import { Choices } from "./Choices";
 import {
-  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, checkPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
+  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
   type OutputId, type PrintCtx, type Problem,
 } from "./printData";
 import "./paper.css";
@@ -27,7 +27,6 @@ function ThumbArt({ kind }: { kind: OutputId }) {
   switch (kind) {
     case "answer": return <>{[1, 2, 3, 4, 5, 6, 7].map((n) => <span className="pr-t-line" key={n}><span className="pr-t-n">{n}</span><span className="pr-t-rule" /></span>)}</>;
     case "script": return <>{WIDTHS.map((w, i) => <span className="pr-t-bar" key={i} style={{ width: w }} />)}</>;
-    case "check": return <><span className="pr-t-flag" />{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-bar" key={n} />)}</>;
     case "practice": return <>{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-prac" key={n}><span /><span /></span>)}</>;
     case "trace": return <>{[1, 2, 3, 4, 5].map((n) => <span className="pr-t-trace" key={n}><span /><span /><span /></span>)}</>;
     case "missing": return <>{["55%", "40%", "65%", "45%", "60%"].map((w, i) => <span className="pr-t-gap" key={i} style={{ width: w }}><span /><span /><span /></span>)}</>;
@@ -67,13 +66,6 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
     case "script": {
       const p = scriptPlan(ctx); if (!p.ok) return bad(p.problem);
       return { lead: longDate(p.test.date), test: p.test, pages: p.pages.length, detail: `${plural(p.sections.length, "list")} · each word with a sentence, in the order of the answer sheet` };
-    }
-    case "check": {
-      const p = checkPlan(ctx); if (!p.ok) return bad(p.problem);
-      return {
-        lead: `Test on ${longDate(p.test.date)}`, test: p.test, pages: p.pages.length,
-        detail: p.nobody ? "Nobody has a word marked wrong in this test." : `${plural(p.children, "pupil")} with a word to try again · only their own words, with lines to write on`,
-      };
     }
     case "practice": case "trace": case "missing": case "wordsearch": case "sentences": case "bingo": {
       const activity = activityFor(output, ctx.params);

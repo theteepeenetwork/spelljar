@@ -25,8 +25,8 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 const STATUS_WORD = { planned: "planned", dictated: "dictated", marking: "being marked", marked: "marked" } as const;
 
 /** Which test day. Hidden when there is only one to choose from. */
-function TestSelect({ ctx, test, onChange, markedOnly = false }: { ctx: PrintCtx; test: Test; onChange: ChangeParams; markedOnly?: boolean }) {
-  const all = testSummaries(ctx.state).filter((s) => (markedOnly ? s.started : true) || s.test.id === test.id).reverse();
+function TestSelect({ ctx, test, onChange }: { ctx: PrintCtx; test: Test; onChange: ChangeParams }) {
+  const all = testSummaries(ctx.state).reverse();
   if (all.length < 2) return null;
   return (
     <Field label="Which test day">
@@ -125,14 +125,6 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
           <GroupChecks ctx={ctx} test={test} unit="pupil" onChange={(n) => onChange(n)} />
         </>
       ) : null;
-    case "check":
-      return test ? (
-        <>
-          <TestSelect ctx={ctx} test={test} onChange={onChange} markedOnly />
-          <PupilSelect ctx={ctx} allLabel="Everyone with a word to try again" value={pupil} onChange={(v) => onChange(withParam(p, "pupil", v))} />
-          {hand}
-        </>
-      ) : null;
     case "practice": case "trace": case "missing": case "wordsearch": case "sentences": case "bingo":
       return (
         <>
@@ -198,6 +190,5 @@ export function hasChoices(output: OutputId, ctx: PrintCtx, test?: Test): boolea
   if (isPracticeOutput(output) || output === "cards" || output === "booklet" || output === "wotd") return true;
   if (output === "answer") return !!test;
   if (output === "script") return !!test && (test.groups.length > 1 || ctx.state.tests.length > 1);
-  if (output === "check") return !!test;
   return false;
 }

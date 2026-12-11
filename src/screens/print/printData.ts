@@ -4,19 +4,18 @@ import { usualHand } from "../../lib/hand";
 import { MAX_SLIPPED, wordsForChild } from "../../data/planner";
 import { nextStep } from "../../data/rules";
 import { groupLabel, groupShape, summariseTest, type ChildRow, type ClassProgress, type TestSummary } from "../../data/selectors";
-import { sheetKey, type AppState } from "../../data/store";
+import type { AppState } from "../../data/store";
 import type { Band, Test, TestGroup } from "../../data/types";
 import { getSet, listOfSet, sentenceFor, wordsOfSet } from "../../data/wordLists";
 import { addDays, fromISO, longDate } from "../../lib/dates";
 
-export const OUTPUTS = ["answer", "script", "check", "practice", "trace", "missing", "wordsearch", "sentences", "bingo", "cards", "booklet", "wotd", "record"] as const;
+export const OUTPUTS = ["answer", "script", "practice", "trace", "missing", "wordsearch", "sentences", "bingo", "cards", "booklet", "wotd", "record"] as const;
 export type OutputId = (typeof OUTPUTS)[number];
 export function isOutput(x: string | undefined): x is OutputId { return !!x && (OUTPUTS as readonly string[]).includes(x); }
 
 export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   answer: { title: "Answer sheets", blurb: "One per child, named and numbered" },
   script: { title: "Dictation script", blurb: "Words and sentences to read aloud" },
-  check: { title: "Targeted check sheets", blurb: "Only the words a child got wrong" },
   practice: { title: "Look, say, cover, write, check", blurb: "Handwriting lines, three goes at each word" },
   trace: { title: "Trace and write", blurb: "Go over each word twice, then write it" },
   missing: { title: "Missing letters", blurb: "Fill the gaps, with a word bank to help" },
@@ -29,7 +28,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   record: { title: "Class record", blurb: "Every child, set by set, for your files" },
 };
 export const OUTPUT_GROUPS: { title: string; ids: OutputId[] }[] = [
-  { title: "For a test", ids: ["answer", "script", "check"] },
+  { title: "For a test", ids: ["answer", "script"] },
   { title: "For practice", ids: ["practice", "trace", "missing", "wordsearch", "sentences", "bingo", "cards"] },
   { title: "Booklets", ids: ["booklet"] },
   { title: "For the wall and records", ids: ["wotd", "record"] },
@@ -87,7 +86,6 @@ function pickSet(ctx: PrintCtx): Plan<{ set: number | null }> {
 }
 
 const NO_PLANNED = fail("No test planned yet", "Plan a test first. Then you can print the answer sheets and the dictation script for it.", "/plan", "Plan a test");
-const NO_MARKED = fail("No marked test yet", "Mark a test first. Then Spelljar knows which words each child needs to try again.", "/", "Go to Tests");
 
 // ---- 1. answer sheets ------------------------------------------------------
 export interface AnswerSheet { childId: string; name: string; lines: number; }
@@ -180,40 +178,6 @@ export function scriptPlan(ctx: PrintCtx): ScriptPlan {
     left -= 5;
   }
   return { ok: true, test: t.test, sections, pages };
-}
-
-// ---- 3. targeted check sheets ------------------------------------------------
-export interface CheckSheet { childId: string; name: string; words: string[]; part: number; parts: number; half: boolean; }
-export type CheckPlan = Plan<{ test: Test; children: number; pages: CheckSheet[][]; nobody: boolean }>;
-/** A child with this many words or fewer gets a half-page slip (two to an A4 page). */
-export const CHECK_HALF = 5;
-export const CHECK_FULL = 10;
-
-export function checkPlan(ctx: PrintCtx): CheckPlan {
-  const t = pickTest(ctx, ctx.progress.latest?.test ?? null, NO_MARKED); if (!t.ok) return t;
-  const p = pickPupil(ctx); if (!p.ok) return p;
-  const test = t.test;
-  const sheets: CheckSheet[] = [];
-  let children = 0;
-  for (const row of p.rows) {
-    const group = test.groups.find((g) => g.childIds.includes(row.child.id));
-    const marks = ctx.state.sheets.get(sheetKey(test.id, row.child.id));
-    if (!group || !marks) continue;
-    const wrong = (group.words[row.child.id] ?? []).filter((w) => marks.words[w] === "wrong");
-    if (wrong.length === 0) continue;
-    children++;
-    if (wrong.length <= CHECK_HALF) { sheets.push({ childId: row.child.id, name: row.name, words: wrong, part: 1, parts: 1, half: true }); continue; }
-    const parts = Math.ceil(wrong.length / CHECK_FULL);
-    for (let i = 0; i < parts; i++) sheets.push({ childId: row.child.id, name: row.name, words: wrong.slice(i * CHECK_FULL, (i + 1) * CHECK_FULL), part: i + 1, parts, half: false });
-  }
-  // Half-page slips pair up; a full sheet takes a page of its own.
-  const pages: CheckSheet[][] = [];
-  let open: CheckSheet[] | null = null;
-  for (const s of sheets) {
-    if (!s.half) { pages.push([s]); continue; }
-    if (open) { open.push(s); open = null; } else { open = [s]; pages.push(open); }
-  }
-  return { ok: true, test, children, pages, nobody: sheets.length === 0 };
 }
 
 // ---- 4. practice sheets ------------------------------------------------------
