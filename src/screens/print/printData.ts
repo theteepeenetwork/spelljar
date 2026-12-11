@@ -1,5 +1,6 @@
 // What each printed output contains, worked out from the store's state and the
 // page's search parameters. Pure and read-only: nothing here changes a mark.
+import { usualHand } from "../../lib/hand";
 import { MAX_SLIPPED, wordsForChild } from "../../data/planner";
 import { nextStep } from "../../data/rules";
 import { groupLabel, groupShape, summariseTest, type ChildRow, type ClassProgress, type TestSummary } from "../../data/selectors";
@@ -241,9 +242,9 @@ export function isPracticeOutput(o: OutputId): o is PracticeOutput { return (PRA
 export function activityFor(output: PracticeOutput, params: URLSearchParams): Activity { return output === "practice" ? activityOf(params) : output; }
 export function outputOfActivity(a: Activity): PracticeOutput { return a === "" ? "practice" : a; }
 
-/** Print letters or joined handwriting for this printout: the class's choice in Settings, or the opposite when ?hand=swap. */
+/** Joined handwriting or print letters for this printout: the class's usual style (Settings), or the opposite when ?hand=swap. */
 export function handFor(ctx: Pick<PrintCtx, "state" | "params">): "print" | "joined" {
-  const usual = ctx.state.klass?.handwriting === "joined" ? "joined" : "print";
+  const usual = usualHand(ctx.state.klass);
   return ctx.params.get("hand") === "swap" ? (usual === "joined" ? "print" : "joined") : usual;
 }
 /** Words on one page for each kind of sheet. */

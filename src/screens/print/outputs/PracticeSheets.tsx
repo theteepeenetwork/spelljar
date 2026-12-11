@@ -5,7 +5,7 @@
 import { useMemo } from "react";
 import { Choices } from "../Choices";
 import { OutputFrame } from "../OutputFrame";
-import { HandLine, PaperLogo, Sheet } from "../paper";
+import { GapWord, HandLine, PaperLogo, Sheet } from "../paper";
 import { ACTIVITIES, OUTPUT_INFO, activityFor, outputOfActivity, bingoBoards, missingLetters, nameList, plural, practicePlan, seeded, shuffled, weekOf, wordsearch, type Activity, type PracticeOutput, type PracticePage } from "../printData";
 import { WordRows, type OutputProps } from "./shared";
 
@@ -55,7 +55,7 @@ export function PracticePageSheet({ activity, page: p, top }: { activity: Activi
           <div className="pr-prac-boxes">
             <div className="pr-box">
               <h2 className="h">Missing letters</h2>
-              {p.missing.map((m, i) => <span className="pr-missing w" key={i}>{m}</span>)}
+              {p.missing.map((m, i) => <span className="pr-missing w" key={i}><GapWord text={m} /></span>)}
             </div>
             <div className="pr-box pr-box--wide">
               <h2 className="h">Write a sentence with <span className="w">{p.sentenceWord}</span></h2>
@@ -99,10 +99,10 @@ function ActivityBody({ activity, page }: { activity: Exclude<Activity, "">; pag
   if (activity === "missing") {
     return (
       <>
-        <p className="pr-act-how">Fill in the missing letters. Then write the whole word. The word bank will help you.</p>
+        <p className="pr-act-how">Fill in the missing letters. Then write the whole word along the line. The word bank will help you.</p>
         <div className="pr-miss">
           {words.map((w) => (
-            <div className="pr-miss-row" key={w}><span className="pr-missing w">{missingLetters(w)}</span><HandLine /></div>
+            <HandLine key={w} word={missingLetters(w)} gaps />
           ))}
         </div>
         <div className="pr-bank">

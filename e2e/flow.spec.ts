@@ -93,6 +93,32 @@ test("Flash cards for the class stack and cut, with a name card on top of each p
   await expect(page.locator(".pr-card-cover")).toHaveCount(0);
 });
 
+test("Sheets print in Storyjar Joined unless the class chooses print letters; missing letters sit on full-width lines", async ({ page }) => {
+  await withSample(page);
+  await page.goto("./print/missing");
+  await expect(page.locator(".pr-out")).toHaveAttribute("data-hand", "joined");
+  const sheet = page.locator(".pr-sheet").first();
+  // One set of lines per word, as wide as the words above and below it, with the gapped word on it.
+  const line = sheet.locator(".pr-miss .pr-hw").first();
+  await expect(line.locator(".pr-hw-word .pr-gap").first()).toBeVisible();
+  const [lineBox, bankBox] = [await line.boundingBox(), await sheet.locator(".pr-bank").boundingBox()];
+  expect(Math.abs(lineBox!.width - bankBox!.width)).toBeLessThan(2);
+  // The face really is the handwriting font, loaded, and not a fallback under its name.
+  await page.evaluate(() => document.fonts.ready);
+  const face = await line.locator(".pr-hw-word").evaluate((el) => ({ family: getComputedStyle(el).fontFamily.split(",")[0].replace(/["']/g, ""), loaded: [...document.fonts].some((f) => f.family.replace(/["']/g, "") === "Storyjar Joined" && f.status === "loaded") }));
+  expect(face).toEqual({ family: "Storyjar Joined", loaded: true });
+  // Nothing runs off any page.
+  const over = await page.evaluate(() => Math.max(0, ...[...document.querySelectorAll(".pr-sheet")].map((s) => { const r = s.getBoundingClientRect(); return Math.max(0, ...[...s.querySelectorAll("*")].map((el) => { const b = el.getBoundingClientRect(); return b.height ? b.bottom - r.bottom : 0; })); })));
+  expect(over).toBeLessThan(1);
+  // A word to trace is the dotted cut.
+  await page.goto("./print/trace");
+  await expect(page.locator(".pr-hw-word--trace").first()).toHaveCSS("font-family", /^"?Storyjar Joined Dotted/);
+  // The tick box prints this one in print letters.
+  await page.getByRole("checkbox", { name: "Print letters" }).check();
+  await expect(page.locator(".pr-out")).toHaveAttribute("data-hand", "print");
+  await expect(page.locator(".pr-hw-word").first()).toHaveCSS("font-family", /^"?Andika/);
+});
+
 test("A booklet prints one A4 page per sheet, with no cover and no blank pages between children", async ({ page }) => {
   await withSample(page);
   await page.goto("./print/booklet?acts=missing,wordsearch");

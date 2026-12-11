@@ -82,9 +82,17 @@
    reach the top line, tails reach the bottom line. --hw-x is the height of a small letter (x).
    Andika: x-height 0.498em, ascender 0.781em, descender 0.239em. */
 .pr-sheet { --hw-xh: 0.498; --hw-asc: 1.569; --hw-desc: 0.48; --hw-drop: 0.154em; }
-/* Playwrite England Joined: x-height 0.519em, ascender 0.890em, descender 0.394em. Taller loops, so taller lines. */
-[data-hand="joined"] .pr-sheet { --hw-xh: 0.519; --hw-asc: 1.715; --hw-desc: 0.759; --hw-drop: 0.344em; }
-[data-hand="joined"] .pr-sheet :is(.pr-hw-word, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-family: var(--font-joined); font-weight: 400; font-feature-settings: normal; font-variant-ligatures: normal; }
+/* Storyjar Joined: x-height 0.340em, ascender 0.746em, descender 0.356em. Small letters are a third of
+   the font size, so tall letters and tails each take about as much room again: the three even bands of
+   handwriting paper. */
+[data-hand="joined"] .pr-sheet { --hw-xh: 0.34; --hw-asc: 2.194; --hw-desc: 1.047; --hw-drop: 0.106em; }
+/* font-variant-ligatures goes back to normal because `none` (base.css, for print letters) also turns
+   off the contextual alternates that make this font join. */
+[data-hand="joined"] .pr-sheet :is(.pr-hw-word, .pr-missing, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-family: var(--font-joined); font-weight: 400; font-feature-settings: normal; font-variant-ligatures: normal; }
+/* Off the writing lines, a joined word is set beside print (a sentence, a heading, a word bank). Its
+   small letters are a third of the font size where Andika's are a half, so at the same size it reads as
+   small print. This sizes it by its small letters instead, to sit level with the words round it. */
+[data-hand="joined"] .pr-sheet :is(.pr-missing, .pr-card-word, .pr-wotd-word, .pr-sent-word, .pr-bingo-grid > .w, .pr-bank .w, .pr-ws-words .w, .pr-box h2 .w, .pr-wotd-sentence .w) { font-size-adjust: 0.46; }
 .pr-hw { --hw-x: 5mm; position: relative; width: 100%; height: calc(var(--hw-x) * (var(--hw-asc) + var(--hw-desc))); box-sizing: border-box; }
 .pr-hw > i { position: absolute; left: 0; right: 0; height: 0; }
 .pr-hw-top { top: 0; border-top: 0.26mm solid var(--pr-hw-top); }
@@ -95,6 +103,14 @@
 .pr-hw-word { position: absolute; left: 1.5mm; bottom: var(--hw-drop); z-index: 1; font-size: calc(var(--hw-x) / var(--hw-xh)); line-height: 1; white-space: nowrap; color: var(--paper-ink); }
 
 .pr-hw-word--trace { color: var(--pr-trace); font-weight: 400; }
+/* Joined: the word to trace is the dotted cut of the same letters, dark dots with a red one where each
+   letter starts, so it is not also made pale. */
+[data-hand="joined"] .pr-sheet .pr-hw > .pr-hw-word.pr-hw-word--trace.w { font-family: var(--font-joined-dotted); color: var(--paper-ink); }
+
+/* A word with letters left out. Sizes are in ex (the height of a small letter) so a gap is one small
+   letter wide in either typeface, whatever the font size works out to. */
+.pr-gapword { display: inline-flex; align-items: baseline; gap: 0.6ex; letter-spacing: 0; }
+.pr-gap { display: inline-block; width: 1.5ex; height: 0; border-bottom: 0.16ex solid currentColor; }
 
 /* A band pill on paper. */
 .pr-ppill { display: inline-flex; align-items: center; padding: 1.3mm 3.2mm; border-radius: 99mm; font-size: 11.25pt; font-weight: 700; white-space: nowrap; }
