@@ -370,7 +370,7 @@ function ProgressView({ cp }: { cp: ClassProgress }) {
         <nav className="pg-next" aria-label="What next">
           <span className="h pg-next-h">What next</span>
           <Link className="qlink" to="/plan">{nextPlanned ? `See the plan for ${shortDayDate(planDate)}` : `Plan ${shortDayDate(planDate)}`}</Link>
-          <Link className="qlink" to={`/print/check?test=${latest.test.id}`}>Print targeted check sheets</Link>
+          <Link className="qlink" to="/print/practice">Print practice sheets</Link>
           <Link className="qlink" to="/print/wotd">Print word of the day</Link>
         </nav>
       )}

@@ -101,7 +101,7 @@ Opens from any name. Shows: initials avatar, current set and list, journey strip
 
 ### 4.6 Print (never changes marks)
 Seven outputs in three groups:
-- **For a test:** Answer sheets (one per child, name + date + numbered lines, 2 per A4), Dictation script (word + example sentence, in test order), Targeted check sheets (only words a child got wrong).
+- **For a test:** Answer sheets (one per child, name + date + numbered lines, 2 per A4), Dictation script (word + example sentence, in test order).
 - **For practice:** Practice sheets/booklets (look, say, cover, write, check with handwriting lines; missing letters; write a sentence), Flash cards (**10 per A4 = one set**, 2 × 5, dashed cut lines; a pink dot marks a slipped word).
 - **For the wall and records:** Word of the day, Class record.
 
