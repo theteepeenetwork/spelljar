@@ -1,6 +1,7 @@
 // Paper: the pieces every printed page shares. Pages are always white with dark
 // ink, whatever the app's theme, and are sized in millimetres and points.
 import { useEffect, useRef, type ReactNode } from "react";
+import { LogoImage } from "../../components/ui";
 import "./paper.css";
 
 /** One A4 page. On screen it is scaled to fit; in print it is exactly one page. */
@@ -15,10 +16,7 @@ export function Sheet({ land = false, className = "", label, children }: { land?
  */
 export function PaperLogo({ className = "" }: { className?: string }) {
   return (
-    <span className={`pr-logo ${className}`}>
-      <span className="pr-logo-jar" aria-hidden="true"><span className="pr-logo-lid" /><span className="pr-logo-body"><i /><i /><i /></span></span>
-      <span className="pr-logo-word h">spelljar</span>
-    </span>
+    <span className={`pr-logo ${className}`} role="img" aria-label="Spelljar"><LogoImage paper /></span>
   );
 }
 

@@ -154,7 +154,7 @@ test("marking on a phone: 20 tiles fit, taps do not move the layout", async ({ p
 });
 
 test("every response carries its own security headers (StoryJar's do not reach proxied pages)", async ({ request }) => {
-  for (const path of ["./", "./progress", "./favicon.svg", "./assets/nope.js"]) {
+  for (const path of ["./", "./progress", "./favicon.png", "./assets/nope.js"]) {
     const h = (await request.get(path, { failOnStatusCode: false })).headers();
     expect(h["content-security-policy"], path).toContain("frame-ancestors 'none'");
     expect(h["content-security-policy"], path).toContain("script-src 'self';");

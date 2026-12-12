@@ -5,9 +5,8 @@
 .fr--centre { flex-direction: column; flex-wrap: nowrap; gap: 20px; text-align: center; }
 .fr-intro { width: 420px; max-width: 100%; display: flex; flex-direction: column; gap: 22px; }
 .fr-brand { align-self: flex-start; }
-.fr-brand .logo-jar { transform: scale(1.08); transform-origin: left center; margin-right: 3px; }
-.fr-brand .logo-word { font-size: 30px; }
-.fr-bigjar { transform: scale(2); margin: 24px 0 28px; }
+.fr-brand { --logo-h: 52px; }
+.fr-bigjar { --logo-h: 96px; margin: 8px 0 4px; }
 .fr-h1 { font-size: 48px; line-height: 1.05; }
 .fr-h1:focus-visible { outline: none; }
 .fr-h2 { font-size: 22px; }
@@ -80,8 +79,7 @@
   .fr { background: var(--surface); flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 14px; padding: 24px 20px 20px; }
   .fr--centre { align-items: center; justify-content: center; }
   .fr-intro { width: auto; gap: 14px; }
-  .fr-brand .logo-jar { transform: scale(0.78); margin-right: -8px; }
-  .fr-brand .logo-word { font-size: 22px; }
+  .fr-brand { --logo-h: 38px; }
   .fr-h1 { font-size: 30px; line-height: 1.1; }
   .fr-done-h { font-size: 32px; }
   .fr-lead { font-size: 15px; line-height: 1.45; color: var(--ink-muted); }
