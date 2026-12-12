@@ -72,26 +72,28 @@ describe("sync with a StoryJar account", () => {
     expect(two.sync.getState().kind).toBe("signedOut");
   });
 
-  it("sends nothing on sign-in until the teacher chooses to keep the class in the account", async () => {
+  it("signed in means synced: a class on the device goes to the account without a question", async () => {
     const { server, fetcher } = fakeStoryJar();
     const phone = device(fetcher); classOf3(phone.store);
-    await phone.sync.start();
-    expect(phone.sync.getState()).toMatchObject({ kind: "choose", teacher: "Mr Pearson", classes: [] });
-    expect(server.calls).toEqual(["GET /me"]);
-
-    await phone.sync.keepThisClass(); await settle();
-    expect(phone.sync.getState().kind).toBe("linked");
+    await phone.sync.start(); await settle();
+    expect(phone.sync.getState()).toMatchObject({ kind: "linked", teacher: "Mr Pearson" });
     const kept = [...server.classes.values()][0];
     expect(kept.name).toBe("Year 3 Rowan");
     expect([...kept.records.keys()].filter((k) => k.startsWith("child:"))).toHaveLength(3);
     expect(kept.records.has("class")).toBe(true);
     expect(phone.store.getState().sync).toEqual({ status: "synced", pending: 0 });
+
+    // Coming back to the tab while the class is on its way does not make a second one.
+    const b = fakeStoryJar();
+    const laptop = device(b.fetcher); classOf3(laptop.store);
+    await Promise.all([laptop.sync.start(), laptop.sync.start(), laptop.sync.refresh()]); await settle();
+    expect(b.server.classes.size).toBe(1);
   });
 
   it("marks made on the phone reach the laptop, and a removed pupil goes from both", async () => {
     const { server, fetcher } = fakeStoryJar();
     const phone = device(fetcher); const { maya, test } = classOf3(phone.store);
-    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+    await phone.sync.start(); await settle();
 
     // The laptop has nothing: it is offered the class, and opening it brings everything across.
     const laptop = device(fetcher);
@@ -121,7 +123,7 @@ describe("sync with a StoryJar account", () => {
   it("keeps marking while offline and sends the marks later", async () => {
     const { server, fetcher } = fakeStoryJar();
     const phone = device(fetcher); const { maya, test } = classOf3(phone.store);
-    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
+    await phone.sync.start(); await settle();
 
     server.down = true;
     phone.store.setMark(test.id, maya.id, "the", "right"); await settle();
@@ -135,37 +137,55 @@ describe("sync with a StoryJar account", () => {
     expect([...server.classes.values()][0].records.get(`sheet:${test.id}:${maya.id}`)?.value).toMatchObject({ words: { the: "right" } });
   });
 
-  it("does not push a different class over one already in the account", async () => {
+  it("does not push a different class over one already in the account: it is kept beside it", async () => {
     const { server, fetcher } = fakeStoryJar();
     const phone = device(fetcher); classOf3(phone.store);
-    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
-    const before = JSON.stringify([...[...server.classes.values()][0].records.keys()].sort());
+    await phone.sync.start(); await settle();
+    const before = JSON.stringify([...server.classes.get("sj1")!.records.keys()].sort());
 
     // A second device with its own, different class signs in.
     const ipad = device(fetcher);
     ipad.store.createClass({ name: "Sample", yearGroup: "Year 4", firstNames: ["Zed"] });
     await ipad.sync.start(); await settle();
-    expect(ipad.sync.getState()).toMatchObject({ kind: "choose", classes: [{ name: "Year 3 Rowan" }] });
-    expect(server.classes.size).toBe(1);
-    expect(JSON.stringify([...[...server.classes.values()][0].records.keys()].sort())).toBe(before);
-    expect(ipad.store.getState().sync.status).toBe("local");
+    expect(ipad.sync.getState()).toMatchObject({ kind: "linked", classId: "sj2" });
+    expect(server.classes.get("sj2")!.name).toBe("Sample");
+    expect(JSON.stringify([...server.classes.get("sj1")!.records.keys()].sort())).toBe(before);
   });
 
-  it("removing the class from the account deletes it there and leaves the device alone", async () => {
+  it("removing the class removes it from the account and the device, and from the teacher's other devices", async () => {
     const { server, fetcher } = fakeStoryJar();
     const phone = device(fetcher); classOf3(phone.store);
-    await phone.sync.start(); await phone.sync.keepThisClass(); await settle();
-    expect(await phone.sync.removeFromAccount()).toBe(true);
+    await phone.sync.start(); await settle();
+    const laptop = device(fetcher);
+    await laptop.sync.start(); await laptop.sync.openAccountClass("sj1");
+    expect(laptop.store.getState().children).toHaveLength(3);
+
+    expect(await phone.sync.removeClass()).toBe(true);
     expect(server.classes.size).toBe(0);
-    expect(phone.store.getState().children).toHaveLength(3);
-    expect(phone.store.getState().sync).toEqual({ status: "local", pending: 0 });
+    expect(phone.store.getState().klass).toBeNull();
     expect(phone.sync.getState()).toMatchObject({ kind: "choose", classes: [] });
+
+    // The laptop does not put it back: the class is gone from the account, so it goes from there too.
+    await laptop.sync.refresh(); await settle();
+    expect(server.classes.size).toBe(0);
+    expect(laptop.store.getState().klass).toBeNull();
+    expect(laptop.sync.getState()).toMatchObject({ kind: "choose", classes: [] });
+  });
+
+  it("offline, a class is not removed from the device while it is still in the account", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); classOf3(phone.store);
+    await phone.sync.start(); await settle();
+    server.down = true;
+    expect(await phone.sync.removeClass()).toBe(false);
+    expect(phone.store.getState().children).toHaveLength(3);
+    expect(server.classes.size).toBe(1);
   });
 
   it("a frozen StoryJar account leaves the class on the device and says why", async () => {
     const { server, fetcher } = fakeStoryJar(); server.frozen = true;
     const phone = device(fetcher); classOf3(phone.store);
-    await phone.sync.start(); await phone.sync.keepThisClass();
+    await phone.sync.start();
     expect(phone.sync.getState()).toMatchObject({ kind: "choose" });
     expect((phone.sync.getState() as { problem?: string }).problem).toMatch(/stay on this device/);
     expect(phone.store.getState().sync.status).toBe("local");
@@ -174,7 +194,7 @@ describe("sync with a StoryJar account", () => {
   it("restoring a download on a linked device keeps the class in the account, so another device can open it", async () => {
     const { server, fetcher } = fakeStoryJar();
     const laptop = device(fetcher); classOf3(laptop.store);
-    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    await laptop.sync.start(); await settle();
 
     // A second class, as a download: different pupils, same account class.
     const other = device(fakeStoryJar().fetcher);
@@ -196,7 +216,7 @@ describe("sync with a StoryJar account", () => {
   it("a linked device puts the class back when the account has lost its class record", async () => {
     const { server, fetcher } = fakeStoryJar();
     const laptop = device(fetcher); classOf3(laptop.store);
-    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    await laptop.sync.start(); await settle();
     // A link as the older version wrote it, which has not yet looked at the account's whole copy.
     const { checked: _checked, ...oldLink } = JSON.parse(laptop.links.get()!); laptop.links.set(JSON.stringify(oldLink));
     // What the old restore left behind: the class record deleted in the account, the device none the wiser.
@@ -219,7 +239,7 @@ describe("sync with a StoryJar account", () => {
   it("says what a class in the account holds, and removes one from the account without touching the device", async () => {
     const { server, fetcher } = fakeStoryJar();
     const laptop = device(fetcher); classOf3(laptop.store);
-    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    await laptop.sync.start(); await settle();
     server.classes.set("dead", { name: "Year 3 Rowan", seq: 1, records: new Map([["child:x", { key: "child:x", value: { id: "x", firstName: "Ava" }, updatedAt: "2026-12-09T09:00:00.000Z", seq: 1 }]]) });
 
     const phone = device(fetcher); await phone.sync.start();
@@ -233,35 +253,18 @@ describe("sync with a StoryJar account", () => {
     expect(phone.sync.getState()).toMatchObject({ kind: "choose", classes: [{ id: "sj1" }] });
     expect(phone.store.getState().klass).toBeNull();
 
-    // A linked device cannot do this by accident: it has its own "stop keeping it" for its own class.
+    // A linked device cannot do this by accident: its own class goes only through “Remove class”.
     expect(await laptop.sync.deleteAccountClass("sj1")).toBe(false);
     expect(server.classes.has("sj1")).toBe(true);
   });
 
-  it("signing out stops syncing and leaves the class on the device, which picks up again on sign-in", async () => {
-    const { server, fetcher } = fakeStoryJar();
-    const laptop = device(fetcher); const { maya, test } = classOf3(laptop.store);
-    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
-
-    expect(await laptop.sync.signOut()).toBe(true);
-    expect(laptop.sync.getState()).toEqual({ kind: "signedOut" });
-    expect(laptop.store.getState().klass?.name).toBe("Year 3 Rowan");
-    const puts = server.calls.filter((c) => c.startsWith("PUT")).length;
-    laptop.store.setMark(test.id, maya.id, "the", "right"); await settle();
-    expect(server.calls.filter((c) => c.startsWith("PUT")).length).toBe(puts); // signed out: nothing is sent
-    expect(laptop.store.getState().sync.pending).toBeGreaterThan(0);
-
-    server.signedIn = true; await laptop.sync.start(); await settle(); await settle();
-    expect(laptop.sync.getState()).toMatchObject({ kind: "linked", classId: "sj1" });
-    expect(laptop.store.getState().sync.pending).toBe(0);
-  });
-
-  it("signing out of a shared computer can take the class off it, and the account keeps its copy", async () => {
+  it("signing out takes the class off the device; the account keeps it and it opens again on sign-in", async () => {
     const { server, fetcher } = fakeStoryJar();
     const shared = device(fetcher); classOf3(shared.store);
-    await shared.sync.start(); await shared.sync.keepThisClass(); await settle();
+    await shared.sync.start(); await settle();
 
-    expect(await shared.sync.signOut({ removeClass: true })).toBe(true);
+    expect(await shared.sync.signOut()).toBe(true);
+    expect(shared.sync.getState()).toEqual({ kind: "signedOut" });
     expect(shared.store.getState().klass).toBeNull();
     expect(shared.store.getState().children.length).toBe(0);
     expect(shared.store.getState().sync.pending).toBe(0);
@@ -269,17 +272,49 @@ describe("sync with a StoryJar account", () => {
     expect(held.get("class")?.value).toMatchObject({ name: "Year 3 Rowan" });
     expect([...held.values()].filter((r) => r.key.startsWith("child:") && r.value).length).toBe(3);
 
-    // Signing in again finds the class in the account, whole.
+    // Signing in again finds the class in the account, whole, and does not make another.
     server.signedIn = true; await shared.sync.start(); await shared.sync.openAccountClass("sj1");
     expect(shared.store.getState().children.length).toBe(3);
+    expect(server.classes.size).toBe(1);
+  });
+
+  it("a mark made offline is sent as the teacher signs out, before the class leaves the device", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const phone = device(fetcher); const { maya, test } = classOf3(phone.store);
+    await phone.sync.start(); await settle();
+    server.down = true;
+    phone.store.setMark(test.id, maya.id, "the", "right"); await settle();
+    expect(phone.store.getState().sync.pending).toBe(1);
+
+    server.down = false;
+    expect(await phone.sync.signOut()).toBe(true);
+    expect(phone.store.getState().klass).toBeNull();
+    expect(server.classes.get("sj1")!.records.get(`sheet:${test.id}:${maya.id}`)?.value).toMatchObject({ words: { the: "right" } });
+  });
+
+  it("a session that lapses keeps the class and its marks on the device, and sends them at the next sign-in", async () => {
+    const { server, fetcher } = fakeStoryJar();
+    const laptop = device(fetcher); const { maya, test } = classOf3(laptop.store);
+    await laptop.sync.start(); await settle();
+
+    server.signedIn = false; await laptop.sync.refresh();
+    expect(laptop.sync.getState()).toEqual({ kind: "signedOut" }); // the app shows the sign-in screen
+    expect(laptop.store.getState().klass?.name).toBe("Year 3 Rowan");
+    laptop.store.setMark(test.id, maya.id, "the", "right"); await settle();
+    expect(laptop.store.getState().sync.pending).toBeGreaterThan(0);
+
+    server.signedIn = true; await laptop.sync.start(); await settle(); await settle();
+    expect(laptop.sync.getState()).toMatchObject({ kind: "linked", classId: "sj1" });
+    expect(laptop.store.getState().sync.pending).toBe(0);
+    expect(server.classes.size).toBe(1);
   });
 
   it("when StoryJar cannot be reached, nobody is signed out and nothing is removed", async () => {
     const { server, fetcher } = fakeStoryJar();
     const laptop = device(fetcher); classOf3(laptop.store);
-    await laptop.sync.start(); await laptop.sync.keepThisClass(); await settle();
+    await laptop.sync.start(); await settle();
     server.down = true;
-    expect(await laptop.sync.signOut({ removeClass: true })).toBe(false);
+    expect(await laptop.sync.signOut()).toBe(false);
     expect(laptop.sync.getState()).toMatchObject({ kind: "linked" });
     expect(laptop.store.getState().children.length).toBe(3);
   });

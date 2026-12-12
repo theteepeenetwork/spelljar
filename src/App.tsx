@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { STORAGE_FAILED } from "./data/storage";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Shell } from "./components/Shell";
-import { saveFailing, useAppState } from "./data/app";
+import { saveFailing, sync, useAppState } from "./data/app";
+import { useSyncState } from "./data/sync";
 import { useChildPanel } from "./lib/childPanel";
 import { rememberScreen } from "./lib/printReturn";
 import { useTheme } from "./lib/theme";
@@ -39,7 +40,8 @@ export function App() {
   const location = useLocation();
   rememberScreen(location.pathname + location.search); // so Back on a printed page returns here
   const path = location.pathname, klassName = state.klass?.name;
-  const screen = !state.klass ? "Get started" : path.startsWith("/plan") ? "Plan a test" : path.startsWith("/progress") ? "Progress" : path === "/print" ? "Print"
+  const signedOut = useSyncState(sync).kind === "signedOut";
+  const screen = signedOut ? "Sign in" : !state.klass ? "Get started" : path.startsWith("/plan") ? "Plan a test" : path.startsWith("/progress") ? "Progress" : path === "/print" ? "Print"
     : path.startsWith("/settings") ? "Settings" : path.startsWith("/more") ? "More" : path.startsWith("/mark") ? "Marking" : path.startsWith("/check") ? "1:1 check"
     : path === "/" ? (location.search.includes("mode=check") ? "1:1 checks" : "Tests") : null;
   useEffect(() => { if (screen) document.title = `${screen}${klassName ? ` · ${klassName}` : ""} · Spelljar`; }, [screen, klassName]); // printed pages set their own
@@ -49,8 +51,9 @@ export function App() {
   const unknownChild = !!state.klass && !!panel.childId && !child;
   useEffect(() => { if (unknownChild) panel.close(); }, [unknownChild, panel]);
 
-  // First run: "Add your class to begin".
-  if (!state.klass) {
+  // First run: "Add your class to begin". Signed out is the sign-in screen too, even with a class
+  // still on the device (a session that lapsed): signed in and synced, or signed out, never between.
+  if (!state.klass || signedOut) {
     return (
       <>
         <SaveFailed />
