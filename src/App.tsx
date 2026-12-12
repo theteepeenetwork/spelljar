@@ -10,6 +10,7 @@ import { useTheme } from "./lib/theme";
 import { Check11 } from "./screens/check/Check11";
 import { ChildPanel } from "./screens/child/ChildPanel";
 import { FirstRun, Welcome } from "./screens/firstrun/FirstRun";
+import { rememberSignIn } from "./screens/firstrun/known";
 import { useWelcome } from "./screens/firstrun/welcome";
 import { Home } from "./screens/home/Home";
 import { Mark } from "./screens/mark/Mark";
@@ -40,7 +41,8 @@ export function App() {
   const location = useLocation();
   rememberScreen(location.pathname + location.search); // so Back on a printed page returns here
   const path = location.pathname, klassName = state.klass?.name;
-  const signedOut = useSyncState(sync).kind === "signedOut";
+  const syncKind = useSyncState(sync).kind, signedOut = syncKind === "signedOut";
+  useEffect(() => { if (syncKind === "choose" || syncKind === "linked") rememberSignIn(); }, [syncKind]);
   const screen = signedOut ? "Sign in" : !state.klass ? "Get started" : path.startsWith("/plan") ? "Plan a test" : path.startsWith("/progress") ? "Progress" : path === "/print" ? "Print"
     : path.startsWith("/settings") ? "Settings" : path.startsWith("/more") ? "More" : path.startsWith("/mark") ? "Marking" : path.startsWith("/check") ? "1:1 check"
     : path === "/" ? (location.search.includes("mode=check") ? "1:1 checks" : "Tests") : null;
