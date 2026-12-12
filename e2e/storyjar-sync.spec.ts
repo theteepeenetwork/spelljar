@@ -198,6 +198,8 @@ test("signing out: one press takes the class off the device and leaves it in the
   ]) });
   await open(page);
   await expect(page.getByText("Year 3 Rowan · 1 pupil").first()).toBeVisible();
+  // A browser from before the flag existed, its class already on the device: opening the class records the sign-in.
+  await page.evaluate(() => localStorage.removeItem("spelljar:signed-in-here"));
   await page.goto("./settings");
   await expect(page.getByText("Signing out takes Year 3 Rowan off this device. It stays in your StoryJar account and opens again when you sign in.")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-settings-${page.viewportSize()!.width}.png`, fullPage: true });

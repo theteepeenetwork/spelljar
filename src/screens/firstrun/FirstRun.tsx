@@ -19,6 +19,7 @@ import { store, sync } from "../../data/app";
 import { cleanNames } from "../../data/store";
 import { MIN_PASSWORD, STORYJAR_CHECK_EMAIL, STORYJAR_FORGOTTEN, STORYJAR_SIGN_IN, checkRegistration, fetchStoryJarClasses, registerTeacher, type Registration, type RegistrationField, type StoryJarClass } from "../../data/storyjar";
 import { useSyncState, type AccountClass } from "../../data/sync";
+import { knownHere } from "./known";
 import { dismissWelcome, welcomeClass, type Added } from "./welcome";
 import { AccountClasses } from "../../components/AccountClasses";
 import { SignOut } from "../../components/SignOut";
@@ -94,16 +95,10 @@ function SignedIn() {
 
 // ---- the gate -------------------------------------------------------------------
 
-// A browser somebody has signed in on opens at Sign in, not Register. A flag and nothing else: no name, no address.
-const KNOWN_KEY = "spelljar:signed-in-here";
-function knownHere() { try { return localStorage.getItem(KNOWN_KEY) !== null; } catch { return false; } }
-function rememberSignIn() { try { localStorage.setItem(KNOWN_KEY, "1"); } catch { /* it only chooses a tab */ } }
-
 export function FirstRun() {
   const state = useSyncState(sync);
   if (state.kind === "checking") return <Holding text="Opening Spelljar…" />;
   if (state.kind === "signedOut" || state.kind === "unavailable") return <SignIn unreachable={state.kind === "unavailable"} waiting={store.getState().klass?.name} />;
-  rememberSignIn();
   if (state.kind === "choose" && state.classes.length > 0) return <Returning classes={state.classes} problem={state.problem} />;
   return <AddClass problem={state.problem} />;
 }
