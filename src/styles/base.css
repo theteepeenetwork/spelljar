@@ -138,14 +138,10 @@ button.stone::after { content: ""; position: absolute; inset: -11px; }
 .gear[aria-current="page"] { background: var(--action-tint); color: var(--action-ink); }
 .logo { display: flex; align-items: center; gap: 10px; min-height: 48px; text-decoration: none; color: var(--ink); }
 .logo:hover { color: var(--ink); }
-.logo-jar { width: 37px; height: 41px; position: relative; display: block; flex: 0 0 auto; }
-.logo-lid { position: absolute; left: 7px; top: 0; width: 23px; height: 8px; border-radius: 4px; background: var(--ink); }
-.logo-body { position: absolute; left: 2px; top: 6px; width: 33px; height: 35px; border-radius: 12px; background: var(--action-tint); overflow: hidden; }
-.logo-body > i { position: absolute; left: 0; right: 0; }
-.logo-body > i:nth-child(1) { bottom: 0; height: 12px; background: var(--secure); }
-.logo-body > i:nth-child(2) { bottom: 12px; height: 7px; background: var(--logo-green); }
-.logo-body > i:nth-child(3) { bottom: 18px; height: 5px; background: var(--band-first100); }
-.logo-word { font-family: var(--font-heading); font-weight: 900; letter-spacing: -0.01em; font-size: 28px; }
+.logo-pic { display: block; flex: 0 0 auto; }
+.logo-img { display: block; height: var(--logo-h, 44px); width: auto; }
+.logo-img--dark, [data-theme="dark"] .logo-img--light { display: none; }
+[data-theme="dark"] .logo-img--dark { display: block; }
 
 .page { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 32px var(--page-pad) 64px; display: flex; flex-direction: column; gap: 40px; flex: 1 1 auto; }
 

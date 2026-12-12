@@ -151,8 +151,7 @@
   .hm.page { gap: 14px; padding-top: 14px; }
   .hm-phonehead { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
   .hm-phonehead .logo { min-height: 48px; }
-  .hm-phonehead .logo-jar { transform: scale(0.78); transform-origin: left center; margin-right: -8px; }
-  .hm-phonehead .logo-word { font-size: 22px; }
+  .hm-phonehead .logo { --logo-h: 36px; }
   .hm .hm-classchip { min-height: 48px; max-width: 60%; padding: 0 12px; border-radius: var(--radius-sm); border: 2px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 700; color: var(--ink); display: flex; align-items: center; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .hm-top { flex-direction: column; flex-wrap: nowrap; gap: 14px; }

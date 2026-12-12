@@ -3,6 +3,10 @@ import type { ButtonHTMLAttributes, CSSProperties, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import { STATE_LABEL, type Band, type WordState } from "../data/types";
 import { CrossIcon, DashIcon, DownIcon, EyeIcon, StarIcon, TickIcon } from "./Icon";
+import logo from "../assets/logo.webp";
+import logoDark from "../assets/logo-dark.webp";
+import logoJar from "../assets/logo-jar.webp";
+import logoJarDark from "../assets/logo-jar-dark.webp";
 
 // ---- Button ----------------------------------------------------------------
 export type ButtonVariant = "primary" | "secure" | "plain" | "icon";
@@ -108,12 +112,27 @@ export function SummaryTile({ n, label, names, good = false, className = "" }: {
   );
 }
 
-/** Spelljar's jar. */
+/**
+ * The logo as a picture: the jar with its wordmark, or the jar alone. Each comes
+ * in two files because the dark purple ink disappears on the dark theme; CSS
+ * shows the one that suits (`paper` keeps the light one, as paper is always white).
+ */
+export function LogoImage({ jarOnly = false, paper = false, className = "" }: { jarOnly?: boolean; paper?: boolean; className?: string }) {
+  const [light, dark] = jarOnly ? [logoJar, logoJarDark] : [logo, logoDark];
+  const width = jarOnly ? 314 : 1100;
+  return (
+    <span className={`logo-pic ${className}`} aria-hidden="true">
+      <img className={paper ? "logo-img" : "logo-img logo-img--light"} src={light} alt="" width={width} height={360} />
+      {paper ? null : <img className="logo-img logo-img--dark" src={dark} alt="" width={width} height={360} />}
+    </span>
+  );
+}
+
+/** Spelljar's logo, linking home. */
 export function Logo({ to = "/", wordmark = true }: { to?: string; wordmark?: boolean }) {
   return (
     <Link className="logo" to={to} aria-label="Spelljar home">
-      <span className="logo-jar" aria-hidden="true"><span className="logo-lid" /><span className="logo-body"><i /><i /><i /></span></span>
-      {wordmark ? <span className="logo-word">spelljar</span> : null}
+      <LogoImage jarOnly={!wordmark} />
     </Link>
   );
 }

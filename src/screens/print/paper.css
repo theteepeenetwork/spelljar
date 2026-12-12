@@ -66,16 +66,8 @@
   .pr-sheet { zoom: var(--pr-zoom, 1); border-radius: 1mm; box-shadow: 0 0 0 0.5mm var(--line-strong), 0 1.6mm 0 0.5mm var(--line-strong); }
 }
 
-/* Spelljar's jar, sized by the wordmark's font size (18px on the artboards). */
-.pr-logo { display: inline-flex; align-items: center; gap: 0.556em; font-size: 13.5pt; line-height: 1; color: var(--paper-ink); }
-.pr-logo-jar { position: relative; display: block; flex: 0 0 auto; width: 1.278em; height: 1.444em; }
-.pr-logo-lid { position: absolute; left: 0.222em; top: 0; width: 0.833em; height: 0.278em; border-radius: 0.222em; background: var(--paper-ink); }
-.pr-logo-body { position: absolute; left: 0.056em; top: 0.222em; width: 1.167em; height: 1.222em; border-radius: 0.389em; background: var(--action-tint); overflow: hidden; }
-.pr-logo-body > i { position: absolute; left: 0; right: 0; }
-.pr-logo-body > i:nth-child(1) { bottom: 0; height: 0.389em; background: var(--secure); }
-.pr-logo-body > i:nth-child(2) { bottom: 0.389em; height: 0.222em; background: var(--logo-green); }
-.pr-logo-body > i:nth-child(3) { bottom: 0.611em; height: 0.167em; background: var(--band-first100); }
-.pr-logo-word { font-size: 1em; }
+/* Spelljar's logo, sized by the font size set on it. */
+.pr-logo { display: inline-flex; align-items: center; font-size: 13.5pt; line-height: 1; --logo-h: 1.7em; }
 
 /* Handwriting lines, drawn to Andika's own proportions so a printed word sits on them the way a child
    should write it: small letters fill the space between the base line and the dashed line, tall letters

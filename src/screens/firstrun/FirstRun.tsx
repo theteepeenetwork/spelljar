@@ -14,7 +14,7 @@
 import { tidyName } from "../settings/Settings";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "../../components/ui";
+import { Button, LogoImage } from "../../components/ui";
 import { store, sync } from "../../data/app";
 import { cleanNames } from "../../data/store";
 import { MIN_PASSWORD, STORYJAR_CHECK_EMAIL, STORYJAR_FORGOTTEN, STORYJAR_SIGN_IN, checkRegistration, fetchStoryJarClasses, registerTeacher, type Registration, type RegistrationField, type StoryJarClass } from "../../data/storyjar";
@@ -60,9 +60,9 @@ function addClass(input: { name: string; yearGroup: string; firstNames: string[]
 // ---- shared pieces ------------------------------------------------------------
 
 function Jar({ big = false }: { big?: boolean }) {
-  return <span className={`logo-jar${big ? " fr-bigjar" : ""}`} aria-hidden="true"><span className="logo-lid" /><span className="logo-body"><i /><i /><i /></span></span>;
+  return <LogoImage jarOnly className={big ? "fr-bigjar" : ""} />;
 }
-function Brand() { return <span className="logo fr-brand"><Jar /><span className="logo-word">spelljar</span></span>; }
+function Brand() { return <span className="logo fr-brand" role="img" aria-label="Spelljar"><LogoImage /></span>; }
 function StoryJarMark() { return <span className="fr-sjmark" aria-hidden="true"><span /></span>; }
 
 function Steps({ step }: { step: 1 | 2 }) {
