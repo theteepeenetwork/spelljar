@@ -30,7 +30,7 @@ export function More() {
           </li>
         </ul>
       </nav>
-      <p className="muted st-more-saved">{sync.status === "synced" ? "Saved on this device and synced" : "Saved on this device"}</p>
+      <p className="muted st-more-saved">{sync.status === "synced" ? "Synced with your StoryJar account" : sync.status === "local" ? "Saved on this device" : "Saved on this device, waiting to sync"}</p>
     </Page>
   );
 }

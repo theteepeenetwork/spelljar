@@ -4,13 +4,14 @@
 // itself: there are no tokens here.
 //
 // Local-first stays true. Every change is on the device before any of this
-// runs, and with no account, no signal or a lapsed plan the app carries on
-// exactly as before.
+// runs, and with no signal the app carries on and sends the marks later.
 //
-// NOTHING IS SENT UNTIL THE TEACHER SAYS SO. Signing in to StoryJar does not by
-// itself upload a class: the teacher chooses "Keep this class in my StoryJar
-// account" or opens a class already kept there. And a device never pushes over
-// an account blind: a linked device pulls first.
+// TWO STATES, AND NO THIRD (decided 12 December 2026). A teacher is signed in,
+// and the class on the device is the one in their account; or they are signed
+// out, and Spelljar shows the sign-in screen. So a class found on a device at
+// sign-in goes to the account without a question, signing out takes the class
+// off the device, and a class removed from the account goes from every device.
+// A device never pushes over an account blind: a linked device pulls first.
 import { useSyncExternalStore } from "react";
 import type { SyncAdapter, SyncRecord } from "./storage";
 import type { SpelljarStore } from "./store";
@@ -22,8 +23,8 @@ export interface AccountClassSummary { pupils: number; tests: number; canOpen: b
 export type SyncState =
   | { kind: "checking" }
   | { kind: "unavailable" } // not running on StoryJar, or offline: device only
-  | { kind: "signedOut" }
-  | { kind: "choose"; teacher: string; classes: AccountClass[]; problem?: string }
+  | { kind: "signedOut" } // the sign-in screen, whatever is on the device
+  | { kind: "choose"; teacher: string; classes: AccountClass[]; problem?: string } // signed in, no class open yet (or `problem`: it could not be saved)
   | { kind: "linked"; teacher: string; classId: string; problem?: string };
 
 type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
@@ -70,7 +71,10 @@ export class SpelljarSync {
   }
 
   /** Call once when the app opens, and again when the teacher comes back to the tab. */
-  async start(): Promise<void> {
+  start(): Promise<void> { return (this.starting ??= this.begin().finally(() => { this.starting = null; })); }
+  private starting: Promise<void> | null = null;
+
+  private async begin(): Promise<void> {
     let me: { teacher?: { displayName?: string }; classes?: AccountClass[] };
     try { me = (await this.call("/me")) as typeof me; }
     catch (e) {
@@ -82,8 +86,20 @@ export class SpelljarSync {
     const classes = (me.classes ?? []).filter((c) => c && typeof c.id === "string").map((c) => ({ id: c.id, name: String(c.name ?? ""), ...(typeof c.updatedAt === "string" ? { updatedAt: c.updatedAt } : {}) }));
     const link = this.link();
     if (link && classes.some((c) => c.id === link.classId)) { await this.attach(link); return; }
-    if (link) { this.saveLink(null); this.store.setSyncAdapter(null); } // the class was removed from the account on another device
-    this.set({ kind: "choose", teacher: this.teacher, classes });
+    if (link) this.dropClass(); // the class was removed from the account on another device: it goes from this one too
+    const choosing: SyncState = { kind: "choose", teacher: this.teacher, classes };
+    if (!this.store.getState().klass) { this.set(choosing); return; }
+    // Signed in means synced: a class that is only on this device goes to the account, as a class of its own.
+    const problem = await this.keep();
+    if (problem) this.set({ ...choosing, problem });
+  }
+
+  /** Take the class off this device. The account's copy, if there is one, is not touched. */
+  private dropClass() {
+    this.saveLink(null);
+    this.store.setSyncAdapter(null);
+    this.store.removeClass();
+    this.store.clearDirty();
   }
 
   private adapter(classId: string): SyncAdapter {
@@ -119,7 +135,7 @@ export class SpelljarSync {
       this.store.setSyncAdapter(adapter);
       this.set({ kind: "linked", teacher: this.teacher, classId: link.classId });
     } catch (e) {
-      if (e instanceof HttpError && e.status === 404) { this.saveLink(null); this.store.setSyncAdapter(null); await this.start(); return; }
+      if (e instanceof HttpError && e.status === 404) { this.dropClass(); await this.begin(); return; }
       if (e instanceof HttpError && e.status === 401) { this.store.setSyncAdapter(null); this.set({ kind: "signedOut" }); return; }
       this.set({ kind: "linked", teacher: this.teacher, classId: link.classId, problem: "StoryJar can’t be reached just now. Marks are saved on this device and will sync when it can." });
     }
@@ -131,21 +147,32 @@ export class SpelljarSync {
     if (this.state.kind === "linked" && link) await this.attach(link); else if (this.state.kind !== "checking") await this.start();
   }
 
-  /** The teacher's choice: keep the class that is on this device in their account. */
+  /** Keep the class that is on this device in the account. First run calls this the moment a class is added. */
   async keepThisClass(): Promise<void> {
-    const klass = this.store.getState().klass;
-    if (!klass || this.state.kind !== "choose") return;
+    if (this.state.kind !== "choose") return;
     const choosing = this.state;
+    const problem = await this.keep();
+    if (problem) this.set({ ...choosing, problem });
+  }
+
+  // One send at a time: coming back to the tab while a class is on its way must not make a second one.
+  private keeping: Promise<string | null> | null = null;
+  private keep(): Promise<string | null> { return (this.keeping ??= this.sendClass().finally(() => { this.keeping = null; })); }
+  /** Null when the class is in the account (or there is none to send); otherwise what to tell the teacher. */
+  private async sendClass(): Promise<string | null> {
+    const klass = this.store.getState().klass;
+    if (!klass || this.link()) return null;
     try {
       const made = (await this.call("/classes", { method: "POST", body: JSON.stringify({ name: klass.name.slice(0, 60) }) })) as { id: string };
       this.saveLink({ classId: made.id, cursor: null, checked: true });
       this.store.markAllDirty();
       this.store.setSyncAdapter(this.adapter(made.id));
       this.set({ kind: "linked", teacher: this.teacher, classId: made.id });
+      return null;
     } catch (e) {
-      this.set({ ...choosing, problem: e instanceof HttpError && e.status === 403
+      return e instanceof HttpError && e.status === 403
         ? "This StoryJar account can’t save new work at the moment. Your marks stay on this device."
-        : "That didn’t work. Your marks are still on this device; try again in a moment." });
+        : "That didn’t work. Your marks are still on this device; try again in a moment.";
     }
   }
 
@@ -192,12 +219,13 @@ export class SpelljarSync {
 
   /**
    * Sign out of StoryJar on this browser (Spelljar has no accounts of its own, so this is the whole
-   * StoryJar session). With `removeClass`, the class is taken off this device too, for a shared
-   * computer: only after StoryJar has confirmed the sign-out, and the copy in the account is untouched.
-   * The device keeps its link, so the same teacher signing in again picks up where they left off.
+   * StoryJar session). The class comes off this device, only after StoryJar has confirmed the
+   * sign-out; the copy in the account is untouched and opens again at the next sign-in. Marks still
+   * waiting are sent first; any that cannot be sent are lost, which the teacher is told before this.
    */
-  async signOut(opts: { removeClass?: boolean } = {}): Promise<boolean> {
+  async signOut(): Promise<boolean> {
     const was = this.state;
+    await this.store.flush();
     try { await this.call("/sign-out", { method: "POST", body: "{}" }); }
     catch (e) {
       if (!(e instanceof HttpError && e.status === 401)) { // 401: already signed out, which is what was asked for
@@ -205,23 +233,21 @@ export class SpelljarSync {
         return false;
       }
     }
-    this.store.setSyncAdapter(null);
-    if (opts.removeClass) { this.store.removeClass(); this.store.clearDirty(); this.saveLink(null); }
+    this.dropClass();
     this.teacher = "";
     this.set({ kind: "signedOut" });
     return true;
   }
 
-  /** Stop keeping the class in the account and delete it there. The device keeps its copy. */
-  async removeFromAccount(): Promise<boolean> {
+  /** Remove the class: from the account first, then from this device. Nothing goes if the account cannot be reached. */
+  async removeClass(): Promise<boolean> {
     const link = this.link();
-    if (!link) return true;
-    try { await this.call(`/classes/${link.classId}`, { method: "DELETE" }); }
-    catch (e) { if (!(e instanceof HttpError && e.status === 404)) { if (this.state.kind === "linked") this.set({ ...this.state, problem: "The class couldn’t be removed from StoryJar just now. Try again when you are online." }); return false; } }
-    this.saveLink(null);
-    this.store.setSyncAdapter(null);
-    this.store.clearDirty();
-    await this.start();
+    if (link) {
+      try { await this.call(`/classes/${link.classId}`, { method: "DELETE" }); }
+      catch (e) { if (!(e instanceof HttpError && e.status === 404)) { if (this.state.kind === "linked") this.set({ ...this.state, problem: "The class couldn’t be removed from StoryJar just now. Try again when you are online." }); return false; } }
+    }
+    this.dropClass();
+    if (this.state.kind === "linked" || this.state.kind === "choose") await this.start();
     return true;
   }
 }

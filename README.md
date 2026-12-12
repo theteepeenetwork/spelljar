@@ -50,4 +50,4 @@ Live design canvas: https://claude.ai/artifact/PGw4iWzCBWnAgboX7wPqMu
 
 ## StoryJar sign-in and sync
 
-On `storyjar.co.uk/spelljar` Spelljar signs in with the teacher's StoryJar session and can keep a class in their account (`src/data/sync.ts`, Settings → "Where marks are kept"). Nothing is sent until the teacher chooses. Run locally there is no StoryJar, so the app is device-only. The StoryJar half (routes, storage, rewrite) is in the `onlineportfolio` repository, `docs/spelljar.md`. `server.mjs` sets its own security headers because StoryJar's do not reach proxied pages.
+On `storyjar.co.uk/spelljar` Spelljar signs in with the teacher's StoryJar session and keeps the class in their account (`src/data/sync.ts`, Settings → "Your StoryJar account"). A teacher is signed in and synced, or signed out at the sign-in screen: signing in sends a class found on the device, signing out takes it off the device. Run locally there is no StoryJar, so the app is device-only. The StoryJar half (routes, storage, rewrite) is in the `onlineportfolio` repository, `docs/spelljar.md`. `server.mjs` sets its own security headers because StoryJar's do not reach proxied pages.

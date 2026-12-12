@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fakeStoryJar, seedSampleClass } from "./helpers";
 
 async function withSample(page: Page) {
-  await fakeStoryJar(page, { signedIn: false });
+  await fakeStoryJar(page, { signedIn: true });
   await page.clock.setFixedTime(new Date("2026-12-09T10:00:00"));
   await page.goto("./");
   await seedSampleClass(page);

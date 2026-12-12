@@ -96,15 +96,16 @@ function SignedIn() {
 export function FirstRun() {
   const state = useSyncState(sync);
   if (state.kind === "checking") return <Holding text="Opening Spelljar…" />;
-  if (state.kind === "signedOut" || state.kind === "unavailable") return <SignIn unreachable={state.kind === "unavailable"} />;
+  if (state.kind === "signedOut" || state.kind === "unavailable") return <SignIn unreachable={state.kind === "unavailable"} waiting={store.getState().klass?.name} />;
   if (state.kind === "choose" && state.classes.length > 0) return <Returning classes={state.classes} problem={state.problem} />;
   return <AddClass problem={state.problem} />;
 }
 
 // ---- step 1: register or sign in -----------------------------------------------
 
-function SignIn({ unreachable }: { unreachable: boolean }) {
-  const [tab, setTab] = useState<"register" | "signin">("register");
+/** `waiting`: a class is still on this device (the session lapsed). It opens again, marks and all, on sign-in. */
+function SignIn({ unreachable, waiting }: { unreachable: boolean; waiting?: string }) {
+  const [tab, setTab] = useState<"register" | "signin">(waiting ? "signin" : "register");
   const tabs = useRef<HTMLDivElement>(null);
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -119,12 +120,13 @@ function SignIn({ unreachable }: { unreachable: boolean }) {
       <h1 className="h fr-h1">Weekly spellings, sorted in sets of ten</h1>
       <p className="fr-lead">Plan a test, mark the class in minutes, and see who is ready to move up.</p>
     </>}>
-      <Steps step={1} />
+      {waiting ? null : <Steps step={1} />}
       <div className="fr-tabs" role="tablist" aria-label="Account" ref={tabs} onKeyDown={onKey}>
         <button type="button" role="tab" id="fr-tab-register" aria-controls="fr-panel" aria-selected={tab === "register"} tabIndex={tab === "register" ? 0 : -1} className="h fr-tab" onClick={() => setTab("register")}>Register</button>
         <button type="button" role="tab" id="fr-tab-signin" aria-controls="fr-panel" aria-selected={tab === "signin"} tabIndex={tab === "signin" ? 0 : -1} className="h fr-tab" onClick={() => setTab("signin")}>Sign in</button>
       </div>
       <div className="fr-panel" role="tabpanel" id="fr-panel" aria-labelledby={`fr-tab-${tab}`}>
+        {waiting ? <p className="fr-note" role="status">You have been signed out. Sign in to open {waiting} again: marks made on this device are safe and go to your account as you do.</p> : null}
         {unreachable ? <p className="fr-error" role="alert">Spelljar can’t reach StoryJar just now. Check your connection and <button type="button" className="fr-inline" onClick={() => void sync.refresh()}>try again</button>.</p> : null}
         <a className="btn fr-sj" href={STORYJAR_SIGN_IN}><StoryJarMark />Continue with StoryJar</a>
         <p className="muted fr-cap">Use your StoryJar login. Your StoryJar classes can come straight across.</p>

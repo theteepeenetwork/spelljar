@@ -423,8 +423,8 @@ function DataSection() {
       <p className="st-status" role="status">{done}</p>
 
       <div className="st-sub">
-        <h3 className="st-h3">Where marks are kept</h3>
-        <SyncPanel context="settings" />
+        <h3 className="st-h3">Your StoryJar account</h3>
+        <SyncPanel />
       </div>
 
       <div className="st-sub">

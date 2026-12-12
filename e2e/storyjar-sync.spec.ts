@@ -26,15 +26,33 @@ test("signed out: step 1 offers StoryJar, hands email off to StoryJar, and takes
   await expect(page.getByRole("link", { name: "Forgotten your password?" })).toHaveAttribute("href", "/login/teacher/forgotten");
 });
 
-test("a class already on the device opens without signing in, and nothing is sent", async ({ page }) => {
+test("signed out with a class still on the device: the sign-in screen, the class out of sight, nothing sent", async ({ page }) => {
   const account = await fakeStoryJar(page, { signedIn: false });
   await open(page);
   await seedSampleClass(page);
   await page.goto("./settings");
-  await expect(page.getByText("Saved on this device.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign in with StoryJar" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Choose a Hub backup…" })).toBeVisible(); // the Hub import lives here, under Your data
+  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText(/You have been signed out\. Sign in to open .+ again/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Settings" })).toHaveCount(0);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signedout-gate-${page.viewportSize()!.width}.png`, fullPage: true });
   expect(account.puts).toBe(0);
+});
+
+test("signing in with a class on the device keeps it in the account without a question", async ({ page }) => {
+  const account = await fakeStoryJar(page, { signedIn: true });
+  await open(page);
+  await seedSampleClass(page);
+  await page.goto("./settings");
+  await expect(page.getByRole("heading", { name: "Your StoryJar account" })).toBeVisible();
+  await expect(page.getByText("Signed in as Mr Pearson.")).toBeVisible();
+  await expect(page.getByText(/every mark are in your StoryJar account/)).toBeVisible();
+  await expect(page.getByText("Saved on this device.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Stop keeping|Keep .* in my StoryJar/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Choose a Hub backup…" })).toBeVisible(); // the Hub import lives here, under Your data
+  expect(account.classes.size).toBe(1);
+  expect(account.classes.get("sj1")!.records.get("class")!.value).toBeTruthy();
 });
 
 test("step 2: StoryJar classes come first; the chosen one is added and kept in the account", async ({ page }) => {
@@ -69,7 +87,7 @@ test("signed in: a typed class is kept in the account, marks follow each tap, re
   await page.getByRole("button", { name: "Create 1 test" }).click();
 
   await page.goto("./settings");
-  await expect(page.getByText(/kept in your StoryJar account \(Mr Pearson\)/)).toBeVisible();
+  await expect(page.getByText("Signed in as Mr Pearson.")).toBeVisible();
   const kept = account.classes.get("sj1")!;
   await expect.poll(() => [...kept.records.keys()].filter((k) => k.startsWith("child:")).length).toBe(3);
   expect(JSON.stringify([...kept.records.values()])).not.toMatch(/surname|photo/i);
@@ -139,7 +157,7 @@ test("two classes of the same name are told apart, and one that cannot be opened
   expect(account.classes.has("new")).toBe(true);
 });
 
-test("signing out: from Settings the class can stay or go; from the welcome screen it is one press", async ({ page }) => {
+test("signing out: one press takes the class off the device and leaves it in the account", async ({ page }) => {
   const account = await fakeStoryJar(page, { signedIn: true });
   const at = "2026-12-08T09:00:00.000Z";
   account.classes.set("sj1", { name: "Year 3 Rowan", records: new Map<string, Rec>([
@@ -149,18 +167,12 @@ test("signing out: from Settings the class can stay or go; from the welcome scre
   await open(page);
   await expect(page.getByText("Year 3 Rowan · 1 pupil").first()).toBeVisible();
   await page.goto("./settings");
-  await page.getByRole("button", { name: "Sign out…" }).click();
-  const ask = page.getByRole("group", { name: "Sign out" });
-  await expect(ask).toContainText("pupils’ first names and marks");
-  await expect(ask).toContainText("stays in your StoryJar account either way");
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-settings.png`, fullPage: true });
-  await ask.getByRole("button", { name: "Stay signed in" }).click();
-  expect(account.signedOut).toBe(false);
-
-  await page.getByRole("button", { name: "Sign out…" }).click();
-  await page.getByRole("group", { name: "Sign out" }).getByRole("button", { name: "Sign out and remove the class from this device" }).click();
+  await expect(page.getByText("Signing out takes Year 3 Rowan off this device. It stays in your StoryJar account and opens again when you sign in.")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-settings-${page.viewportSize()!.width}.png`, fullPage: true });
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
   // Signed out, with no class left on this browser: back at the front door.
   await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  await expect(page.getByText(/You have been signed out/)).toHaveCount(0);
   expect(account.signedOut).toBe(true);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /class|children/.test(k) && localStorage.getItem(k) && localStorage.getItem(k) !== "[]"))).toEqual([]);
   expect(account.classes.get("sj1")!.records.get("class")!.value).toBeTruthy(); // the account's copy is untouched
