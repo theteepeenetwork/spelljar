@@ -7,15 +7,22 @@ import { readFileSync } from "node:fs";
 import { SEED_FILE } from "./seed-file";
 
 export type Rec = { key: string; value: unknown; updatedAt: string };
-export interface FakeAccount { classes: Map<string, { name: string; records: Map<string, Rec> }>; puts: number; signedOut: boolean; }
+export interface FakeAccount { classes: Map<string, { name: string; records: Map<string, Rec> }>; puts: number; signedOut: boolean; registered: { name: string; email: string; password: string; from: string }[]; }
 export interface FakeStoryJarClass { id: string; name: string; yearGroup: string; pupils: string[]; }
 
 export async function fakeStoryJar(page: Page, opts: { signedIn: boolean; storyJarClasses?: FakeStoryJarClass[] }): Promise<FakeAccount> {
-  const account: FakeAccount = { classes: new Map(), puts: 0, signedOut: false };
+  const account: FakeAccount = { classes: new Map(), puts: 0, signedOut: false, registered: [] };
   await page.route("**/api/spelljar/v1/**", async (route) => {
     const req = route.request(); const path = new URL(req.url()).pathname.replace("/api/spelljar/v1", "");
     const json = (status: number, body: unknown) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (path === "/sign-out" && req.method() === "POST") { account.signedOut = true; return json(200, { ok: true }); }
+    if (path === "/register" && req.method() === "POST") {
+      // Like StoryJar: the account is made, and nobody is signed in until the emailed link is opened.
+      const body = req.postDataJSON();
+      if (body.email === "taken@school.example") return json(409, { error: { type: "exists", message: "An account with that email already exists. Try signing in.", field: "email" } });
+      account.registered.push(body);
+      return json(201, { email: body.email });
+    }
     if (!opts.signedIn || account.signedOut) return json(401, { error: { type: "unauthorized", message: "Sign in." } });
     if (path === "/me") return json(200, { teacher: { displayName: "Mr Pearson" }, classes: [...account.classes].map(([id, c]) => ({ id, name: c.name })) });
     if (path === "/storyjar-classes") return json(200, { classes: (opts.storyJarClasses ?? []).map((c) => ({ id: c.id, name: c.name, yearGroup: c.yearGroup, students: c.pupils.map((name) => ({ name })) })) });

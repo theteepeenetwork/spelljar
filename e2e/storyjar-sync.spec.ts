@@ -10,20 +10,52 @@ async function open(page: Page, path = "./") {
   await page.goto(path);
 }
 
-test("signed out: step 1 offers StoryJar, hands email off to StoryJar, and takes no password", async ({ page }) => {
+test("signed out: Register is a form, Sign in is one button to StoryJar and back", async ({ page }) => {
   await fakeStoryJar(page, { signedIn: false });
   await open(page);
   await expect(page.getByText("Step 1 of 2 · Your account")).toBeVisible();
   await expect(page.getByRole("tab", { name: "Register" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toHaveAttribute("href", "/login/teacher?next=/spelljar/");
-  await expect(page.getByRole("link", { name: "Create account" })).toHaveAttribute("href", "/signup/teacher");
-  await expect(page.locator("input")).toHaveCount(0); // no name, email or password is typed into Spelljar
-  await expect(page.getByRole("textbox")).toHaveCount(0); // and no class can be added before signing in
+  await expect(page.getByLabel("Your name")).toBeVisible();
+  await expect(page.getByLabel("School email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toHaveAttribute("type", "password");
+  await expect(page.locator('a[href*="signup"]')).toHaveCount(0); // registering never leaves Spelljar
+  await expect(page.locator('a[href^="/login/teacher?"]')).toHaveCount(0); // and Register has no second way in
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/register-${page.viewportSize()!.width}.png`, fullPage: true });
 
   await page.getByRole("tab", { name: "Register" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Sign in" })).toBeFocused();
-  await expect(page.getByRole("link", { name: "Sign in", exact: true })).toHaveAttribute("href", "/login/teacher?next=/spelljar/");
+  await expect(page.locator("input")).toHaveCount(0); // no password is typed into Spelljar to sign in
+  await expect(page.locator('a[href^="/login/teacher?"]')).toHaveCount(1); // one way in, not two buttons to the same page
+  await expect(page.getByRole("link", { name: "Sign in with StoryJar" })).toHaveAttribute("href", "/login/teacher?next=/spelljar/");
   await expect(page.getByRole("link", { name: "Forgotten your password?" })).toHaveAttribute("href", "/login/teacher/forgotten");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signin-${page.viewportSize()!.width}.png`, fullPage: true });
+});
+
+test("registering: checked here, made by StoryJar, and the teacher stays in Spelljar", async ({ page }) => {
+  const account = await fakeStoryJar(page, { signedIn: false });
+  await open(page);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Add your name.")).toBeVisible();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  expect(account.registered).toHaveLength(0);
+
+  await page.getByLabel("Your name").fill("Miss Ada Reed");
+  await page.getByLabel("School email").fill("taken@school.example");
+  await page.getByLabel("Password").fill("long enough");
+  await page.getByLabel("Password").press("Enter");
+  await expect(page.getByText("An account with that email already exists. Try signing in.")).toBeVisible();
+  await expect(page.getByLabel("School email")).toBeFocused();
+
+  await page.getByLabel("School email").fill("Ada@School.example");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeFocused();
+  await expect(page.getByText("ada@school.example")).toBeVisible();
+  await expect(page.getByText(/come straight back to Spelljar/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "No email, or the wrong address?" })).toHaveAttribute("href", "/check-email");
+  expect(new URL(page.url()).pathname).toMatch(/\/spelljar\/$|^\/$/);
+  expect(account.registered).toEqual([{ name: "Miss Ada Reed", email: "ada@school.example", password: "long enough", from: "spelljar" }]);
+  expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toContain("long enough"); // nothing typed is kept on the device
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/check-email-${page.viewportSize()!.width}.png`, fullPage: true });
 });
 
 test("signed out with a class still on the device: the sign-in screen, the class out of sight, nothing sent", async ({ page }) => {
@@ -31,7 +63,7 @@ test("signed out with a class still on the device: the sign-in screen, the class
   await open(page);
   await seedSampleClass(page);
   await page.goto("./settings");
-  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in with StoryJar" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByText(/You have been signed out\. Sign in to open .+ again/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Settings" })).toHaveCount(0);
@@ -171,7 +203,7 @@ test("signing out: one press takes the class off the device and leaves it in the
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-settings-${page.viewportSize()!.width}.png`, fullPage: true });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   // Signed out, with no class left on this browser: back at the front door.
-  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in with StoryJar" })).toBeVisible();
   await expect(page.getByText(/You have been signed out/)).toHaveCount(0);
   expect(account.signedOut).toBe(true);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => /class|children/.test(k) && localStorage.getItem(k) && localStorage.getItem(k) !== "[]"))).toEqual([]);
@@ -184,6 +216,6 @@ test("signing out: one press takes the class off the device and leaves it in the
   await expect(page.getByRole("heading", { name: "Your Spelljar classes" })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/signout-welcome.png`, fullPage: true });
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Continue with StoryJar" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in with StoryJar" })).toBeVisible();
   expect(account.signedOut).toBe(true);
 });

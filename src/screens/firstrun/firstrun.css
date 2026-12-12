@@ -94,3 +94,5 @@
 }
 .fr-signedrow { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .fr-signedrow .fr-signed { align-self: center; }
+.fr-quiet-focus:focus-visible { outline: none; }
+.fr-break { overflow-wrap: anywhere; }
