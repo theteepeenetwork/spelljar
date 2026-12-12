@@ -1,9 +1,10 @@
 // Sign-up and first run (SPEC §4.9). design-handoff/reference/S-SignIn-L/P,
 // S-FirstRun-L/P and P-Signup.
 //
-//   Step 1  Register / Sign in. "Continue with StoryJar" is the main action.
-//           Spelljar has no accounts of its own, so the email route hands off
-//           to StoryJar's own pages: no password is typed into Spelljar.
+//   Step 1  Register / Sign in. Register is a form here: StoryJar makes the
+//           account (one login covers both) and its confirmation link comes
+//           back to Spelljar. Sign in is one button, to StoryJar's sign-in
+//           page and straight back. Spelljar has no accounts of its own.
 //   Step 2  Add your class: the teacher's StoryJar classes first, then
 //           "Type or paste names" and "Import a spreadsheet".
 //   Done    "{Class} is in" (Welcome).
@@ -16,8 +17,9 @@ import { Link } from "react-router-dom";
 import { Button } from "../../components/ui";
 import { store, sync } from "../../data/app";
 import { cleanNames } from "../../data/store";
-import { STORYJAR_FORGOTTEN, STORYJAR_REGISTER, STORYJAR_SIGN_IN, fetchStoryJarClasses, type StoryJarClass } from "../../data/storyjar";
+import { MIN_PASSWORD, STORYJAR_CHECK_EMAIL, STORYJAR_FORGOTTEN, STORYJAR_SIGN_IN, checkRegistration, fetchStoryJarClasses, registerTeacher, type Registration, type RegistrationField, type StoryJarClass } from "../../data/storyjar";
 import { useSyncState, type AccountClass } from "../../data/sync";
+import { knownHere } from "./known";
 import { dismissWelcome, welcomeClass, type Added } from "./welcome";
 import { AccountClasses } from "../../components/AccountClasses";
 import { SignOut } from "../../components/SignOut";
@@ -105,14 +107,14 @@ export function FirstRun() {
 
 /** `waiting`: a class is still on this device (the session lapsed). It opens again, marks and all, on sign-in. */
 function SignIn({ unreachable, waiting }: { unreachable: boolean; waiting?: string }) {
-  const [tab, setTab] = useState<"register" | "signin">(waiting ? "signin" : "register");
+  const [tab, setTab] = useState<"register" | "signin">(waiting || knownHere() ? "signin" : "register");
+  const [sentTo, setSentTo] = useState<string | null>(null);
   const tabs = useRef<HTMLDivElement>(null);
+  const go = (next: "register" | "signin") => { setTab(next); tabs.current?.querySelector<HTMLButtonElement>(`#fr-tab-${next}`)?.focus(); };
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
-    const next = tab === "register" ? "signin" : "register";
-    setTab(next);
-    tabs.current?.querySelector<HTMLButtonElement>(`#fr-tab-${next}`)?.focus();
+    go(tab === "register" ? "signin" : "register");
   };
   return (
     <Layout intro={<>
@@ -121,27 +123,92 @@ function SignIn({ unreachable, waiting }: { unreachable: boolean; waiting?: stri
       <p className="fr-lead">Plan a test, mark the class in minutes, and see who is ready to move up.</p>
     </>}>
       {waiting ? null : <Steps step={1} />}
-      <div className="fr-tabs" role="tablist" aria-label="Account" ref={tabs} onKeyDown={onKey}>
-        <button type="button" role="tab" id="fr-tab-register" aria-controls="fr-panel" aria-selected={tab === "register"} tabIndex={tab === "register" ? 0 : -1} className="h fr-tab" onClick={() => setTab("register")}>Register</button>
-        <button type="button" role="tab" id="fr-tab-signin" aria-controls="fr-panel" aria-selected={tab === "signin"} tabIndex={tab === "signin" ? 0 : -1} className="h fr-tab" onClick={() => setTab("signin")}>Sign in</button>
-      </div>
-      <div className="fr-panel" role="tabpanel" id="fr-panel" aria-labelledby={`fr-tab-${tab}`}>
-        {waiting ? <p className="fr-note" role="status">You have been signed out. Sign in to open {waiting} again: marks made on this device are safe and go to your account as you do.</p> : null}
-        {unreachable ? <p className="fr-error" role="alert">Spelljar can’t reach StoryJar just now. Check your connection and <button type="button" className="fr-inline" onClick={() => void sync.refresh()}>try again</button>.</p> : null}
-        <a className="btn fr-sj" href={STORYJAR_SIGN_IN}><StoryJarMark />Continue with StoryJar</a>
-        <p className="muted fr-cap">Use your StoryJar login. Your StoryJar classes can come straight across.</p>
-        {tab === "register" ? <>
-          <Rule>or register with your email</Rule>
-          <p className="fr-handoff">Spelljar uses StoryJar accounts, so one login covers both. Register with your school email on StoryJar, then come back to Spelljar.</p>
-          <a className="btn b-blue fr-wide" href={STORYJAR_REGISTER}>Create account</a>
-        </> : <>
-          <Rule>or sign in with your email</Rule>
-          <p className="fr-handoff">Your school email and password are your StoryJar ones. You sign in on StoryJar and come straight back here.</p>
-          <a className="btn b-blue fr-wide" href={STORYJAR_SIGN_IN}>Sign in</a>
-          <a className="fr-forgot" href={STORYJAR_FORGOTTEN}>Forgotten your password?</a>
-        </>}
-      </div>
+      {sentTo ? <CheckEmail email={sentTo} /> : <>
+        <div className="fr-tabs" role="tablist" aria-label="Account" ref={tabs} onKeyDown={onKey}>
+          <button type="button" role="tab" id="fr-tab-register" aria-controls="fr-panel" aria-selected={tab === "register"} tabIndex={tab === "register" ? 0 : -1} className="h fr-tab" onClick={() => setTab("register")}>Register</button>
+          <button type="button" role="tab" id="fr-tab-signin" aria-controls="fr-panel" aria-selected={tab === "signin"} tabIndex={tab === "signin" ? 0 : -1} className="h fr-tab" onClick={() => setTab("signin")}>Sign in</button>
+        </div>
+        <div className="fr-panel" role="tabpanel" id="fr-panel" aria-labelledby={`fr-tab-${tab}`}>
+          {waiting ? <p className="fr-note" role="status">You have been signed out. Sign in to open {waiting} again: marks made on this device are safe and go to your account as you do.</p> : null}
+          {unreachable ? <p className="fr-error" role="alert">Spelljar can’t reach StoryJar just now. Check your connection and <button type="button" className="fr-inline" onClick={() => void sync.refresh()}>try again</button>.</p> : null}
+          {tab === "register" ? <>
+            <RegisterForm onSent={setSentTo} />
+            <p className="muted fr-cap">Already use StoryJar? <button type="button" className="fr-inline" onClick={() => go("signin")}>Sign in instead</button>: your login works here too.</p>
+          </> : <>
+            <a className="btn fr-sj" href={STORYJAR_SIGN_IN}><StoryJarMark />Sign in with StoryJar</a>
+            <p className="muted fr-cap">Your Spelljar login is your StoryJar one. You sign in on StoryJar and come straight back here.</p>
+            <a className="fr-forgot" href={STORYJAR_FORGOTTEN}>Forgotten your password?</a>
+          </>}
+        </div>
+      </>}
     </Layout>
+  );
+}
+
+const REGISTER_FIELDS: RegistrationField[] = ["name", "email", "password"];
+
+/** Name, school email, password. StoryJar makes the account; nothing typed here is kept on the device. */
+function RegisterForm({ onSent }: { onSent: (email: string) => void }) {
+  const [form, setForm] = useState<Registration>({ name: "", email: "", password: "" });
+  const [errors, setErrors] = useState<Partial<Record<RegistrationField, string>>>({});
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (field: RegistrationField) => (e: ChangeEvent<HTMLInputElement>) => {
+    setForm((f) => ({ ...f, [field]: e.target.value }));
+    if (errors[field]) setErrors((x) => ({ ...x, [field]: undefined }));
+  };
+  const showErrors = (next: typeof errors) => {
+    setErrors(next);
+    const first = REGISTER_FIELDS.find((f) => next[f]);
+    if (first) document.getElementById(`fr-reg-${first}`)?.focus();
+    return first !== undefined;
+  };
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setProblem("");
+    if (showErrors(checkRegistration(form))) return;
+    setBusy(true);
+    const r = await registerTeacher(form);
+    setBusy(false);
+    if (r.ok) onSent(r.email);
+    else if (r.field) showErrors({ [r.field]: r.message });
+    else setProblem(r.message);
+  }
+  const field = (name: RegistrationField, label: string, props: React.InputHTMLAttributes<HTMLInputElement>, hint?: string) => (
+    <>
+      <label className="fr-field">
+        <span className="fr-label">{label}</span>
+        <input id={`fr-reg-${name}`} name={name} className="fr-input" value={form[name]} onChange={set(name)} required
+          aria-invalid={errors[name] ? true : undefined} aria-describedby={[hint ? `fr-reg-${name}-hint` : "", errors[name] ? `fr-reg-${name}-err` : ""].filter(Boolean).join(" ") || undefined} {...props} />
+        {hint ? <span className="muted fr-hint" id={`fr-reg-${name}-hint`}>{hint}</span> : null}
+      </label>
+      {errors[name] ? <p className="fr-error" id={`fr-reg-${name}-err`} role="alert">{errors[name]}</p> : null}
+    </>
+  );
+  return (
+    <form className="fr-form" onSubmit={submit} noValidate>
+      {field("name", "Your name", { autoComplete: "name", maxLength: 80, placeholder: "Miss Ada Reed" })}
+      {field("email", "School email", { type: "email", autoComplete: "email", inputMode: "email", autoCapitalize: "none", spellCheck: false, maxLength: 254 })}
+      {field("password", "Password", { type: "password", autoComplete: "new-password", minLength: MIN_PASSWORD, maxLength: 200 }, `At least ${MIN_PASSWORD} characters.`)}
+      {problem ? <p className="fr-error" role="alert">{problem}</p> : null}
+      <Button type="submit" className="fr-wide" aria-disabled={busy || undefined}>{busy ? "Creating your account…" : "Create account"}</Button>
+      <p className="muted fr-cap">This also makes your StoryJar account, so one login covers both.</p>
+    </form>
+  );
+}
+
+/** After registering: the account exists, and StoryJar's link to confirm the address comes back to Spelljar. */
+function CheckEmail({ email }: { email: string }) {
+  const h = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { h.current?.focus(); }, []);
+  return (
+    <div className="fr-panel">
+      <h2 className="h fr-h2 fr-quiet-focus" tabIndex={-1} ref={h}>Check your email</h2>
+      <p className="fr-note" role="status">Your account is made. We have sent a link to <strong className="fr-break">{email}</strong>.</p>
+      <p className="fr-handoff">Open the link on this device and you come straight back to Spelljar to add your class. The email is from StoryJar, which keeps your login.</p>
+      <a className="fr-forgot" href={STORYJAR_CHECK_EMAIL}>No email, or the wrong address?</a>
+    </div>
   );
 }
 
