@@ -5,7 +5,7 @@ import { MAX_SLIPPED, wordsForChild } from "../../data/planner";
 import { nextStep } from "../../data/rules";
 import { groupLabel, groupShape, summariseTest, type ChildRow, type ClassProgress, type TestSummary } from "../../data/selectors";
 import type { AppState } from "../../data/store";
-import type { Band, Test, TestGroup } from "../../data/types";
+import type { Band, Test, TestGroup, WordState } from "../../data/types";
 import { getSet, listOfSet, sentenceFor, wordsOfSet } from "../../data/wordLists";
 import { addDays, fromISO, longDate } from "../../lib/dates";
 
@@ -23,7 +23,7 @@ export const OUTPUT_INFO: Record<OutputId, { title: string; blurb: string }> = {
   sentences: { title: "Sentences", blurb: "Write a sentence for each word" },
   bingo: { title: "Bingo boards", blurb: "Two boards each, ready to cut" },
   booklet: { title: "Booklet builder", blurb: "The activities you choose, one booklet per child" },
-  cards: { title: "Flash cards", blurb: "Ten to a page: a whole set, ready to cut" },
+  cards: { title: "Flash cards", blurb: "Ten to a page, ready to cut: a pack of 5 to 10 words" },
   wotd: { title: "Word of the day", blurb: "A week of the class’s most-missed words, a poster a day" },
   record: { title: "Class record", blurb: "Every child, set by set, for your files" },
 };
@@ -265,6 +265,8 @@ export function bingoBoards(words: string[], seed: string): { cols: number; boar
 }
 /** The artboard's sheet: six words, three with missing letters, one sentence. */
 export const PRACTICE_WORDS = 6;
+/** Which words a child most needs to practise: slipped first, secure last. */
+const NEED_ORDER: readonly WordState[] = ["slipped", "notyet", "unchecked", "correct", "secure"];
 
 const COUNT_WORD = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 function againPhrase(n: number): string { return `${COUNT_WORD[n] ?? n} ${n === 1 ? "word" : "words"} to look at again`; }
@@ -282,8 +284,7 @@ function practiceFor(row: ChildRow, forced: number | null, max: number = PRACTIC
   const chosen = new Set(p.focusWords.slice(0, max - again.length));
   if (cur) {
     // Top up from the current set: words still to learn first, secure words last.
-    const order = ["slipped", "notyet", "unchecked", "correct", "secure"];
-    const rest = cur.words.filter((w) => !chosen.has(w.word)).sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+    const rest = cur.words.filter((w) => !chosen.has(w.word)).sort((a, b) => NEED_ORDER.indexOf(a.state) - NEED_ORDER.indexOf(b.state));
     for (const w of rest) { if (chosen.size + again.length >= max) break; chosen.add(w.word); }
   }
   const fromSet = cur ? cur.words.filter((w) => chosen.has(w.word)).map((w) => ({ word: w.word, again: w.state === "slipped" })) : [];
@@ -366,21 +367,34 @@ export function weekOf(today: string): string {
 // ---- 5. flash cards ----------------------------------------------------------
 export interface FlashCard { label: string; word: string; again: boolean; }
 export interface FlashPage { key: string; cards: FlashCard[]; }
-export type FlashPlan = Plan<{ pages: FlashPage[]; skipped: string[]; set: number | null; one: ChildRow | null; plain: boolean }>;
+export type FlashPlan = Plan<{ pages: FlashPage[]; skipped: string[]; set: number | null; one: ChildRow | null; plain: boolean; pack: number }>;
 
-/** How many of each set to print, from the link: 1 unless a whole number up to MAX_FLASH_COPIES is asked for. */
-export const MAX_FLASH_COPIES = 6;
-export function flashCopies(params: URLSearchParams): number {
-  const n = Number(params.get("copies"));
-  return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_FLASH_COPIES) : 1;
+/** How many different words go in a child's pack, from the link: ten unless a whole number from 5 to 10 is asked for. */
+export const MIN_FLASH_PACK = 5, MAX_FLASH_PACK = 10;
+export function flashPack(params: URLSearchParams): number {
+  const n = Number(params.get("pack"));
+  return Number.isInteger(n) && n >= MIN_FLASH_PACK && n <= MAX_FLASH_PACK ? n : MAX_FLASH_PACK;
+}
+
+/**
+ * The `size` words of a pack that a child most needs: slipped words, then Not yet,
+ * then words not tested yet, then right last time, then secure (the order practice
+ * sheets top up in). The words keep the order they came in, and none is there twice.
+ */
+export function packWords(words: string[], states: Map<string, WordState>, size: number): string[] {
+  if (words.length <= size) return words;
+  const need = (w: string) => NEED_ORDER.indexOf(states.get(w) ?? "unchecked");
+  const keep = new Set(words.map((w, i) => ({ w, i })).sort((a, b) => need(a.w) - need(b.w) || a.i - b.i).slice(0, size).map((x) => x.w));
+  return words.filter((w) => keep.has(w));
 }
 
 export function flashPlan(ctx: PrintCtx): FlashPlan {
   const s = pickSet(ctx); if (!s.ok) return s;
-  // A plain set: no child, no names.
+  const pack = flashPack(ctx.params);
+  // A plain set: no child, no names. A smaller pack is the set's first words.
   if (!ctx.params.get("pupil") && s.set !== null) {
     const set = s.set;
-    return { ok: true, pages: [{ key: `set-${set}`, cards: wordsOfSet(set).map((word) => ({ label: `Set ${set}`, word, again: false })) }], skipped: [], set, one: null, plain: true };
+    return { ok: true, pages: [{ key: `set-${set}`, cards: wordsOfSet(set).slice(0, pack).map((word) => ({ label: `Set ${set}`, word, again: false })) }], skipped: [], set, one: null, plain: true, pack };
   }
   const p = pickPupil(ctx); if (!p.ok) return p;
   const pages: FlashPage[] = []; const skipped: string[] = [];
@@ -389,13 +403,14 @@ export function flashPlan(ctx: PrintCtx): FlashPlan {
     const set = s.set ?? pr.currentSet;
     if (set === null) { skipped.push(row.name); continue; }
     // Their own set: up to two slipped words take the place of the set's last words, as in their test.
-    const words = s.set !== null ? wordsOfSet(set) : wordsForChild([set], pr, wordsOfSet(set).length);
-    pages.push({ key: row.child.id, cards: words.map((word) => ({
+    const all = s.set !== null ? wordsOfSet(set) : wordsForChild([set], pr, wordsOfSet(set).length);
+    // A smaller pack keeps the words this child most needs.
+    pages.push({ key: row.child.id, cards: packWords(all, pr.states, pack).map((word) => ({
       label: row.name,
       word, again: pr.states.get(word) === "slipped",
     })) });
   }
-  return { ok: true, pages, skipped, set: s.set, one: p.one, plain: false };
+  return { ok: true, pages, skipped, set: s.set, one: p.one, plain: false, pack };
 }
 
 // ---- 7. class record ---------------------------------------------------------

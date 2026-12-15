@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react";
 import type { Test } from "../../data/types";
 import { ALL_SETS, listOfSet } from "../../data/wordLists";
 import { longDate } from "../../lib/dates";
-import { ACTIVITIES, MAX_FLASH_COPIES, bookletActivities, bookletParam, flashCopies, isPracticeOutput, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
+import { ACTIVITIES, MAX_FLASH_PACK, MIN_FLASH_PACK, bookletActivities, bookletParam, flashPack, isPracticeOutput, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
 
 export type ChangeParams = (next: URLSearchParams) => void;
 
@@ -174,10 +174,10 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
             </Field>
           ) : null}
           {plain || pupil ? <SetSelect value={set} ownLabel={plain ? null : "Their current set"} onChange={(v) => onChange(withParam(p, "set", v))} /> : null}
-          <Field label="How many of each set">
+          <Field label="Cards in a pack">
             {(id) => (
-              <select id={id} className="field" value={String(flashCopies(p))} onChange={(e) => onChange(withParam(p, "copies", e.target.value === "1" ? null : e.target.value))}>
-                {Array.from({ length: MAX_FLASH_COPIES }, (_, i) => i + 1).map((n) => <option key={n} value={String(n)}>{n === 1 ? "One of each card" : `${n} of each card`}</option>)}
+              <select id={id} className="field" value={String(flashPack(p))} onChange={(e) => onChange(withParam(p, "pack", e.target.value === String(MAX_FLASH_PACK) ? null : e.target.value))}>
+                {Array.from({ length: MAX_FLASH_PACK - MIN_FLASH_PACK + 1 }, (_, i) => MIN_FLASH_PACK + i).map((n) => <option key={n} value={String(n)}>{n === MAX_FLASH_PACK ? `${n} · the whole set` : plain ? `${n} · first words of the set` : `${n} · most needed words`}</option>)}
               </select>
             )}
           </Field>
