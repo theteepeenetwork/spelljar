@@ -13,7 +13,7 @@ import type { Test } from "../../data/types";
 import { longDate, schoolWeekMonday, shortDayDate, todayISO } from "../../lib/dates";
 import { Choices } from "./Choices";
 import {
-  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, flashCopies, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
+  ACTIVITIES, OUTPUT_GROUPS, OUTPUT_INFO, activityFor, answerPlan, bookletPlan, MAX_FLASH_PACK, flashPlan, outputHref, plural, practicePlan, recordPlan, scriptPlan,
   type OutputId, type PrintCtx, type Problem,
 } from "./printData";
 import "./paper.css";
@@ -86,8 +86,8 @@ function summarise(output: OutputId, ctx: PrintCtx): Summary {
     case "cards": {
       const p = flashPlan(ctx); if (!p.ok) return bad(p.problem);
       return {
-        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "pupil")}`, pages: flashSheetCount(p.pages, isStacked(p, ctx.params), flashCopies(ctx.params)),
-        detail: isStacked(p, ctx.params) ? "Stack and cut: a name card on top of each child’s pile · a pink ring marks a word to look at again" : "Ten cards to a page, one set each · a pink ring marks a word to look at again",
+        lead: p.plain ? `Set ${p.set}, no names` : p.one ? p.one.name : `Everyone · ${plural(p.pages.length, "pupil")}`, pages: flashSheetCount(p.pages, isStacked(p, ctx.params)),
+        detail: isStacked(p, ctx.params) ? `Stack and cut: a name card on top of each child’s pile${p.pack < MAX_FLASH_PACK ? ` · ${p.pack} cards in a pack` : ""} · a pink ring marks a word to look at again` : `${p.pack < MAX_FLASH_PACK ? `${p.pack} cards in a pack` : "Ten cards to a page, one set each"} · a pink ring marks a word to look at again`,
       };
     }
     case "wotd": {

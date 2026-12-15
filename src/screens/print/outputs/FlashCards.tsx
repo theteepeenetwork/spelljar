@@ -1,5 +1,5 @@
-// 5. Flash cards (S-PrintFlash): ten to an A4 page = one set, 2 x 5, dashed cut
-// lines. A pink ring marks a word that child has slipped on.
+// 5. Flash cards (S-PrintFlash): ten to an A4 page, 2 x 5, dashed cut lines. A
+// pack is a whole set, or the 5 to 9 words of it the child most needs. A pink ring marks a word that child has slipped on.
 // For several children the sheets are laid out to stack and cut, as on Classroom
 // Hub: the first sheet is a name card for each child, and each child keeps the
 // same place on every sheet, so one cut leaves a pile per child, name on top.
@@ -8,7 +8,7 @@ import { listOfSet } from "../../../data/wordLists";
 import { Choices } from "../Choices";
 import { OutputFrame } from "../OutputFrame";
 import { PaperLogo, Sheet } from "../paper";
-import { OUTPUT_INFO, flashCopies, flashPlan, nameList, plural, type FlashCard, type FlashPage } from "../printData";
+import { OUTPUT_INFO, MAX_FLASH_PACK, flashPlan, nameList, plural, type FlashCard, type FlashPage } from "../printData";
 import type { OutputProps } from "./shared";
 
 function sizeFor(word: string): "m" | "s" | "xs" | undefined {
@@ -41,22 +41,9 @@ function stackSheets(pages: FlashPage[], names: Map<string, string>): { sheets: 
   return { sheets, stacks };
 }
 
-/**
- * More than one of each set. Stacked, a child's pile holds the set over and over
- * under the one name card; otherwise each page prints that many times, together.
- */
-export function withCopies(pages: FlashPage[], copies: number, stacked: boolean): FlashPage[] {
-  if (copies <= 1) return pages;
-  const times = Array.from({ length: copies }, (_, i) => i);
-  return stacked
-    ? pages.map((p) => ({ ...p, cards: times.flatMap(() => p.cards) }))
-    : pages.flatMap((p) => times.map((i) => ({ ...p, key: `${p.key}-${i}` })));
-}
-
 /** How many A4 sheets the cards print on, for the Print picker. */
-export function flashSheetCount(pages: FlashPage[], stacked: boolean, copies = 1): number {
-  const all = withCopies(pages, copies, stacked);
-  return stacked ? stackSheets(all, new Map()).sheets.length : all.length;
+export function flashSheetCount(pages: FlashPage[], stacked: boolean): number {
+  return stacked ? stackSheets(pages, new Map()).sheets.length : pages.length;
 }
 export function isStacked(plan: { plain: boolean; one: unknown; pages: FlashPage[] }, params: URLSearchParams): boolean {
   return !plan.plain && !plan.one && plan.pages.length > 1 && params.get("layout") !== "pages";
@@ -81,17 +68,17 @@ export function FlashCards({ ctx, onChange }: OutputProps) {
   const nobody = plan.pages.length === 0;
   // Several children: stack and cut, unless a page per child was chosen.
   const stacked = isStacked(plan, ctx.params);
-  const copies = flashCopies(ctx.params);
-  const pages = withCopies(plan.pages, copies, stacked);
+  const { pages, pack } = plan;
+  const small = pack < MAX_FLASH_PACK;
   const names = new Map(ctx.progress.rows.map((r) => [r.child.id, r.name]));
   const { sheets, stacks } = stacked ? stackSheets(pages, names) : { sheets: [], stacks: 0 };
   const sheetCount = stacked ? sheets.length : pages.length;
   const skippedNote = skipped.length && !nobody ? `Left out, with every list finished: ${nameList(skipped)}.` : null;
-  const stackNote = stacked ? `${plural(stacks, "stack")} of ${sheets[0]?.of ?? 0} sheets: a name card, then the words${copies > 1 ? `, ${copies} of each` : ""}. Print, keep each stack in order, square it and cut along the dashed lines. Each pile is one child’s cards with their name on top.` : null;
+  const stackNote = stacked ? `${plural(stacks, "stack")} of ${sheets[0]?.of ?? 0} sheets: a name card, then the words. Print, keep each stack in order, square it and cut along the dashed lines. Each pile is one child’s cards with their name on top.` : null;
   const what = plain && set !== null ? `Set ${set} · ${listOfSet(set).name.replace(" words", "")}` : one ? `${one.name} · ${set !== null ? `set ${set}` : "their current set"}` : `${plural(plan.pages.length, "pupil")} · their current set`;
   return (
     <OutputFrame title={title} canPrint={!nobody}
-      description={nobody ? OUTPUT_INFO.cards.blurb : <>{what}{copies > 1 ? ` · ${copies} of each set` : ""} · {plural(sheetCount, "page")}</>}
+      description={nobody ? OUTPUT_INFO.cards.blurb : <>{what}{small ? ` · ${pack} cards in a pack` : ""} · {plural(sheetCount, "page")}</>}
       choices={<Choices output="cards" ctx={ctx} onChange={onChange} />}
       note={stackNote || skippedNote ? <>{stackNote}{stackNote && skippedNote ? " " : ""}{skippedNote}</> : null}>
       {nobody ? (
@@ -115,7 +102,7 @@ export function FlashCards({ ctx, onChange }: OutputProps) {
           <p className="pr-flash-foot muted">{sh.sheet === 1 ? "Name cards: this sheet goes on top of the stack." : "Pink ring: a word to look at again. Blue dot: this week’s set."}</p>
         </Sheet>
       )) : pages.map((p) => (
-        <Sheet key={p.key} className="pr-flash" label={`Flash cards: ${p.cards[0]?.label ?? ""}${copies > 1 ? `, copy ${Number(p.key.slice(p.key.lastIndexOf("-") + 1)) + 1} of ${copies}` : ""}`}>
+        <Sheet key={p.key} className="pr-flash" label={`Flash cards: ${p.cards[0]?.label ?? ""}`}>
           <div className="pr-doc-top"><PaperLogo /><span className="muted">Flash cards · cut along the dashed lines</span></div>
           <div className="pr-cards">
             {p.cards.map((c) => <Card key={c.word} c={c} />)}
