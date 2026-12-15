@@ -6,7 +6,7 @@ import { useId, type ReactNode } from "react";
 import type { Test } from "../../data/types";
 import { ALL_SETS, listOfSet } from "../../data/wordLists";
 import { longDate } from "../../lib/dates";
-import { ACTIVITIES, bookletActivities, bookletParam, isPracticeOutput, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
+import { ACTIVITIES, MAX_FLASH_COPIES, bookletActivities, bookletParam, flashCopies, isPracticeOutput, plural, testSummaries, type OutputId, type PrintCtx } from "./printData";
 
 export type ChangeParams = (next: URLSearchParams) => void;
 
@@ -174,6 +174,13 @@ export function Choices({ output, ctx, test, onChange }: { output: OutputId; ctx
             </Field>
           ) : null}
           {plain || pupil ? <SetSelect value={set} ownLabel={plain ? null : "Their current set"} onChange={(v) => onChange(withParam(p, "set", v))} /> : null}
+          <Field label="How many of each set">
+            {(id) => (
+              <select id={id} className="field" value={String(flashCopies(p))} onChange={(e) => onChange(withParam(p, "copies", e.target.value === "1" ? null : e.target.value))}>
+                {Array.from({ length: MAX_FLASH_COPIES }, (_, i) => i + 1).map((n) => <option key={n} value={String(n)}>{n === 1 ? "One of each card" : `${n} of each card`}</option>)}
+              </select>
+            )}
+          </Field>
           {hand}
         </>
       );

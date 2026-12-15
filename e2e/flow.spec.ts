@@ -88,9 +88,16 @@ test("Flash cards for the class stack and cut, with a name card on top of each p
   // The same child keeps the same place on the next sheet.
   await expect(page.locator(".pr-flash").nth(1).locator(".pr-card-label").first()).toContainText(name);
 
+  // Two of each set: each pile is twice as deep under the same name card.
+  await page.getByLabel("How many of each set").selectOption("2");
+  await expect(page.locator(".pr-flash")).toHaveCount(63);
+  await expect(first.locator(".pr-card-sub").first()).toHaveText(/20 flash cards · stack 1, pile 1/);
+
   await page.getByLabel("Layout").selectOption("pages");
-  await expect(page.locator(".pr-flash")).toHaveCount(30);
+  await expect(page.locator(".pr-flash")).toHaveCount(60);
   await expect(page.locator(".pr-card-cover")).toHaveCount(0);
+  await page.getByLabel("How many of each set").selectOption("1");
+  await expect(page.locator(".pr-flash")).toHaveCount(30);
 });
 
 test("Sheets print in Storyjar Joined unless the class chooses print letters; missing letters sit on full-width lines", async ({ page }) => {
