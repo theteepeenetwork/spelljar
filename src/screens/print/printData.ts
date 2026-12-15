@@ -368,6 +368,13 @@ export interface FlashCard { label: string; word: string; again: boolean; }
 export interface FlashPage { key: string; cards: FlashCard[]; }
 export type FlashPlan = Plan<{ pages: FlashPage[]; skipped: string[]; set: number | null; one: ChildRow | null; plain: boolean }>;
 
+/** How many of each set to print, from the link: 1 unless a whole number up to MAX_FLASH_COPIES is asked for. */
+export const MAX_FLASH_COPIES = 6;
+export function flashCopies(params: URLSearchParams): number {
+  const n = Number(params.get("copies"));
+  return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_FLASH_COPIES) : 1;
+}
+
 export function flashPlan(ctx: PrintCtx): FlashPlan {
   const s = pickSet(ctx); if (!s.ok) return s;
   // A plain set: no child, no names.
